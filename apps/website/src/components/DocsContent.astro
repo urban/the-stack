@@ -1,0 +1,8 @@
+---
+import styles from "./DocsContent.module.css";
+import noteStyles from "./Note.module.css";
+---
+
+<article class:list={[styles["doc-content"], noteStyles.content]}>
+  <slot />
+</article>

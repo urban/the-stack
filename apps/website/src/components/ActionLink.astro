@@ -1,0 +1,14 @@
+---
+import styles from "./ActionLink.module.css";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  variant?: "button" | "text";
+}
+
+const { variant = "button", class: className, ...attributes } = Astro.props;
+---
+
+<a class:list={[styles["action-link"], className]} data-variant={variant} {...attributes}>
+  <slot /> <span aria-hidden="true">→</span>
+</a>

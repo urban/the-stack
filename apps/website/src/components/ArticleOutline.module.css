@@ -1,0 +1,40 @@
+.article-outline[data-variant="rail"] .nav-label {
+  margin-bottom: 16px;
+}
+
+.article-outline[data-variant="rail"] ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 1px solid var(--line);
+  scroll-target-group: auto;
+}
+
+.article-outline[data-variant="rail"] a {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  text-decoration: none;
+  padding: 8px 0 8px 15px;
+}
+
+.article-outline[data-variant="rail"] a:hover {
+  color: var(--accent);
+}
+
+@supports selector(a:target-current) {
+  .article-outline[data-variant="rail"] a:target-current {
+    color: var(--accent);
+    border-left: 2px solid var(--accent);
+    margin-left: -1px;
+    padding-left: 14px;
+    font-weight: 600;
+    background: var(--accent-soft);
+  }
+}
+
+.article-outline[data-variant="compact"] ul {
+  padding-left: 20px;
+  font-size: 12px;
+}

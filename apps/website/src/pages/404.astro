@@ -1,0 +1,19 @@
+---
+import Page from "../layouts/Page.astro";
+import Hero from "../components/Hero.astro";
+---
+
+<Page
+  title="Page not found"
+  description="This page could not be found. Return to The Stack documentation."
+>
+  <main id="main" tabindex="-1">
+    <Hero eyebrow="404">
+      <Fragment slot="title">Page not found.</Fragment>
+      <p>
+        The page may have moved. <a href="/docs/introduction/">Start with the introduction</a> or{" "}
+        <a href="/">return home</a>.
+      </p>
+    </Hero>
+  </main>
+</Page>

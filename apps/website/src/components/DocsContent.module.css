@@ -1,0 +1,132 @@
+/* Slot content includes Markdown and MDX; keep descendant rules inside this article. */
+.doc-content {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.doc-content > :global(p) {
+  margin-top: 24px;
+}
+
+.doc-content :global(h2) {
+  font-size: 29px;
+  margin-top: 31px;
+  margin-bottom: 13px;
+}
+
+.doc-content :global(h3) {
+  font-size: 23px;
+  margin-top: 26px;
+  margin-bottom: 12px;
+}
+
+.doc-content :global(p + p) {
+  margin-top: 13px;
+}
+
+.doc-content :global(strong) {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.doc-content :global(ul),
+.doc-content :global(ol) {
+  padding-left: 24px;
+  margin-block: 20px;
+}
+
+.doc-content :global(li + li) {
+  margin-top: 10px;
+}
+
+.doc-content :global(:is(h2, h3, span)[id]) {
+  scroll-margin-top: 0;
+}
+
+.doc-content :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 19px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.doc-content :global(th) {
+  padding: 10px 13px;
+  color: white;
+  background: var(--charcoal);
+  font-weight: 500;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.doc-content :global(td) {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.doc-content :global(td:first-child),
+.doc-content :global(td:first-child a) {
+  color: var(--accent);
+}
+
+.doc-content :global(tr:nth-child(even)) {
+  background: #f7f8f6;
+}
+
+.doc-content :global(table a) {
+  text-decoration: none;
+}
+
+.doc-content :global(table a:hover) {
+  text-decoration: underline;
+}
+
+.doc-content :global(code) {
+  padding: 0.1rem 0.3rem;
+  background: var(--paper);
+  font: 0.85em var(--mono);
+}
+
+.doc-content :global(pre) {
+  overflow-x: auto;
+  padding: 20px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.doc-content :global(pre code) {
+  padding: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.doc-content :global(.reading-path) {
+  margin-top: 20px;
+}
+
+.doc-content :global(.reading-path summary) {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.doc-content :global(.reading-path ol) {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .doc-content :global(h2) {
+    font-size: 28px;
+  }
+
+  .doc-content :global(table) {
+    font-size: 11px;
+  }
+
+  .doc-content :global(th),
+  .doc-content :global(td) {
+    padding: 10px;
+  }
+}

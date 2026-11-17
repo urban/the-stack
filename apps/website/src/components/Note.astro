@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import styles from "./Note.module.css";
+
+interface Props extends HTMLAttributes<"p"> {
+  as?: "p" | "aside";
+  variant?: "default" | "audience" | "scope";
+  label?: string;
+}
+
+const { as: Tag = "p", variant = "default", label, class: className, ...attributes } = Astro.props;
+---
+
+<Tag
+  class:list={[styles[variant === "default" ? "note" : `${variant}-note`], className]}
+  {...attributes}
+>
+  {label && <span class={styles.label}>{label}</span>}
+  <slot />
+</Tag>

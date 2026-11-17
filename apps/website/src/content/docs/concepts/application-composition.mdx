@@ -1,0 +1,40 @@
+---
+title: Application composition
+description: Separate data, decisions, work, and lifecycle so each has a clear owner.
+section: Concepts
+order: 2
+---
+
+import Composition from "../../../components/Composition.astro";
+
+An application becomes easier to change when its pieces have explicit jobs. Start with a single operation and trace what it needs, what can fail, and who owns its lifetime.
+
+<Composition />
+
+## Contracts and decisions
+
+A contract describes accepted input and observable outcomes. Validate data when it enters the application. Keep pure business decisions independent of HTTP handlers, browser components, and database clients.
+
+For example, an operation that changes a reservation should describe valid changes and failure outcomes before choosing how an HTTP endpoint exposes it.
+
+## Services and implementations
+
+A service names a job the application needs, such as reading reservations. Its interface belongs to that job. A provider-specific implementation handles the database or external API.
+
+Effect **Layers** construct services and provide their dependencies. Explicit dependencies make it possible to substitute an implementation in tests or change a provider without teaching every caller its details. They do not make data migration or vendor replacement cost-free.
+
+## Work and lifecycle
+
+Effect owns how work executes: expected failures, resource lifetimes, concurrency, and cancellation. When a lifecycle has meaningful events and transitions, XState can own when work should happen.
+
+For a simple operation, Effect alone may be enough. For a workflow that waits for approval and can expire, a statechart can make the allowed transitions visible. Introducing both libraries does not automatically require their experimental bridge.
+
+## Packages and composition roots
+
+Keep the product in a monorepo, using pnpm workspaces by default. Add packages for real ownership or shared code rather than creating a package for every folder.
+
+An entry point supplies concrete implementations and starts the application. Keep that wiring distinct from the domain rules. Direct package scripts are enough until task coordination justifies more tooling.
+
+## What remains a project decision
+
+This release does not prescribe a universal folder template, shared CLI/HTTP/MCP generation system, database vendor, UI framework, or deployment platform. Define those around the product’s needs and the [principles](/docs/concepts/values-and-principles/).

@@ -1,0 +1,26 @@
+---
+import styles from "./Composition.module.css";
+---
+
+<figure class={styles["composition"]}>
+  <figcaption>One operation, explicit boundaries</figcaption>
+  <ol class={styles["composition-steps"]}>
+    <li>
+      <strong>Validate input</strong>
+      <span>A schema checks data at the boundary.</span>
+    </li>
+    <li>
+      <strong>Make a decision</strong>
+      <span>A pure function applies domain rules.</span>
+    </li>
+    <li>
+      <strong>Perform the work</strong>
+      <span>An Effect uses named services.</span>
+    </li>
+    <li>
+      <strong>Return an outcome</strong>
+      <span>Success and expected failures stay explicit.</span>
+    </li>
+  </ol>
+  <p>A statechart can coordinate events and transitions when the lifecycle needs one.</p>
+</figure>

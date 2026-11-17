@@ -1,0 +1,20 @@
+---
+import styles from "./Hero.module.css";
+import Container from "./Container.astro";
+import Eyebrow from "./Eyebrow.astro";
+
+interface Props {
+  eyebrow: string;
+  titleId?: string;
+}
+
+const { eyebrow, titleId } = Astro.props;
+---
+
+<Container as="section" class={styles["home-hero"]} aria-labelledby={titleId}>
+  <Eyebrow tone="orange">{eyebrow}</Eyebrow>
+  <h1 id={titleId}>
+    <slot name="title" />
+  </h1>
+  <slot />
+</Container>

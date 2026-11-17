@@ -1,0 +1,22 @@
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.action-link[data-variant="button"] {
+  padding: 12px 18px;
+  background: var(--accent);
+  color: white;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  line-height: 1.5;
+}
+.action-link[data-variant="button"]:hover {
+  background: #225788;
+}
+.action-link[data-variant="text"] {
+  gap: 18px;
+}

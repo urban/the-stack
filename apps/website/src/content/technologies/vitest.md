@@ -1,0 +1,41 @@
+---
+name: Vitest
+role: Check observable behavior with focused automated tests.
+principles:
+  - id: early-feedback
+    reason: Focused tests give quick evidence about behavior types cannot prove.
+  - id: explicit-behavior
+    reason: Tests make expected outcomes and regression scenarios executable.
+  - id: trustworthy-system
+    reason: Failure and recovery tests establish the guarantees of each shipped capability.
+resources:
+  - label: Vitest getting started
+    href: https://vitest.dev/guide/
+    description: Learn assertions, test structure, and local execution.
+  - label: Browser Mode
+    href: https://vitest.dev/guide/browser/
+    description: Learn how browser providers fit into Vitest’s testing workflow.
+related:
+  - effect-vitest
+  - playwright
+  - turborepo
+catalog:
+  order: 7
+  slugs:
+    - vitest
+    - effect-vitest
+    - playwright
+  role: Behavior tests with Effect-aware fixtures; Browser Mode uses Playwright for browser checks.
+---
+
+Vitest supplies the target application test framework. Test pure decisions directly, then exercise malformed input, cancellation, exhausted retries, and resource cleanup alongside success. Verify observable guarantees. Browser Mode can run browser tests with a Playwright provider; Effect-aware helpers come from @effect/vitest.
+
+<p class="note">This repository uses Vitest for tooling and static acceptance checks, and Playwright Test and axe for browser acceptance checks.</p>
+
+## When to use it
+
+**Start here.** Keep an adequate existing runner. Test pure behavior directly before adding fixtures, integrations, or a browser environment.
+
+**Adoption trigger.** Add Vitest when repeatable behavior or regression checks need its runner, mocking, or ecosystem capabilities beyond the current setup.
+
+**Cost to own.** Own runner configuration and reliable fixtures; correctness tests need not wait for project growth.

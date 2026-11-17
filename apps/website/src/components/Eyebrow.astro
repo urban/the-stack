@@ -1,0 +1,15 @@
+---
+import styles from "./Eyebrow.module.css";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"p"> {
+  tone?: "muted" | "orange" | "accent" | "inverse";
+  size?: "normal" | "small";
+}
+
+const { tone = "muted", size = "normal", class: className, ...attributes } = Astro.props;
+---
+
+<p class:list={[styles.eyebrow, className]} data-tone={tone} data-size={size} {...attributes}>
+  <slot />
+</p>

@@ -1,0 +1,54 @@
+---
+title: FAQ
+description: What the approach requires, when it helps, and what this release provides.
+section: References
+order: 2
+---
+
+## Who is The Stack for?
+
+Senior TypeScript and full-stack engineers using agents to develop applications. The docs assume development experience and explain the less familiar stack concepts along the way.
+
+## Why should I use it with an agent?
+
+Explicit models give an agent fewer ambiguous choices. Checks provide actionable feedback when it violates those models. The expected benefit is less repeated steering and easier review; the outcome depends on the project and the quality of its checks.
+
+## Do I need every tool?
+
+No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline are application conventions of The Stack. Every maintained Stack project also requires automatic formatting, safe lint fixes, Lefthook, and a root `pnpm check` that includes type checks and `pnpm test`. The formatter must cover the project’s source formats. XState, its bridge, Turborepo, and browser integrations serve particular needs. You can borrow individual ideas without adopting the full approach.
+
+## What should pnpm check do?
+
+Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` in sequence. Formatting writes changes. Linting applies safe automatic fixes and fails on unresolved issues. Lefthook runs the same gate before commits, and CI runs it again. This website implements that convention with TypeScript, Astro diagnostics, Oxlint, Oxfmt, static acceptance tests, and browser tests. See [automated checks and feedback](/docs/concepts/automated-checks/).
+
+## Why Effect?
+
+It gives work, expected errors, dependencies, concurrency, and resource lifetimes a shared model. That consistency can make code easier to inspect and test. Its abstractions take time to learn; the [Effect reference](/docs/references/technologies/effect/) explains the tradeoff.
+
+## When should I add XState?
+
+When named states and events make ordering, waiting, approval, cancellation, or parallel work clearer. A function, reducer, or Effect workflow is often enough. Using XState and Effect does not automatically justify the experimental bridge.
+
+## Does it require a particular coding agent?
+
+No. The principles and checks belong to the project. Skill discovery and hook integration vary by agent; do not assume that a documented workflow is automatically installed or enforced in your client.
+
+## What can I use today?
+
+Read the concepts, evaluate the tool choices, follow the public upstream resources, and give your agent the [overview](/llms.txt). This release does not provide a working starter, a published installer, or packaged setup and migration workflows.
+
+## Can I use these ideas in an existing application?
+
+Yes. Compare the conventions with what already works, then evaluate one concrete change. Adopting the entire baseline may require migration. This site does not promise an automated conversion or a verified combination for your current dependencies.
+
+## Does this mandate a frontend or cloud provider?
+
+No. Those choices depend on the product. This site uses Astro to publish static content; that is separate from the application stack it describes.
+
+## Does a passing check mean the agent’s work is correct?
+
+It means the work passed those checks. The checks can miss product behavior, real-provider failures, accessibility problems, or a wrong requirement. Review and appropriate integration tests remain necessary.
+
+## Where is the source?
+
+The website source is in the [public GitHub repository](https://github.com/urban/the-stack). The project evolves as its ideas are applied and refined.

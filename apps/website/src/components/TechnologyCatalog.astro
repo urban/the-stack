@@ -1,0 +1,30 @@
+---
+import styles from "./TechnologyCatalog.module.css";
+import { getCollection } from "astro:content";
+import { technologyHref } from "../data/technologies";
+
+const technologies = await getCollection("technologies");
+const groups = technologies
+  .flatMap(({ data }) => (data.catalog ? [data.catalog] : []))
+  .sort((a, b) => a.order - b.order);
+---
+
+<dl class={styles["tool-list"]}>
+  {groups.map(({ slugs, role }) => (
+    <div>
+      <dt>
+        {slugs.map((slug, index) => {
+          const technology = technologies.find((item) => item.id === slug);
+          if (!technology) throw new Error(`Unknown catalog technology: ${slug}`);
+          return (
+            <>
+              {index > 0 && " / "}
+              <a href={technologyHref(slug)}>{technology.data.name}</a>
+            </>
+          );
+        })}
+      </dt>
+      <dd>{role}</dd>
+    </div>
+  ))}
+</dl>

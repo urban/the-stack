@@ -1,0 +1,45 @@
+---
+import styles from "./Home.module.css";
+import ActionLink from "./ActionLink.astro";
+import Container from "./Container.astro";
+import Eyebrow from "./Eyebrow.astro";
+import Hero from "./Hero.astro";
+---
+
+<main id="main" tabindex="-1">
+  <Hero eyebrow="A blueprint for agent-assisted development" titleId="home-title">
+    <Fragment slot="title">
+      Give your agents
+      <br />a stack you can trust.
+    </Fragment>
+    <p class={styles["home-deck"]}>
+      A shared model. Explicit choices.
+      <br />
+      Useful feedback.
+    </p>
+    <p class={styles["home-copy"]}>
+      Make your architectural choices explicit. Give agents fast, useful feedback. Spend more time
+      moving the product forward and less time repeating the same corrections.
+    </p>
+    <ActionLink variant="text" class={styles["home-link"]} href="/docs/introduction/">
+      Explore the docs
+    </ActionLink>
+  </Hero>
+  <Container as="section" class={styles["home-closing"]} aria-labelledby="reading-title">
+    <div class={styles["reading-invitation"]}>
+      <Eyebrow class={styles["invitation-label"]} tone="inverse">
+        Start reading
+      </Eyebrow>
+      <h2 id="reading-title">
+        Make your next change
+        <br />
+        <em>easier to get right.</em>
+      </h2>
+      <p>
+        A practical guide to the principles, architecture, and tools behind The Stack. Evaluate the
+        ideas without installing anything.
+      </p>
+      <ActionLink href="/docs/introduction/">Read the introduction</ActionLink>
+    </div>
+  </Container>
+</main>

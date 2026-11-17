@@ -1,0 +1,49 @@
+---
+name: Effect
+target: Effect 4
+role: Describe how work executes, including failures, dependencies, and resources.
+principles:
+  - id: valid-states
+    reason: Typed failure and context channels make more than the happy path visible.
+  - id: explicit-behavior
+    reason: Resource lifetimes and execution requirements are part of the program rather than hidden conventions.
+  - id: functional-composition
+    reason: Compose descriptions of work while keeping pure decisions separate from side effects.
+  - id: deep-modules
+    reason: Service APIs encapsulate implementation details while keeping failures and dependencies explicit.
+  - id: shared-understanding
+    reason: Explicit outcomes identify failure and recovery paths to discuss with product stakeholders.
+  - id: bounded-work
+    reason: Execution needs deliberate limits and observable outcomes when capacity is exhausted.
+resources:
+  - label: Effect 4 documentation
+    href: https://effect.website/docs/v4/
+    description: Use the selected stable major’s services, Schema, resources, and concurrency APIs.
+  - label: Effect source and packages
+    href: https://github.com/Effect-TS/effect/tree/main
+    description: Check the target-version APIs and package documentation.
+  - label: Effect 4 migration guide
+    href: https://github.com/Effect-TS/effect/blob/main/MIGRATION.md
+    description: Check API and package changes when moving from Effect 3.
+related:
+  - xstate
+  - xstate-effect
+  - effect-vitest
+catalog:
+  order: 2
+  slugs:
+    - effect
+  role: Schema validates boundaries; Services and Layers make dependencies, errors, and resources explicit.
+---
+
+Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. When a statechart is useful, XState decides when work runs while Effect describes how it executes.
+
+<p class="note">Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.</p>
+
+## When to use it
+
+**Start here.** Use Effect for every project; keep pure decisions as pure functions and avoid unnecessary service or Layer abstractions.
+
+**Adoption trigger.** Required for every Stack project. Use it to describe executable workflows, typed failures, dependencies, concurrency, and resource lifetimes.
+
+**Cost to own.** Own the execution model and service wiring; introduce Layers at meaningful boundaries. Apply The Stack’s required Effect quality baseline to source and tests.

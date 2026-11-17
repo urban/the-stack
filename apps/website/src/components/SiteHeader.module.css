@@ -1,0 +1,133 @@
+.site-header {
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+}
+
+.header-inner {
+  height: 84px;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.wordmark {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 30px;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.primary-nav {
+  display: flex;
+  position: relative;
+  gap: 24px;
+  font-size: 13px;
+}
+
+.primary-nav::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.primary-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  padding-block: 12px;
+}
+
+.primary-nav a:hover,
+.primary-nav a[aria-current] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+
+.project-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: 12px;
+}
+
+.project-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.project-links a:hover {
+  color: var(--accent);
+}
+
+.project-links a:last-child span {
+  margin-left: 12px;
+}
+
+@media (max-width: 760px) {
+  .header-inner {
+    height: 70px;
+    grid-template-columns: auto auto 1fr;
+    gap: 25px;
+  }
+
+  .wordmark {
+    font-size: 21px;
+  }
+
+  .primary-nav {
+    font-size: 12px;
+  }
+
+  .primary-nav::before {
+    left: -13px;
+    height: 18px;
+  }
+
+  .project-links {
+    justify-self: end;
+    gap: 12px;
+    font-size: 10px;
+  }
+
+  .project-links a:last-child span {
+    margin-left: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .wordmark {
+    font-size: 19px;
+  }
+
+  .header-inner {
+    gap: 19px;
+  }
+
+  .primary-nav {
+    font-size: 11px;
+  }
+
+  .primary-nav::before {
+    left: -10px;
+  }
+
+  .project-links {
+    gap: 8px;
+    font-size: 9px;
+  }
+}
+
+@media print {
+  .site-header {
+    position: static;
+  }
+}

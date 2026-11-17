@@ -1,0 +1,93 @@
+---
+import styles from "./Docs.module.css";
+import type { MarkdownHeading } from "astro";
+import Page from "./Page.astro";
+import ArticleOutline from "../components/ArticleOutline.astro";
+import Container from "../components/Container.astro";
+import DocsContent from "../components/DocsContent.astro";
+import DocsNavigation from "../components/DocsNavigation.astro";
+import { getNavigation } from "../data/navigation";
+
+interface Props {
+  title: string;
+  description: string;
+  section: string;
+  parent?: string;
+  headings?: MarkdownHeading[];
+}
+const { title, description, parent, headings = [] } = Astro.props;
+const navigation = await getNavigation();
+const pages = navigation.flatMap(({ pages }) => pages);
+const currentPath = Astro.url.pathname;
+const index = pages.findIndex(({ href }) => href === (parent ?? currentPath));
+const previous = parent ? pages[index] : pages[index - 1];
+const next = parent ? undefined : pages[index + 1];
+const outline = headings.filter(({ depth }) => depth === 2);
+---
+
+<Page title={title} description={description} docs>
+  <Container class={styles["docs-shell"]}>
+    <aside class={styles["docs-sidebar"]} aria-label="Docs navigation">
+      <div class={styles["docs-sidebar-content"]}>
+        <DocsNavigation parent={parent} />
+      </div>
+    </aside>
+    <div class={styles["mobile-menus"]}>
+      <details class={styles["mobile-docs-menu"]}>
+        <summary>Browse docs</summary>
+        <DocsNavigation parent={parent} variant="mobile" />
+      </details>
+      {outline.length > 0 && (
+        <details class={styles["page-outline"]}>
+          <summary>On this page</summary>
+          <ArticleOutline headings={outline} variant="compact" />
+        </details>
+      )}
+    </div>
+    <main id="main" class={styles["docs-main"]} tabindex="-1">
+      <nav class={styles["breadcrumbs"]} aria-label="Breadcrumb">
+        <a href="/">The Stack</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/introduction/">Docs</a>
+        <span aria-hidden="true">/</span>
+        {parent && previous && (
+          <>
+            <a href={parent}>{previous.title}</a>
+            <span aria-hidden="true">/</span>
+          </>
+        )}
+        <span>{title}</span>
+      </nav>
+      <header class={styles["doc-heading"]}>
+        <h1>{title}</h1>
+        <p class={styles["doc-summary"]}>{description}</p>
+      </header>
+      <DocsContent>
+        <slot />
+      </DocsContent>
+      <nav class={styles["page-navigation"]} aria-label="Previous and next pages">
+        {previous ? (
+          <a href={previous.href} rel="prev">
+            <span>← Previous page</span>
+            <strong>{previous.title}</strong>
+          </a>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+        {next && (
+          <a class={styles["next-page"]} href={next.href} rel="next">
+            <span>Next page →</span>
+            <strong>{next.title}</strong>
+          </a>
+        )}
+      </nav>
+    </main>
+    {outline.length > 0 && (
+      <aside class={styles["docs-toc"]} aria-label="Article outline">
+        <div class={styles["toc-inner"]}>
+          <ArticleOutline headings={outline} />
+        </div>
+      </aside>
+    )}
+  </Container>
+</Page>

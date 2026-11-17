@@ -1,0 +1,16 @@
+.wrap {
+  width: min(1200px, calc(100% - 96px));
+  margin-inline: auto;
+}
+
+@media (max-width: 1150px) {
+  .wrap {
+    width: calc(100% - 64px);
+  }
+}
+
+@media (max-width: 760px) {
+  .wrap {
+    width: calc(100% - 40px);
+  }
+}

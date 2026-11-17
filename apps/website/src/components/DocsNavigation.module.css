@@ -1,0 +1,44 @@
+.nav-group + .nav-group {
+  margin-top: 27px;
+}
+
+.nav-group .nav-label {
+  margin-bottom: 10px;
+}
+
+.nav-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-group a {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #505652;
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid transparent;
+  text-decoration: none;
+}
+
+.nav-group a:hover {
+  color: var(--accent);
+}
+
+.nav-group a[aria-current] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .docs-navigation[data-variant="mobile"] {
+    padding-top: 20px;
+  }
+
+  .docs-navigation[data-variant="mobile"] .nav-group + .nav-group {
+    margin-top: 20px;
+  }
+}

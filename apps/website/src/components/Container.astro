@@ -1,0 +1,14 @@
+---
+import styles from "./Container.module.css";
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
+  as?: "div" | "section";
+}
+
+const { as: Tag = "div", class: className, ...attributes } = Astro.props;
+---
+
+<Tag class:list={[styles.wrap, className]} {...attributes}>
+  <slot />
+</Tag>

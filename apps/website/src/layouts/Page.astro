@@ -1,0 +1,34 @@
+---
+import styles from "./Page.module.css";
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  docs?: boolean;
+}
+const { title, description, docs = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f7f3" />
+    <meta property="og:title" content={`${title} — The Stack`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} — The Stack</title>
+  </head>
+  <body class={docs ? undefined : styles["landing-page"]}>
+    <a class={styles["skip-link"]} href="#main">
+      Skip to content
+    </a>
+    <SiteHeader docs={docs} />
+    <slot />
+  </body>
+</html>

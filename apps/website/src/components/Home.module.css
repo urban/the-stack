@@ -1,0 +1,79 @@
+.home-deck {
+  font: italic 400 28px/1.4 var(--serif);
+  color: var(--muted);
+  max-width: 680px;
+  letter-spacing: -0.02em;
+}
+
+.home-copy {
+  max-width: 650px;
+  margin-top: 23px;
+  color: #505652;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.home-link {
+  margin-top: 25px;
+}
+
+.home-closing {
+  padding-block: 0 64px;
+}
+
+.reading-invitation {
+  max-width: 880px;
+  padding: 43px 48px;
+  margin-inline: auto;
+  text-align: center;
+  background: #2b313c;
+  color: white;
+}
+
+.reading-invitation .invitation-label {
+  margin-bottom: 15px;
+}
+
+.reading-invitation h2 {
+  font-size: 39px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.reading-invitation h2 em {
+  color: #9ac8d5;
+}
+
+.reading-invitation > p:not(.invitation-label) {
+  max-width: 530px;
+  margin: 19px auto 24px;
+  color: #e0e3e8;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+@media (max-width: 760px) {
+  .home-deck {
+    font-size: 25px;
+  }
+
+  .home-copy {
+    font-size: 15px;
+  }
+
+  .home-closing {
+    padding-bottom: 30px;
+  }
+
+  .reading-invitation {
+    padding: 32px 23px;
+  }
+
+  .reading-invitation h2 {
+    font-size: 31px;
+  }
+
+  .reading-invitation > p:not(.invitation-label) {
+    font-size: 13px;
+  }
+}
