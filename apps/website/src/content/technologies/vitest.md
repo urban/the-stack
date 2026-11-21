@@ -34,9 +34,9 @@ Vitest supplies the target application test framework. Test pure decisions direc
 
 ## When to use it
 
-**Start here.** Keep an adequate existing runner. Test pure behavior directly before adding fixtures, integrations, or a browser environment.
+**Start here.** Use Vitest for application behavior checks. Test pure rules directly and operational workflows through their supported service contracts. Supply controlled dependencies rather than mocking private modules.
 
-**Adoption trigger.** Add Vitest when repeatable behavior or regression checks need its runner, mocking, or ecosystem capabilities beyond the current setup.
+**Adoption trigger.** Use it for repeatable evidence of capability guarantees. During adoption, migrate existing checks without losing their behavioral coverage.
 
 **Cost to own.** Own runner configuration and reliable fixtures; correctness tests need not wait for project growth.
 

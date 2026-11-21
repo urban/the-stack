@@ -33,7 +33,7 @@ The bridge hosts XState actors inside Effect scopes, with Effect services, clock
 
 ## When to use it
 
-**Start here.** Use XState actors or Effect alone when one already owns the workflow. A single async call rarely justifies a bridge.
+**Start here.** Keep the chart’s coordination and Effect’s execution responsibilities distinct at an explicit actor boundary. A sequential Effect operation needs no statechart or bridge.
 
 **Adoption trigger.** Add the bridge when both tools are justified and repeated actor-to-Effect wiring obscures service, scope, or cancellation ownership.
 

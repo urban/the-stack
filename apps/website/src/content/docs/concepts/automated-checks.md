@@ -1,11 +1,11 @@
 ---
 title: Automated checks and feedback
-description: Turn recurring corrections into executable feedback that agents can act on.
+description: Enforce capability boundaries and verify their guarantees through one feedback loop.
 section: Concepts
 order: 5
 ---
 
-When a mistake keeps recurring, decide where its correction belongs. A better data model can prevent it; a lint rule can reject it; a focused test can make its consequences visible.
+Build the responsibility model into the normal development path. Contracts make capabilities explicit; import checks protect their boundaries; behavioral checks establish promised outcomes. When a correction recurs, improve the model or the executable feedback so the next agent receives the same constraint automatically.
 
 ## Choose the check that matches the failure
 
@@ -17,7 +17,7 @@ When a mistake keeps recurring, decide where its correction belongs. A better da
 | Behavior tests           | Outcomes, limits, failure handling, and cleanup.                   |
 | Browser checks           | Navigation, focus, layout, and behavior in the actual browser.     |
 
-No single layer establishes correctness. A successful build may only mean source code transpiled. An in-memory test does not prove how an external provider behaves.
+Use each check for the property it establishes. Compilation checks compatible types; behavior and integration checks establish the relevant execution guarantees. A build that only transpiles does not establish either.
 
 ## Design verification with capability ownership
 
@@ -28,6 +28,12 @@ Production and consumer tests use the same supported contracts with explicitly s
 Retain separate evidence for guarantees a substitute cannot establish. A controlled service can show that a consumer waits for cleanup acknowledgment; it cannot prove that a real process released a device. Real-provider, browser, process, and device checks remain necessary where the contract depends on them. Shared contract scenarios can test live and testing implementations for consistent behavior without replacing those integration checks.
 
 Verification follows dependencies as well as textual edits. A small contract change can affect many consumers; a private implementation change may need a narrower set of checks. The [reservation design example](/docs/concepts/capability-design/) connects verification to the guarantees and responsibilities of each part.
+
+## Make runtime evidence part of the capability
+
+Build useful evidence into operational work from the first runnable slice. Give operations stable product names, correlate related work, and record outcomes, failures, and relevant timing. Keep the host responsible for configuring collection and a retrieval path that people and agents can use.
+
+Verify retrieval with an actual operation and an expected failure. A tracing library alone does not establish that useful evidence is recorded or accessible. Runtime evidence explains an execution; contract tests and integration checks still establish the required guarantees.
 
 ## Distinguish selection, filtering, and caching
 
@@ -71,8 +77,6 @@ Formatting writes changes by default. Linting attempts safe repairs before repor
 
 Run individual scripts during development for a shorter loop. Run the complete gate before a commit or handoff.
 
-Focused tasks give a shorter development loop; the complete gate remains required before commits and handoffs. Any project policy that allows affected-only verification would need demonstrated selection and invalidation, along with a fresh full-run fallback.
-
 ## Enforce the loop with Lefthook and CI
 
 [Lefthook](/docs/references/technologies/lefthook/) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
@@ -98,7 +102,7 @@ Make checks match the intended public boundaries:
 - Consumers use supported exports rather than private controllers.
 - Concrete provider selection stays at designated composition roots.
 
-Separate exports alone do not establish these guarantees. Dependency checks must account for re-exports and indirect imports. Whole-package classification may be too coarse for a cohesive capability containing contract, live, and testing entries; adapt enforcement to those entries without disguising their dependencies.
+Dependency checks account for re-exports and indirect imports. Check the supported entries of a cohesive capability so contract, live, and testing responsibilities can share a package without exposing provider initialization to consumers.
 
 Prove both sides of a rule: a forbidden import fails, and a legitimate supported arrangement passes. Do not use false metadata, blanket exceptions, or label every caller a composition root to satisfy the checker. Platform-specific rules, such as renderer isolation in a desktop application, remain project adaptations.
 

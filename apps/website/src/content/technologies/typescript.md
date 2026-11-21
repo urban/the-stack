@@ -9,8 +9,8 @@ principles:
     reason: Editor diagnostics and a type-checking gate catch mistakes before runtime.
   - id: functional-composition
     reason: Typed inputs and outputs make small functions easier to compose safely.
-  - id: deep-modules
-    reason: Small, coherent typed contracts let callers use a module without learning its implementation.
+  - id: contracts
+    reason: Application-owned contracts let callers depend on supported behavior while providers evolve behind the boundary.
 resources:
   - label: The TypeScript Handbook
     href: https://www.typescriptlang.org/docs/handbook/intro.html
@@ -34,8 +34,8 @@ Use discriminated unions and precise function signatures to express valid possib
 
 ## When to use it
 
-**Start here.** For a disposable script, JavaScript with JSDoc and checked inputs may suffice. Keep types direct; avoid speculative generic frameworks.
+**Start here.** Use strict TypeScript for target application code. Model capability inputs, outcomes, expected failures, and dependencies directly; derive boundary types from runtime schemas where supported.
 
-**Adoption trigger.** Use strict types when maintained code shares data contracts or branches on domain alternatives, so incompatible changes fail before execution.
+**Adoption trigger.** Required for every Stack application. Keep contracts independent of provider types so incompatible agreement changes surface in producer and consumer checks.
 
 **Cost to own.** Own compiler configuration and dependency typing; runtime validation remains necessary.

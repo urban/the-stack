@@ -11,11 +11,11 @@ Senior TypeScript and full-stack engineers using agents to develop applications.
 
 ## Why should I use it with an agent?
 
-Explicit models give an agent fewer ambiguous choices. Checks provide actionable feedback when it violates those models. The expected benefit is less repeated steering and easier review; the outcome depends on the project and the quality of its checks.
+The Stack gives agents a consistent responsibility model and development path. They work from capability contracts, compose behavior through services, and select providers at the host. Checks make violations visible while the agent can correct them. The intended result is less repeated steering, more reusable behavior, and changes that are easier to review.
 
 ## Do I need every tool?
 
-No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline are application conventions of The Stack. Every maintained Stack project also requires automatic formatting, safe lint fixes, Lefthook, and a root `pnpm check` that includes type checks and `pnpm test`. The formatter must cover the project’s source formats. XState, its bridge, Turborepo, and browser integrations serve particular needs. You can borrow individual ideas without adopting the full approach.
+No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline are application conventions of The Stack. Every maintained Stack project also requires automatic formatting, safe lint fixes, Lefthook, and a root `pnpm check` that includes type checks and `pnpm test`. The formatter must cover the project’s source formats. Use XState for coordinated lifecycles, browser checks for browser guarantees, and Turborepo when a task graph has demonstrated value. The architecture stays consistent as those needs arise. Experimental integrations require compatibility and lifecycle evidence.
 
 ## What should pnpm check do?
 
@@ -27,7 +27,19 @@ It gives work, expected errors, dependencies, concurrency, and resource lifetime
 
 ## When should I add XState?
 
-When named states and events make ordering, waiting, approval, cancellation, or parallel work clearer. A function, reducer, or Effect workflow is often enough. Using XState and Effect does not automatically justify the experimental bridge.
+Use XState when behavior coordinates events, waits, approvals, parallel states, and recovery over a lifecycle. Keep pure transformations as functions and sequential operational work in Effect. Give each transition and recovery decision one owner. The experimental bridge requires a separate integration decision and lifecycle evidence.
+
+## What does one way to build mean?
+
+Use the same model for each responsibility: pure decisions, Effect execution and capability services, XState lifecycle coordination, and host-owned assembly. Product-specific providers and interfaces fit within that model. A deliberate architectural revision needs its rationale, affected consumers, checks, and guidance updated together.
+
+## Does every function need a service?
+
+A service owns a coherent operational capability with a supported contract. Keep deterministic helpers as plain functions inside that boundary. Create packages for ownership, reuse, dependency enforcement, or verification needs. This keeps the model consistent without multiplying abstractions.
+
+## How do interfaces make implementations replaceable?
+
+Callers depend on supported operations and guarantees, while the host supplies a concrete provider. Replace that provider behind the same contract and verify the same behavioral scenarios. Compatible types alone do not establish equivalent ordering, failure, acceptance, or cleanup behavior. The [reservation example](/docs/concepts/capability-design/#replace-a-provider-through-the-same-contract) shows the change.
 
 ## Does it require a particular coding agent?
 
@@ -39,7 +51,7 @@ Read the concepts, evaluate the tool choices, follow the public upstream resourc
 
 ## Can I use these ideas in an existing application?
 
-Yes. Compare the conventions with what already works, then evaluate one concrete change. Adopting the entire baseline may require migration. This site does not promise an automated conversion or a verified combination for your current dependencies.
+Yes. Assess the existing contracts, ownership, dependencies, and checks against the responsibility model. Identify concrete gaps and migrate in runnable slices, preserving product behavior and data. Keep the destination consistent rather than adding a competing pattern for each feature. Resolve release compatibility before changing dependencies.
 
 ## Does this mandate a frontend or cloud provider?
 
@@ -51,7 +63,7 @@ No. Choose a coherent responsibility and supported contract first. Contracts, li
 
 ## Can focused tests replace the full check gate?
 
-Use focused tasks during iteration, then run the complete `pnpm check` before commits or handoffs. Affected selection, runner filtering, and caching serve different purposes and each needs evidence. Replacing the complete gate would require an explicit project policy change; these docs retain it. See [automated checks and feedback](/docs/concepts/automated-checks/).
+Use focused tasks during iteration, then run the complete `pnpm check` before commits or handoffs. Affected selection, runner filtering, and caching serve different purposes and each needs evidence. They shorten iteration while the complete gate remains the shared commit and handoff requirement. See [automated checks and feedback](/docs/concepts/automated-checks/).
 
 ## Does a passing check mean the agent’s work is correct?
 

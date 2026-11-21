@@ -13,6 +13,14 @@ Development where an AI agent performs tasks using project context and tools, wi
 
 A supported description of what a capability does, guarantees, and owns: its operations, inputs, outputs, dependencies, expected failures, and relevant lifecycle guarantees.
 
+## Interface
+
+The supported agreement a caller programs against, including behavior and obligations as well as signatures. In The Stack, a capability contract defines that agreement; a TypeScript `interface` declaration can express part of it.
+
+## Pit of success
+
+A design goal where ordinary use of the architecture, tools, and feedback helps people and agents preserve the intended guarantees. Checks and defaults make the desired development path easier to follow.
+
 ## Capability
 
 Coherent behavior encapsulated behind a supported contract with clear ownership. A capability need not correspond to a separate package, process, or deployment.
@@ -63,7 +71,7 @@ An explicitly supplied implementation of the same supported contract used in pro
 
 ## Composition root
 
-An entry point where concrete dependencies are assembled and the application is started.
+A designated application boundary where the host selects concrete providers, assembles dependencies, and owns runtime startup and shutdown. Reusable workflows request contracts rather than selecting their own providers.
 
 ## Statechart
 

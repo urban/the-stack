@@ -1,11 +1,11 @@
 ---
 title: Introduction
-description: A practical blueprint for building applications with AI agents.
+description: A principled way to build composable applications that people and agents can understand, change, and verify.
 section: Start here
 order: 0
 ---
 
-The Stack brings together Urban Faubion’s preferred principles, architecture, and tools for agent-assisted development. Its goal is to increase development velocity by making the application easier to **understand, change, and verify.**
+The Stack is an opinionated blueprint for building applications with agents. It gives people and agents a consistent architecture: **program against contracts, compose capabilities, and select implementations at the application boundary.** The goal is software that stays understandable, reusable, and safe to change.
 
 <aside class="audience-note" aria-label="Who this is for"><span class="eyebrow">Who this is for</span>Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or XState to follow the ideas.</aside>
 
@@ -13,20 +13,20 @@ The Stack brings together Urban Faubion’s preferred principles, architecture, 
 
 An agent can produce working code and still introduce hidden dependencies, inconsistent error handling, or fragile control flow. Repeating a correction in a prompt does not make that correction enforceable.
 
-The approach is to give people and agents a shared model, use tools that express that model, and turn recurring mistakes into useful automated feedback.
+The Stack builds discipline into the development path. Pure functions express decisions, services express operational capabilities, statecharts coordinate lifecycles, and the application host supplies concrete providers. Contracts and checks make the consequences of a change visible.
 
-Capability design connects those choices: supported contracts explain what behavior does, guarantees, and owns, so people and agents can understand and change it without reconstructing unrelated internals. Verification is part of designing that boundary.
+This is the pit of success the approach aims for: the ordinary path helps an agent preserve the design with less repeated steering. A capability explains what it does, guarantees, and owns. Callers can use that agreement without reconstructing private machinery; focused verification and runtime evidence support changing it with confidence.
 
 ## How the pieces fit
 
-| Piece                                                              | Purpose                                                                                |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| [Values and principles](/docs/concepts/values-and-principles/)     | Explain what good development optimizes for.                                           |
-| [Application composition](/docs/concepts/application-composition/) | Give contracts, dependencies, behavior, and state clear owners.                        |
-| [Capability design in practice](/docs/concepts/capability-design/) | Show how contracts, ownership, reuse, and verification fit together in an application. |
-| [Technology choices](/docs/references/technologies/)               | Support those decisions with a coherent toolbox.                                       |
-| [Checks and feedback](/docs/concepts/automated-checks/)            | Catch mistakes while the agent can still correct them cheaply.                         |
-| [Agent skills](/docs/concepts/agent-skills/)                       | Explain repeatable tasks and the context needed to perform them.                       |
+| Piece                                                              | Purpose                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [Values and principles](/docs/concepts/values-and-principles/)     | Preserve the ability to change through contracts, ownership, and useful feedback.  |
+| [Application composition](/docs/concepts/application-composition/) | Define the responsibility model and how implementations connect.                   |
+| [Capability design in practice](/docs/concepts/capability-design/) | Reuse one capability across interfaces and replace a provider behind its contract. |
+| [Technology choices](/docs/references/technologies/)               | Support those decisions with a coherent toolbox.                                   |
+| [Checks and feedback](/docs/concepts/automated-checks/)            | Catch mistakes while the agent can still correct them cheaply.                     |
+| [Agent skills](/docs/concepts/agent-skills/)                       | Explain repeatable tasks and the context needed to perform them.                   |
 
 ## What this release provides
 

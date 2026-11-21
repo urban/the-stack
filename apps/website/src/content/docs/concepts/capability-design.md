@@ -1,6 +1,6 @@
 ---
 title: Capability design in practice
-description: Design a reservation capability with clear contracts, reusable behavior and interactions, and focused verification.
+description: Reuse a reservation capability across interfaces and replace its provider while preserving the supported contract.
 section: Concepts
 order: 3
 ---
@@ -9,7 +9,7 @@ A capability brings coherent behavior behind a supported contract. Its boundary 
 
 Consider an application where customers and staff manage reservations. A customer edits a reservation in an account page, staff use an editor in a scheduling view, and an administrative tool makes changes without a graphical interface. This illustrative design applies the [application composition](/docs/concepts/application-composition/) model to those uses.
 
-## Start with the behavior callers need
+## Define the behavior before its implementation
 
 Changing a reservation is a domain operation. It checks whether a requested change is valid and establishes whether that change was accepted. It can serve a customer editor, a staff editor, or an administrative caller through the same supported contract.
 
@@ -48,13 +48,29 @@ The administrative caller uses the reservation operation directly. It needs the 
 
 The customer and staff screens can embed a complete reservation editor. The host supplies the reservation and supported change operation. The editor exposes meaningful actions such as submit and dismiss, a projection of its draft and pending state, and accepted, rejected, or uncertain outcomes. Its controls, local event handling, and any private actors remain encapsulated.
 
-These are two useful forms of reuse: behavior usable across interfaces, and a complete interaction usable in different application contexts. Sharing only fields and buttons would leave each screen responsible for the editing workflow. Use a state machine when the editor’s ordering and recovery need one; a simpler function or reducer can be sufficient.
+The same domain behavior serves all three callers. The two graphical screens also share the complete editing interaction. Keep deterministic draft transformations as functions; use an XState statechart to coordinate submit, waiting for acceptance, dismissal, and reconciliation. Effect executes the operation and owns its resources. The editor observes domain outcomes through the contract rather than becoming another owner of reservation validity.
 
-## Choose package boundaries deliberately
+## Replace a provider through the same contract
 
-A cohesive reservation package can expose independently safe contract, live, and testing entries. Contract and testing imports must remain safe through their transitive dependencies, without initializing a database client or loading a native implementation.
+Suppose the first release stores reservations locally, and a later release moves storage to a remote provider. Keep the operation’s storage contract and its callers stable while changing the provider selected by the host.
 
-Separate packages are useful when ownership, reuse, dependency enforcement, or verification needs justify them. The operation and editor can also use existing domain and client packages where those provide coherent ownership. The responsibility model does not require a particular package layout, separate publication, or separate deployment.
+| Part                                        | What changes                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage implementation                      | Implement atomic revision checks, operation deduplication, and reconciliation using the new provider. Map provider-specific failures to the supported agreement. |
+| Host assembly                               | Supply the new storage Layer, configuration, and resource scope.                                                                                                 |
+| Domain operation                            | Continue composing pure rules with the same storage contract.                                                                                                    |
+| Customer, staff, and administrative callers | Continue using the same reservation operation and outcomes.                                                                                                      |
+| Verification                                | Run shared contract scenarios and real integration checks against the new provider, then check consumers and host wiring.                                        |
+
+A provider that cannot establish the required atomicity or reconciliation does not satisfy the contract, even if its methods have compatible types. Resolve that limitation in the implementation or explicitly revise the guarantee and its affected consumers. Moving existing data is a separate migration obligation.
+
+The replacement succeeds when callers retain their supported behavior and the new integration establishes the same guarantees. More indirection alone would not establish that result.
+
+## Keep the capability cohesive
+
+Use existing domain and client packages when they provide coherent ownership. A reservation capability can expose contract, live, and testing entries from one package. Keep contract and testing imports safe through their transitive dependencies, without initializing a database client or loading a native implementation.
+
+Create another package when ownership, reuse, enforceable dependencies, or verification requires it. The same responsibility model applies within a module, across workspace packages, and behind a transport adapter.
 
 ## Design evidence for the guarantees
 
@@ -73,7 +89,7 @@ A controlled implementation should model the contract faithfully, including a wr
 
 A shared contract change requires affected-consumer checks. Use focused tasks during iteration and run the complete `pnpm check` before commits or handoffs. See [automated checks and feedback](/docs/concepts/automated-checks/) for selection, filtering, caching, and enforcement.
 
-## Judge the design by its use
+## Review the completed slice
 
 Can a caller use the reservation operation without reading storage internals? Can the two screens embed the editor without coordinating its private controller? Can a provider change stay behind the supported contract? Can a rule change reach appropriate confidence through focused checks while retaining the required integration evidence?
 

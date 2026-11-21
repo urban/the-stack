@@ -2,7 +2,10 @@
 
 A practical blueprint for building applications with AI agents. This first release
 is a static website for engineers to understand the values, principles, architecture,
-tools, and tradeoffs behind the approach.
+tools, and tradeoffs behind the approach. The development path starts with capability
+contracts, composes behavior through those contracts, and selects implementations
+at the application boundary. Keep human-facing content, tool guidance, and
+`/llms.txt` aligned with that responsibility model.
 
 ## Development
 

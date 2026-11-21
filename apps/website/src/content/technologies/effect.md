@@ -9,8 +9,8 @@ principles:
     reason: Resource lifetimes and execution requirements are part of the program rather than hidden conventions.
   - id: functional-composition
     reason: Compose descriptions of work while keeping pure decisions separate from side effects.
-  - id: deep-modules
-    reason: Service APIs encapsulate implementation details while keeping failures and dependencies explicit.
+  - id: contracts
+    reason: Workflows request service contracts while host-owned Layers select their concrete implementations.
   - id: shared-understanding
     reason: Explicit outcomes identify failure and recovery paths to discuss with product stakeholders.
   - id: bounded-work
@@ -36,17 +36,17 @@ catalog:
   role: Schema validates boundaries; Services and Layers make dependencies, errors, and resources explicit.
 ---
 
-Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. When a statechart is useful, XState decides when work runs while Effect describes how it executes.
+Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. For coordinated lifecycles, XState owns transitions while Effect executes the invoked operations.
 
 <p class="note">Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.</p>
 
 ## When to use it
 
-**Start here.** Use Effect for every project; keep pure decisions as pure functions and avoid unnecessary service or Layer abstractions.
+**Start here.** Keep deterministic decisions as plain functions. Use Effect for operational execution, service contracts for coherent capabilities, and Layers for provider assembly at the host.
 
 **Adoption trigger.** Required for every Stack project. Use it to describe executable workflows, typed failures, dependencies, concurrency, and resource lifetimes.
 
-**Cost to own.** Own the execution model and service wiring; introduce Layers at meaningful boundaries. Apply The Stack’s required Effect quality baseline to source and tests.
+**Cost to own.** Own the execution model, provider wiring, and resource scopes. Apply The Stack’s required Effect quality baseline to source and tests.
 
 ## Capability boundaries
 

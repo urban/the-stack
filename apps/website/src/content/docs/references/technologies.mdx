@@ -1,18 +1,18 @@
 ---
 title: Technology catalog
-description: Each tool’s role, adoption trigger, tradeoffs, and learning resources.
+description: The selected tools, their architectural roles, and the requirements that justify additional tooling.
 section: References
 order: 0
 ---
 
 import TechnologyCatalog from "../../../components/TechnologyCatalog.astro";
 
-The baseline for target applications is strict TypeScript, Effect, a pnpm monorepo, and compatible type-aware quality checks. The rest of the toolbox depends on the behavior you need to express and verify.
+The tools support one responsibility model: strict TypeScript expresses contracts, Effect composes operational work and services, XState coordinates event-driven lifecycles, and Layers assemble providers at the host. Target applications use a pnpm monorepo and the type-aware quality baseline. Select additional tools for specific execution or verification needs within that architecture.
 
 <TechnologyCatalog />
 
 ## How to use this reference
 
-Open a tool for its purpose, simpler alternatives, adoption triggers, ownership costs, and relationship to the principles. Grouping tools together does not mean you must install them together.
+Use each reference for its assigned role, requirement status, concrete adoption conditions, and ownership cost. Start from the capability and its guarantees; add tooling to fill an identified gap. Grouping tools together does not require installing them together.
 
 Verify exact releases, runtime requirements, and peer compatibility before adoption. Experimental integrations need explicit evaluation. This catalog is not a compatibility matrix, an installation manifest, or a list of this website’s runtime dependencies.

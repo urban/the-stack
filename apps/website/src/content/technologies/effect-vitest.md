@@ -4,8 +4,8 @@ role: Test Effect programs with Effect-aware context and resource handling.
 principles:
   - id: early-feedback
     reason: Controlled time and test services make focused feedback practical and repeatable.
-  - id: functional-composition
-    reason: Explicit dependencies let tests substitute services without hiding coupling behind module mocks.
+  - id: contracts
+    reason: Tests substitute dependencies through the same supported service contracts production callers use.
   - id: trustworthy-system
     reason: Controlled time and scoped tests make recovery and resource guarantees verifiable.
 resources:
@@ -30,7 +30,7 @@ The integration adds Effect-aware test helpers to Vitest. Use test services and 
 
 ## When to use it
 
-**Start here.** Use ordinary tests for pure functions or Effects whose runtime setup remains trivial. Skip this integration without both Effect and Vitest.
+**Start here.** Test pure functions with ordinary Vitest assertions. Use Effect-aware helpers for service provision, controlled time, and scoped resource behavior in operational tests.
 
 **Adoption trigger.** Add @effect/vitest when tests need controlled Effect time, service substitution, shared Layers, or scoped cleanup and hand-written harnesses obscure those guarantees.
 

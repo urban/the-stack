@@ -1,41 +1,40 @@
 ---
 title: Getting started
-description: Evaluate the approach and give your agent useful context. No installation required.
+description: Apply one development path from a capability contract to a verified change.
 section: Start here
 order: 1
 ---
 
-Start with a real development problem: a correction you keep repeating, a dependency that is difficult to replace, or a workflow whose failure behavior is hard to follow.
+Start with one product outcome. The Stack gives people and agents the same path: describe the capability, implement behind its contract, compose through explicit dependencies, and verify the promised behavior.
 
 ## Read in this order
 
-1. **[Values and principles](/docs/concepts/values-and-principles/):** understand the criteria behind the choices.
-2. **[Application composition](/docs/concepts/application-composition/):** see how data, decisions, services, and state fit together.
-3. **[Capability design in practice](/docs/concepts/capability-design/):** see contracts, reusable behavior and interactions, ownership, and verification in a reservation application.
-4. **[Technology catalog](/docs/references/technologies/):** compare each tool’s role, simpler alternatives, and maintenance cost.
-5. **[Automated checks](/docs/concepts/automated-checks/):** identify which mistakes can become executable feedback.
+1. **[Values and principles](/docs/concepts/values-and-principles/):** understand what the architecture protects as the product changes.
+2. **[Application composition](/docs/concepts/application-composition/):** follow the responsibility and dependency rules.
+3. **[Capability design in practice](/docs/concepts/capability-design/):** see the same reservation operation reused across interfaces and storage implementations.
+4. **[Automated checks](/docs/concepts/automated-checks/):** connect guarantees to executable evidence.
+5. **[Technology catalog](/docs/references/technologies/):** use the selected tools in their assigned roles and check release compatibility.
 
-You do not have to adopt the entire toolbox to learn from it. Distinguish evaluating an idea from declaring a project aligned with all of The Stack’s application conventions.
+## Give your agent a focused task
 
-## Read with your agent
+Supply the [agent overview](/llms.txt), the desired product outcome, and the relevant project instructions. Ask the agent to identify the existing capability contract, its callers, ownership, host wiring, and behavior checks. Expand the investigation when the change crosses those boundaries.
 
-Give your agent the [overview at `/llms.txt`](/llms.txt) and ask it to compare the approach with your project. A useful assessment identifies:
+For an adoption assessment, compare the project with this responsibility model and identify concrete gaps and migration costs. During an authorized implementation, follow the existing supported contracts and apply the agreed architecture. A missing required convention is a gap to resolve; preserve product behavior and data while making the migration explicit.
 
-- What is already equivalent.
-- Which recurring problem a proposed change would solve.
-- The smallest useful change and its ownership cost.
-- How to verify that the change actually helps.
+## Implement one runnable slice
 
-Keep the first pass read-only. Reading these docs supplies context; it does not install tools, configure checks, or authorize changes in your project.
+1. **Describe the contract.** State what the capability does, guarantees, and owns. Include expected failures and the lifecycle distinctions its callers need.
+2. **Implement the behavior.** Keep deterministic rules as plain functions. Compose operational work with Effect service contracts. Use XState when the lifecycle coordinates events, waits, approvals, or parallel states.
+3. **Assemble at the host.** Supply live providers through Layers at the application boundary. Keep platform setup out of contracts and reusable workflows.
+4. **Verify through the contract.** Supply controlled dependencies, test relevant success and failure behavior, and retain integration evidence for real-provider guarantees. Check affected consumers when the agreement changes.
+5. **Demonstrate and hand off.** Keep the application runnable, show the expected outcome, inspect automatic repairs, and pass the complete `pnpm check`.
 
-## Try one small slice
+A private implementation change should stay behind its supported boundary. A contract change should identify its consequences for callers. New packages and tools need a concrete responsibility or verification reason; they do not substitute for capability design.
 
-Choose one operation the product needs. Describe what it does, guarantees, and owns. Identify its callers, authoritative state, runtime dependencies, and the evidence needed for its guarantees.
+## Review the result
 
-Within the authorized task, implement a small runnable slice. Keep deterministic rules separate from I/O, supply operational dependencies explicitly, and give each authoritative fact and resource a clear owner. Add focused checks for concrete guarantees, demonstrate the expected interaction, and run the complete project gate before handoff.
+Can a caller use the capability without learning provider internals? Can another interface reuse the behavior? Can an implementation change preserve the contract and its checks? Is the evidence sufficient for the guarantees being claimed?
 
-Assess how much unrelated context a caller needs and how quickly the work reaches trustworthy confidence. Keep integration evidence for guarantees a substitute cannot prove. The [reservation design example](/docs/concepts/capability-design/) illustrates both behavior reuse and complete interaction reuse without requiring a universal package template.
+The [reservation example](/docs/concepts/capability-design/) makes those questions concrete. Judge progress by understandable behavior and time to trustworthy confidence, including diagnosis and review corrections.
 
-Resolve current versions and compatibility before installing anything. The catalog is selection guidance, not a tested version matrix or an automated migration service.
-
-For unfamiliar terms, use the [glossary](/docs/references/glossary/). For adoption questions, read the [FAQ](/docs/references/faq/).
+Verify current releases and compatibility before installation. This release explains the conventions; packaged setup and migration workflows remain outside its scope. Use the [glossary](/docs/references/glossary/) for terms and the [FAQ](/docs/references/faq/) for adoption questions.

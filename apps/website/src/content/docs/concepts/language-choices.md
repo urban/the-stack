@@ -9,7 +9,7 @@ The Stack uses strict TypeScript for target applications. The benefit is a share
 
 ## Use types to describe the domain
 
-Prefer a precise set of valid alternatives to a bag of optional properties. A discriminated union makes the distinction visible:
+Model a precise set of valid alternatives. A discriminated union makes the distinction visible:
 
 ```ts
 type Result =
@@ -26,11 +26,11 @@ Types do not validate incoming JSON. Decode unknown data with a runtime schema a
 
 Use plain functions and immutable values for decisions that need no I/O. Keep dependencies and effects explicit rather than hiding them in globals, constructors, or module initialization.
 
-[Effect](/docs/references/technologies/effect/) provides a common model for executable work: a success value, expected failures, and required services. Its value comes with a learning cost; use the abstractions consistently and keep domain decisions readable.
+[Effect](/docs/references/technologies/effect/) provides a common model for executable work: a success value, expected failures, and required services. Use service contracts for coherent operational capabilities and Layers for host-owned provider assembly. Keep these roles consistent so an agent can follow a dependency without learning a different execution model in every feature.
 
-## Model state when the behavior calls for it
+## Use the same responsibility model throughout
 
-[XState](/docs/references/technologies/xstate/) is an additional choice for coordinated lifecycles. It is not required for every operation. A pure function, reducer, or Effect workflow may already describe the behavior clearly.
+Use plain functions for deterministic transformations and Effect for sequential operational work. Use [XState](/docs/references/technologies/xstate/) to coordinate event-driven lifecycles with waits, approvals, parallel states, and recovery. Keep the same ownership boundary as the feature grows: the chart owns transitions, Effect owns execution, and the host supplies providers.
 
 ## Separate the language from the website framework
 

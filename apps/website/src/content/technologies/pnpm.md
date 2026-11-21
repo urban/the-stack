@@ -35,6 +35,6 @@ pnpm manages dependencies, workspaces, and repository commands without choosing 
 
 **Start here.** Use direct scripts for the product workspaces. Keep a working package manager during an approved migration; a shared catalog is optional.
 
-**Adoption trigger.** Use pnpm workspaces by default for every project monorepo. Add a catalog when packages share dependency pins.
+**Adoption trigger.** Use pnpm workspaces for every Stack project monorepo. Add a catalog when packages share dependency pins.
 
 **Cost to own.** Own workspace configuration, declared dependencies, the lockfile, and an exact package-manager pin; verify runtime compatibility separately.

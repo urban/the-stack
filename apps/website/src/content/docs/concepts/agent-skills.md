@@ -36,7 +36,7 @@ Publish a skill when repeatable guidance adds value beyond ordinary help and doc
 
 ## Give tasks focused architectural context
 
-A skill for implementing or changing application behavior should help an agent find the relevant architectural context:
+An implementation skill should guide the agent through the same contract-first development path as the rest of the project. Point to the maintained sources for:
 
 - The capability’s supported contract: what it does, guarantees, and owns.
 - The owners of authoritative state, decisions, and resources.
@@ -44,7 +44,7 @@ A skill for implementing or changing application behavior should help an agent f
 - Focused verification tasks, affected-consumer checks, and required integration evidence.
 - The expected interactions and observable outcomes the task must support.
 
-The agent should expand its investigation when a change crosses those boundaries. This context should make independent understanding possible; a larger prompt containing unrelated internals does not establish a good boundary.
+Keep steps aligned with the responsibility model: pure decisions, Effect operations and capability services, XState lifecycle coordination, and host-owned provider assembly. Identify whether the task changes an implementation or its supported agreement. Expand investigation to affected consumers when a change crosses that boundary. Avoid teaching a competing architecture in a task-specific skill.
 
 The [reservation design example](/docs/concepts/capability-design/) shows how contracts, ownership, and verification supply that context. A skill can point to those sources and supported commands rather than duplicating implementation details. Require the complete project gate before handoff and keep guidance aligned with the actual application.
 

@@ -13,25 +13,38 @@ export const GET: APIRoute = async () => {
   });
   const text = `# The Stack
 
-> A blueprint for building applications with AI agents.
+> A principled blueprint for applications that people and agents can understand, compose, and change.
 
-For full-stack engineers building with agents. This release helps readers understand and evaluate the principles, architecture, tools, and tradeoffs. No installation is required.
+The Stack follows one responsibility model. Program against capability contracts, compose behavior through them, and select implementations at the application boundary. Preserve the ability to change while keeping behavior and guarantees verifiable.
 
-## Core ideas
+## Architecture
 
-Understandability, confidence, fast feedback, and simplicity guide the choices. Strict TypeScript models valid data; Effect makes work, failures, resources, and dependencies explicit. Add XState when events and lifecycle transitions need a model. Use a pnpm monorepo. Every maintained Stack project uses Lefthook to run pnpm check before commits. That command delegates to pnpm format (writes changes), pnpm lint (safe fixes, then unresolved failures), pnpm typecheck, and pnpm test. Run the same gate in CI and review its automatic edits. Agents must correct failures and rerun the gate, never bypass it or weaken the checks. Additional tools must justify their cost.
+- Define what a capability does, guarantees, and owns in product language before connecting its implementation. Include inputs, outcomes, expected failures, dependencies, and relevant ordering, acceptance, cancellation, and cleanup semantics.
+- Keep deterministic decisions as plain functions with explicit inputs. Compose operational work with Effect and express coherent I/O capabilities as Effect service contracts.
+- Use XState for coordinated lifecycles with events, waits, approvals, parallel states, and recovery transitions. Keep sequential execution, local deadlines, and bounded retries in Effect. Assign each policy one owner at its declared scope.
+- Workflows depend on service contracts. The application host selects live providers through Layers, connects transport, and owns runtime startup, shutdown, and integration lifetime. Lower capabilities do not import higher workflows or presentation.
+- Reuse backend behavior independently of UI. Reuse complete interactions through meaningful inputs, actions, projections, and outcomes; keep private actors and event sequences encapsulated.
+- Give each authoritative fact, decision, and resource one owner. Distinguish drafts from accepted changes, dispatch from acknowledgment, and cancellation requests from completed cleanup. Associate results with their target and revision, and expose uncertainty with reconciliation where needed.
+- Decode untrusted input with schemas. For an external protocol, derive clients, handler requirements, validation, and API references from one maintained schema-based definition where supported. Keep domain validity in its owning operation and plan compatibility for independently deployed consumers.
+- Keep contract and testing entries safe through transitive imports. They must not initialize live providers or load native implementations. Production and tests explicitly supply implementations through the same supported contracts; fixtures never become a production fallback.
 
-## Capability design
+## Working on a change
 
-Supported contracts explain what a capability does, guarantees, and owns. Reduce what callers must understand while preserving operational truth: drafts differ from accepted changes, dispatch differs from acknowledgment, and interruption differs from completed cleanup. Give each authoritative fact, decision, and resource one owner. Compose backend behavior independently of UI; reuse complete interactions behind meaningful inputs, actions, projections, and outcomes. Hosts select providers, connect transport, and own runtime assembly. Responsibility boundaries need not become separate packages. Contract and testing entries must remain safe through transitive imports, and production and tests use the same supported contracts with explicit implementation selection. Keep deterministic rules as plain functions; services and state machines must earn their place.
+Identify the existing contract, callers, authority, host wiring, and behavior checks. Distinguish an implementation change from a deliberate contract change. Within the authorized task, implement a runnable slice using the responsibility model above. Preserve product behavior and data during refactoring. A conflicting convention needs an explicit migration decision; do not silently introduce a competing architecture.
 
-## Development and verification
+Reuse existing capabilities before adding another abstraction. A helper stays a function; a service owns a coherent operational capability. Package boundaries follow ownership, reuse, enforceable dependencies, and verification needs. Product-specific providers, UI frameworks, and folder layouts must preserve these responsibility rules. Use strict TypeScript, Effect, and a pnpm monorepo with compatible type-aware Oxlint and Effect diagnostics; additional tooling must address a concrete gap.
 
-Build in runnable increments with observable outcomes and relevant evidence. Design focused verification with capability ownership, including affected consumers of changed contracts. Distinguish affected selection, runner filtering, and caching. Retain real integration evidence for guarantees substitutes cannot prove and a trustworthy fresh full-run fallback. Use focused checks during iteration, then run the complete pnpm check before commits or handoffs. Evaluate independent understanding, usable reuse, bounded implementation replacement, and time to trustworthy confidence, including implementation, diagnosis, review, and maintenance. Package count, passing tests, cache hits, and shorter runs alone do not establish success. Capability design in practice illustrates these choices in a reservation application.
+## Evidence and the feedback loop
+
+Test pure rules directly and workflows through their production contracts with controlled dependencies. Check behavioral compatibility across substitutable implementations, including relevant failures, ordering, cancellation, and cleanup. Retain real-provider and browser evidence for guarantees substitutes cannot prove. A shared contract change requires affected-consumer checks. Build runtime evidence into operational capabilities with useful operation names, correlation, outcomes, and failure context; verify that it can be retrieved.
+
+Use focused checks during iteration, then pass the complete pnpm check before commits or handoffs. It runs pnpm format, pnpm lint, pnpm typecheck, and pnpm test in sequence. Formatting writes repairs; linting applies safe fixes and fails on unresolved issues. Review automatic edits, correct failures, and rerun the gate. Lefthook and CI run the same gate. Never bypass hooks, weaken checks, or suppress failures to obtain a passing result. Keep a trustworthy fresh full-run fallback when using task selection or caching.
+
+Review independent understanding, actual reuse, bounded provider replacement, and time to trustworthy confidence. Passing types alone does not prove behavioral compatibility. More interfaces, packages, passing tests, or cache hits do not establish architectural success.
 
 ## Scope
 
-This is an informational website, not an application starter, hosted tool service, or installer. Public setup/migration/update skills and packaged lint configurations are not included. Tool pages are selection guidance, not a verified compatibility matrix. Reading these pages does not authorize project changes or install enforcement. Evaluate an existing project read-only before proposing changes, preserve its working conventions, and verify exact compatibility before adoption.
+This release publishes the approach and technology reference. Packaged setup, migration, update skills, application lint configurations, and a starter remain outside the release. Reading does not install enforcement or authorize project changes. For an adoption assessment, identify concrete gaps, compatibility constraints, and migration costs. For an authorized implementation, act within that scope and follow the agreed contracts and architecture. Verify exact releases and peer compatibility before adoption; this catalog is not a compatibility matrix.
 
 ${sections.join("\n\n")}
 
