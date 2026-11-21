@@ -38,3 +38,5 @@ The bridge hosts XState actors inside Effect scopes, with Effect services, clock
 **Adoption trigger.** Add the bridge when both tools are justified and repeated actor-to-Effect wiring obscures service, scope, or cancellation ownership.
 
 **Cost to own.** Prove lifecycle behavior and compatible releases in a small integration before adopting this experimental dependency.
+
+At the supported boundary, distinguish a request to interrupt work from acknowledged cleanup, and a cancelled interaction from an accepted external write. Test late results against their target and revision, and prove cleanup before replacing an exclusive resource. The bridge is a mechanism for an owned lifecycle; it does not establish the application’s domain guarantees on its own. See [application composition](/docs/concepts/application-composition/).

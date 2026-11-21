@@ -43,3 +43,9 @@ Statecharts describe states, events, guards, and transitions. Use them when sequ
 **Adoption trigger.** Add XState when event ordering, approvals, waits, parallel states, or cancellation make valid transitions and recovery difficult to track.
 
 **Cost to own.** Own the event model and transition tests; a statechart does not provide persistence automatically.
+
+## Keep local lifecycle distinct from authority
+
+A complete interaction can keep its actor and event sequences private while exposing meaningful inputs, actions, projections, and outcomes. Its draft or pending state does not establish authoritative domain acceptance. Coordinate with other features through supported outcomes and host wiring rather than importing their private controllers.
+
+Keep plain functions and reducers where they suffice. Use a state machine when the lifecycle needs one; reusable interactions do not all require machines. The [reservation design example](/docs/concepts/capability-design/) shows how local interaction ownership relates to domain authority.

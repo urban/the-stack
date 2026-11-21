@@ -47,3 +47,9 @@ Effect programs expose success values, expected failures, and context requiremen
 **Adoption trigger.** Required for every Stack project. Use it to describe executable workflows, typed failures, dependencies, concurrency, and resource lifetimes.
 
 **Cost to own.** Own the execution model and service wiring; introduce Layers at meaningful boundaries. Apply The Stack’s required Effect quality baseline to source and tests.
+
+## Capability boundaries
+
+Use service contracts for coherent operational dependencies, keeping deterministic rules as plain functions. Workflows compose those contracts; the application host selects concrete providers and owns runtime assembly. Live and testing implementations use the same supported contract with explicit selection and independently safe imports.
+
+Describe acceptance, uncertain outcomes, interruption, and completed cleanup where callers need those distinctions. Interrupting work does not establish that an external write was undone. Resource replacement must respect acknowledged release. See [application composition](/docs/concepts/application-composition/) for ownership and [automated checks](/docs/concepts/automated-checks/) for the integration evidence these guarantees need.

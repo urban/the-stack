@@ -30,3 +30,11 @@ Turborepo coordinates package scripts and their dependencies. Its value should c
 **Adoption trigger.** Add Turborepo when cross-package dependencies require ordering or repeated expensive checks justify caching and affected-package selection.
 
 **Cost to own.** Own cache inputs, outputs, invalidation, and a trustworthy full-check fallback.
+
+## Design the verification graph with the capabilities
+
+A capability package may need multiple focused tasks. Include affected consumers when shared contracts change; moving code into a package does not automatically reduce verification cost.
+
+Separate affected selection, filtering within a runner, and reuse of cached results. Audit dependency and configuration inputs, environment, toolchains, and generated prerequisites. Record selected, executed, and reused tasks separately, and preserve a fresh full-run fallback. Caching does not establish that task selection was correct.
+
+The Stack currently requires the complete `pnpm check` before commits or handoffs. Use focused tasks during iteration; introducing Turborepo does not authorize an affected-only replacement for that gate. See [automated checks and feedback](/docs/concepts/automated-checks/) for the evidence and policy requirements.

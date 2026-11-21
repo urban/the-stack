@@ -2,7 +2,7 @@
 title: Agent skills
 description: Give repeatable tasks focused guidance, context, and verification.
 section: Concepts
-order: 3
+order: 4
 ---
 
 A skill packages guidance for a repeatable task. It can explain when the task applies, what context to read, how to perform it, and how to check the result.
@@ -33,6 +33,20 @@ Bundle any required references with the skill. Keep examples aligned with shippe
 Internal development guidance helps an agent work on the repository. A product may also publish skills for its users: operating its CLI, performing a domain task, or applying product knowledge.
 
 Publish a skill when repeatable guidance adds value beyond ordinary help and documentation. Do not add empty scaffolding merely to satisfy a convention.
+
+## Give tasks focused architectural context
+
+A skill for implementing or changing application behavior should help an agent find the relevant architectural context:
+
+- The capability’s supported contract: what it does, guarantees, and owns.
+- The owners of authoritative state, decisions, and resources.
+- Supported consumers, dependency boundaries, and host wiring.
+- Focused verification tasks, affected-consumer checks, and required integration evidence.
+- The expected interactions and observable outcomes the task must support.
+
+The agent should expand its investigation when a change crosses those boundaries. This context should make independent understanding possible; a larger prompt containing unrelated internals does not establish a good boundary.
+
+The [reservation design example](/docs/concepts/capability-design/) shows how contracts, ownership, and verification supply that context. A skill can point to those sources and supported commands rather than duplicating implementation details. Require the complete project gate before handoff and keep guidance aligned with the actual application.
 
 ## What is available here
 

@@ -35,3 +35,5 @@ The integration adds Effect-aware test helpers to Vitest. Use test services and 
 **Adoption trigger.** Add @effect/vitest when tests need controlled Effect time, service substitution, shared Layers, or scoped cleanup and hand-written harnesses obscure those guarantees.
 
 **Cost to own.** Verify compatible peers and test success, failure, and interruption through owned resources.
+
+Supply controlled implementations through the production service contract. Exercise readiness, progress, failures, completion order, and cleanup acknowledgment when consumers depend on them. A write accepted before interruption must remain distinguishable from a rejected write. These tests verify consumer behavior; retain integration evidence for actual process cleanup, device release, and provider acceptance guarantees. See [automated checks and feedback](/docs/concepts/automated-checks/).

@@ -45,6 +45,14 @@ Yes. Compare the conventions with what already works, then evaluate one concrete
 
 No. Those choices depend on the product. This site uses Astro to publish static content; that is separate from the application stack it describes.
 
+## Does every capability need its own package?
+
+No. Choose a coherent responsibility and supported contract first. Contracts, live implementations, and testing implementations can share one package with independently safe public entries. Ownership, reuse, dependency enforcement, and verification needs justify package boundaries. See [application composition](/docs/concepts/application-composition/).
+
+## Can focused tests replace the full check gate?
+
+Use focused tasks during iteration, then run the complete `pnpm check` before commits or handoffs. Affected selection, runner filtering, and caching serve different purposes and each needs evidence. Replacing the complete gate would require an explicit project policy change; these docs retain it. See [automated checks and feedback](/docs/concepts/automated-checks/).
+
 ## Does a passing check mean the agent’s work is correct?
 
 It means the work passed those checks. The checks can miss product behavior, real-provider failures, accessibility problems, or a wrong requirement. Review and appropriate integration tests remain necessary.

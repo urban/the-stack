@@ -2,7 +2,7 @@
 title: Automated checks and feedback
 description: Turn recurring corrections into executable feedback that agents can act on.
 section: Concepts
-order: 4
+order: 5
 ---
 
 When a mistake keeps recurring, decide where its correction belongs. A better data model can prevent it; a lint rule can reject it; a focused test can make its consequences visible.
@@ -18,6 +18,28 @@ When a mistake keeps recurring, decide where its correction belongs. A better da
 | Browser checks           | Navigation, focus, layout, and behavior in the actual browser.     |
 
 No single layer establishes correctness. A successful build may only mean source code transpiled. An in-memory test does not prove how an external provider behaves.
+
+## Design verification with capability ownership
+
+For each capability, identify its supported guarantees, the evidence that establishes them, and the owner of that verification. A package may need several focused tasks for rules, service behavior, interactions, and integration. One broad verification task can make unrelated work part of every development loop, even when the code has clear boundaries.
+
+Production and consumer tests use the same supported contracts with explicitly supplied live or testing implementations. Controlled implementations should expose the readiness, progress, failures, completion order, and interruption behavior needed to test consumers meaningfully. Fixtures must never become an implicit production fallback.
+
+Retain separate evidence for guarantees a substitute cannot establish. A controlled service can show that a consumer waits for cleanup acknowledgment; it cannot prove that a real process released a device. Real-provider, browser, process, and device checks remain necessary where the contract depends on them. Shared contract scenarios can test live and testing implementations for consistent behavior without replacing those integration checks.
+
+Verification follows dependencies as well as textual edits. A small contract change can affect many consumers; a private implementation change may need a narrower set of checks. The [reservation design example](/docs/concepts/capability-design/) connects verification to the guarantees and responsibilities of each part.
+
+## Distinguish selection, filtering, and caching
+
+| Mechanism          | Responsibility                                                      |
+| ------------------ | ------------------------------------------------------------------- |
+| Affected selection | Choose which tasks a change requires, including affected consumers. |
+| Runner filtering   | Narrow work inside a selected task.                                 |
+| Caching            | Reuse results for declared inputs.                                  |
+
+None establishes that the others are correct. Filtering by a changed filename can miss affected consumers, and a cache hit cannot prove that the required task was selected. Audit source dependencies, shared configuration, environment inputs, toolchains, and generated prerequisites before trusting reused evidence. Record selected, executed, and reused tasks separately.
+
+Keep a trustworthy fresh full-run fallback that bypasses cached results. Validate selection and invalidation with representative changes before relying on them. [Turborepo](/docs/references/technologies/turborepo/) can coordinate a task graph when justified; adding it does not establish that the graph or cache inputs are complete.
 
 ## One command owns the feedback loop
 
@@ -49,6 +71,8 @@ Formatting writes changes by default. Linting attempts safe repairs before repor
 
 Run individual scripts during development for a shorter loop. Run the complete gate before a commit or handoff.
 
+Focused tasks give a shorter development loop; the complete gate remains required before commits and handoffs. Any project policy that allows affected-only verification would need demonstrated selection and invalidation, along with a fresh full-run fallback.
+
 ## Enforce the loop with Lefthook and CI
 
 [Lefthook](/docs/references/technologies/lefthook/) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
@@ -64,6 +88,21 @@ The website’s gate includes type-aware Oxlint, root TypeScript checks, Astro d
 Do not count an installed plugin as enforcement. Introduce a representative violation, confirm that the real command fails, correct it, and confirm that it passes. Keep those fixtures when they protect a meaningful rule.
 
 A check that accepts everything provides false confidence. A rule that rejects valid work too often encourages avoidance. Keep exceptions narrow, explain the reason, and revisit them.
+
+## Enforce supported architectural boundaries
+
+Make checks match the intended public boundaries:
+
+- Contract and testing entries remain safe through their transitive dependency closure, without loading native or platform implementations.
+- Lower capabilities do not import higher workflows or presentation internals.
+- Consumers use supported exports rather than private controllers.
+- Concrete provider selection stays at designated composition roots.
+
+Separate exports alone do not establish these guarantees. Dependency checks must account for re-exports and indirect imports. Whole-package classification may be too coarse for a cohesive capability containing contract, live, and testing entries; adapt enforcement to those entries without disguising their dependencies.
+
+Prove both sides of a rule: a forbidden import fails, and a legitimate supported arrangement passes. Do not use false metadata, blanket exceptions, or label every caller a composition root to satisfy the checker. Platform-specific rules, such as renderer isolation in a desktop application, remain project adaptations.
+
+These are application design and enforcement criteria. The website does not distribute an application boundary checker or install these rules in a reader’s project.
 
 ## The Stack’s target baseline
 

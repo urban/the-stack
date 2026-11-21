@@ -11,8 +11,9 @@ Start with a real development problem: a correction you keep repeating, a depend
 
 1. **[Values and principles](/docs/concepts/values-and-principles/):** understand the criteria behind the choices.
 2. **[Application composition](/docs/concepts/application-composition/):** see how data, decisions, services, and state fit together.
-3. **[Technology catalog](/docs/references/technologies/):** compare each tool’s role, simpler alternatives, and maintenance cost.
-4. **[Automated checks](/docs/concepts/automated-checks/):** identify which mistakes can become executable feedback.
+3. **[Capability design in practice](/docs/concepts/capability-design/):** see contracts, reusable behavior and interactions, ownership, and verification in a reservation application.
+4. **[Technology catalog](/docs/references/technologies/):** compare each tool’s role, simpler alternatives, and maintenance cost.
+5. **[Automated checks](/docs/concepts/automated-checks/):** identify which mistakes can become executable feedback.
 
 You do not have to adopt the entire toolbox to learn from it. Distinguish evaluating an idea from declaring a project aligned with all of The Stack’s application conventions.
 
@@ -29,7 +30,11 @@ Keep the first pass read-only. Reading these docs supplies context; it does not 
 
 ## Try one small slice
 
-Choose a single operation. Make its input and outcomes explicit, separate its decisions from I/O, and add a check for a concrete failure. Compare how easy the result is to understand and change.
+Choose one operation the product needs. Describe what it does, guarantees, and owns. Identify its callers, authoritative state, runtime dependencies, and the evidence needed for its guarantees.
+
+Within the authorized task, implement a small runnable slice. Keep deterministic rules separate from I/O, supply operational dependencies explicitly, and give each authoritative fact and resource a clear owner. Add focused checks for concrete guarantees, demonstrate the expected interaction, and run the complete project gate before handoff.
+
+Assess how much unrelated context a caller needs and how quickly the work reaches trustworthy confidence. Keep integration evidence for guarantees a substitute cannot prove. The [reservation design example](/docs/concepts/capability-design/) illustrates both behavior reuse and complete interaction reuse without requiring a universal package template.
 
 Resolve current versions and compatibility before installing anything. The catalog is selection guidance, not a tested version matrix or an automated migration service.
 

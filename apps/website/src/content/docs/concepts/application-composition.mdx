@@ -1,21 +1,29 @@
 ---
 title: Application composition
-description: Separate data, decisions, work, and lifecycle so each has a clear owner.
+description: Design capability contracts, reusable interactions, and runtime assembly with clear ownership.
 section: Concepts
 order: 2
 ---
 
 import Composition from "../../../components/Composition.astro";
 
-An application becomes easier to change when its pieces have explicit jobs. Start with a single operation and trace what it needs, what can fail, and who owns its lifetime.
+Design capabilities so people and agents can understand, use, change, and verify them through supported contracts. A capability encapsulates coherent behavior with clear ownership of authoritative decisions, state, and resources. Start with a single operation and trace what it needs, what can fail, and who owns its lifetime.
 
 <Composition />
 
-## Contracts and decisions
+## What a capability does, guarantees, and owns
 
-A contract describes accepted input and observable outcomes. Validate data when it enters the application. Keep pure business decisions independent of HTTP handlers, browser components, and database clients.
+A supported contract should answer three questions:
 
-For example, an operation that changes a reservation should describe valid changes and failure outcomes before choosing how an HTTP endpoint exposes it.
+| Question                | What callers need to know                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| What does it do?        | Supported operations, inputs, outputs, and required dependencies.                            |
+| What does it guarantee? | Validity, expected failures, ordering, acceptance, cancellation, and cleanup where relevant. |
+| What does it own?       | Authoritative decisions, state, identities, revisions, and resource lifetimes.               |
+
+These are design questions, not a mandatory interface shape. A pure transformation may answer them in a few lines; a device service needs more detail. A small API earns its simplicity by hiding substantial machinery while preserving the distinctions callers need for correct use.
+
+Validate data when it enters the application. Keep pure business decisions independent of HTTP handlers, browser components, and database clients. An operation that changes a reservation should describe valid changes and failure outcomes before choosing how an HTTP endpoint exposes it.
 
 ## Services and implementations
 
@@ -23,17 +31,41 @@ A service names a job the application needs, such as reading reservations. Its i
 
 Effect **Layers** construct services and provide their dependencies. Explicit dependencies make it possible to substitute an implementation in tests or change a provider without teaching every caller its details. They do not make data migration or vendor replacement cost-free.
 
+Production and tests use the same supported service contract with explicitly selected implementations. Contract and testing entries must remain importable without loading platform or native implementations. Testing implementations can control progress, failures, and completion ordering; they never become an implicit production fallback.
+
+## Behavior, interaction, and runtime composition
+
+**Behavior composition** assembles workflows through capability contracts. A workflow can use reservation storage without choosing its database provider, transport, or UI. Lower capabilities remain independent of the higher workflows and presentation that use them.
+
+**Interaction composition** reuses a complete interaction. A reservation editor can encapsulate controls, drafts, local workflow, and event handling behind meaningful inputs, actions, projections, and outcomes. Basic buttons and fields remain a separate presentation foundation. Embedding the editor should not require coordinating private actors or event sequences, and backend behavior remains usable without adopting the editor.
+
+**Runtime composition** belongs to the application host. It selects concrete providers, connects transport, places interactions, and owns integration lifetime. A reusable operation depends on supported services; the host supplies the platform-specific implementations.
+
+## Authority and operational truth
+
+Give each authoritative fact, decision, and resource one owner. The reservation editor owns its draft and pending presentation. The domain operation owns valid changes and authoritative acceptance. The host owns placement and synchronization with other views. Those views may hold projections without becoming competing authorities.
+
+A dispatched request is not an acknowledged change. Cancelling an interaction does not undo an accepted write. When acceptance is uncertain, expose that uncertainty and provide a way to reconcile it. Associate results with the target and revision they belong to, so an old response cannot silently mutate a new target.
+
+Resource contracts must distinguish a request to interrupt work from completed cleanup. Replacing an exclusive resource must wait for acknowledged release. Hide the machinery while preserving the guarantees needed to coordinate safely.
+
 ## Work and lifecycle
 
 Effect owns how work executes: expected failures, resource lifetimes, concurrency, and cancellation. When a lifecycle has meaningful events and transitions, XState can own when work should happen.
 
 For a simple operation, Effect alone may be enough. For a workflow that waits for approval and can expire, a statechart can make the allowed transitions visible. Introducing both libraries does not automatically require their experimental bridge.
 
+Keep deterministic rules as plain functions. Introduce services for meaningful operational dependencies and state machines for lifecycles whose transitions need a model. Avoid making every helper a service or every interaction a machine.
+
 ## Packages and composition roots
 
-Keep the product in a monorepo, using pnpm workspaces by default. Add packages for real ownership or shared code rather than creating a package for every folder.
+Keep the product in a monorepo, using pnpm workspaces by default. Responsibility boundaries and package boundaries are separate decisions. A cohesive capability can contain its contract, live implementation, and testing implementation behind independently safe public entries. Separate processes, deployments, and publication are optional concerns.
+
+Let ownership, reuse, dependency enforcement, and verification cost justify package boundaries. Exports alone do not ensure safety: a contract import must also avoid transitively loading platform code. Enforce the supported boundaries without classifying every consumer as a composition root.
 
 An entry point supplies concrete implementations and starts the application. Keep that wiring distinct from the domain rules. Direct package scripts are enough until task coordination justifies more tooling.
+
+Design focused verification alongside code ownership. One package may need several verification tasks; shared contract changes still need affected-consumer checks. See [automated checks and feedback](/docs/concepts/automated-checks/) for evidence and enforcement, and [capability design in practice](/docs/concepts/capability-design/) for a worked example.
 
 ## What remains a project decision
 

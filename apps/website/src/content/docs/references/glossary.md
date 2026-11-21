@@ -11,7 +11,19 @@ Development where an AI agent performs tasks using project context and tools, wi
 
 ## Contract
 
-The accepted input, observable output, and failure behavior of an operation.
+A supported description of what a capability does, guarantees, and owns: its operations, inputs, outputs, dependencies, expected failures, and relevant lifecycle guarantees.
+
+## Capability
+
+Coherent behavior encapsulated behind a supported contract with clear ownership. A capability need not correspond to a separate package, process, or deployment.
+
+## Authority
+
+Ownership of the accepted fact or decision other parts of the application rely on. A UI draft or a view’s projection does not become authoritative merely because it holds related state.
+
+## Complete interaction
+
+A reusable interaction that encapsulates controls, local workflow, and event handling behind meaningful inputs, actions, projections, and outcomes. Its underlying backend behavior can remain independently reusable.
 
 ## Schema
 
@@ -45,6 +57,10 @@ Effect’s mechanism for constructing services and supplying their dependencies.
 
 A concrete implementation that connects an application-owned interface to a provider, protocol, or external system.
 
+## Testing implementation
+
+An explicitly supplied implementation of the same supported contract used in production, with controllable behavior for deterministic tests. It cannot establish guarantees that require evidence from the real provider or platform.
+
 ## Composition root
 
 An entry point where concrete dependencies are assembled and the application is started.
@@ -68,6 +84,18 @@ Focused, reusable agent guidance for a task. It may include references, scripts,
 ## Quality gate
 
 A command or workflow that requires a defined set of checks to pass before work proceeds.
+
+## Affected selection
+
+Choosing which verification tasks a change requires from its dependencies and affected consumers. It is distinct from filtering work inside a runner or reusing cached evidence.
+
+## Runner filtering
+
+Narrowing execution inside a selected task, for example to specific test cases. A filter alone does not establish that all affected behavior was selected.
+
+## Caching
+
+Reusing earlier task results for declared inputs. Trustworthy reuse depends on complete inputs and correct invalidation; it does not prove that the right tasks were selected.
 
 ## Type-aware linting
 
