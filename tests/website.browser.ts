@@ -4,9 +4,10 @@ import { routes } from "./site";
 
 const selected = [
   "/",
-  "/docs/introduction/",
-  "/docs/concepts/application-composition/",
-  "/docs/references/technologies/effect/",
+  "/docs/introduction",
+  "/docs/concepts/application-composition",
+  "/docs/concepts/capability-design",
+  "/docs/references/technologies/effect",
 ];
 
 for (const route of routes) {
@@ -49,18 +50,18 @@ for (const route of selected) {
 test("homepage, documentation, and technology links navigate correctly", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Read the introduction", exact: true }).click();
-  await expect(page).toHaveURL("/docs/introduction/");
+  await expect(page).toHaveURL("/docs/introduction");
   const navigation = page.getByRole("navigation", { name: "Documentation", exact: true });
   if (!(await navigation.isVisible())) {
     await page.getByText("Browse docs", { exact: true }).click();
   }
-  await navigation.locator('a[href="/docs/references/technologies/"]').click();
-  await expect(page).toHaveURL("/docs/references/technologies/");
-  await page.locator('dl a[href="/docs/references/technologies/effect/"]').click();
-  await expect(page).toHaveURL("/docs/references/technologies/effect/");
+  await navigation.locator('a[href="/docs/references/technologies"]').click();
+  await expect(page).toHaveURL("/docs/references/technologies");
+  await page.locator('dl a[href="/docs/references/technologies/effect"]').click();
+  await expect(page).toHaveURL("/docs/references/technologies/effect");
   await page.getByRole("article").locator('a[href$="#valid-states"]').focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL("/docs/concepts/values-and-principles/#valid-states");
+  await expect(page).toHaveURL("/docs/concepts/values-and-principles#valid-states");
   await page.getByRole("link", { name: "The Stack home" }).click();
   await expect(page).toHaveURL("/");
 });
@@ -72,7 +73,7 @@ test("shared header and article pagination keep their reading paths", async ({ p
     .getByRole("link", { name: "Docs", exact: true });
   const homePosition = await docs.boundingBox();
   await docs.click();
-  await expect(page).toHaveURL("/docs/introduction/");
+  await expect(page).toHaveURL("/docs/introduction");
   const docsPosition = await docs.boundingBox();
   expect(docsPosition!.x).toBeCloseTo(homePosition!.x, 0);
   const agentsGuide = page
@@ -87,9 +88,9 @@ test("shared header and article pagination keep their reading paths", async ({ p
   ).toHaveAttribute("href", "https://github.com/urban/the-stack");
   const pagination = page.getByRole("navigation", { name: "Previous and next pages" });
   await pagination.getByRole("link", { name: "Next page → Getting started" }).click();
-  await expect(page).toHaveURL("/docs/getting-started/");
+  await expect(page).toHaveURL("/docs/getting-started");
   await pagination.getByRole("link", { name: "← Previous page Introduction" }).click();
-  await expect(page).toHaveURL("/docs/introduction/");
+  await expect(page).toHaveURL("/docs/introduction");
 });
 
 test("wide reading rails stay visible and the outline tracks scrolling", async ({ page }, info) => {
@@ -97,7 +98,7 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   // Keep sections at distinct scroll positions even when the article is short.
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/docs/introduction/");
+  await page.goto("/docs/introduction");
   await page.evaluate(() => document.fonts.ready);
   const outline = page.getByRole("navigation", { name: "On this page", exact: true });
   const first = outline.getByRole("link", { name: "The problem it addresses", exact: true });
@@ -122,4 +123,65 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   const sidebarPosition = await sidebar.boundingBox();
   const link = await docsLink.boundingBox();
   expect(link!.x).toBeCloseTo(sidebarPosition!.x + sidebarPosition!.width, 0);
+});
+
+test("Markdown can be viewed and copied with the keyboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/docs/concepts/capability-design#main");
+  const link = page.getByRole("link", { name: "View as Markdown" });
+  await expect(link).toHaveAttribute("href", "/docs/concepts/capability-design.md");
+  const markdown = await (await page.request.get("/docs/concepts/capability-design.md")).text();
+  const copy = page.getByRole("button", { name: "Copy as Markdown", exact: true });
+  await copy.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Markdown copied to clipboard.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
+  await link.click();
+  await expect(page).toHaveURL("/docs/concepts/capability-design.md");
+  await expect(page.locator("body")).toContainText("# Capability design in practice");
+});
+
+test("Markdown copy failures offer a working manual alternative and can be retried", async ({
+  page,
+}) => {
+  await page.goto("/docs/introduction");
+  await page.route("**/docs/introduction.md", (route) => route.fulfill({ status: 503 }));
+  const copy = page.getByRole("button", { name: "Copy as Markdown", exact: true });
+  await copy.click();
+  await expect(page.getByRole("status")).toContainText("Could not copy. Use View as Markdown");
+  await expect(copy).toBeEnabled();
+  await expect(page.getByRole("link", { name: "View as Markdown" })).toHaveAttribute(
+    "href",
+    "/docs/introduction.md",
+  );
+  await page.unroute("**/docs/introduction.md");
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await copy.click();
+  await expect(page.getByRole("status")).toHaveText("Markdown copied to clipboard.");
+});
+
+test("clipboard denial is reported without claiming success", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      value: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")),
+    });
+  });
+  await page.goto("/docs/introduction");
+  await page.getByRole("button", { name: "Copy as Markdown", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Could not copy.");
+});
+
+test("docs and Markdown remain readable without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/docs/introduction");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Introduction");
+    await expect(page.getByRole("button", { name: "Copy as Markdown" })).toHaveCount(0);
+    await page.getByRole("link", { name: "View as Markdown" }).click();
+    await expect(page).toHaveURL("/docs/introduction.md");
+    await expect(page.locator("body")).toContainText("# Introduction");
+  } finally {
+    await context.close();
+  }
 });

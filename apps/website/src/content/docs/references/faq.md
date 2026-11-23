@@ -19,11 +19,11 @@ No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline a
 
 ## What should pnpm check do?
 
-Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` in sequence. Formatting writes changes. Linting applies safe automatic fixes and fails on unresolved issues. Lefthook runs the same gate before commits, and CI runs it again. This website implements that convention with TypeScript, Astro diagnostics, Oxlint, Oxfmt, static acceptance tests, and browser tests. See [automated checks and feedback](/docs/concepts/automated-checks/).
+Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` in sequence. Formatting writes changes. Linting applies safe automatic fixes and fails on unresolved issues. Lefthook runs the same gate before commits, and CI runs it again. This website implements that convention with TypeScript, Astro diagnostics, Oxlint, Oxfmt, static acceptance tests, and browser tests. See [automated checks and feedback](/docs/concepts/automated-checks).
 
 ## Why Effect?
 
-It gives work, expected errors, dependencies, concurrency, and resource lifetimes a shared model. That consistency can make code easier to inspect and test. Its abstractions take time to learn; the [Effect reference](/docs/references/technologies/effect/) explains the tradeoff.
+It gives work, expected errors, dependencies, concurrency, and resource lifetimes a shared model. That consistency can make code easier to inspect and test. Its abstractions take time to learn; the [Effect reference](/docs/references/technologies/effect) explains the tradeoff.
 
 ## When should I add XState?
 
@@ -39,7 +39,7 @@ A service owns a coherent operational capability with a supported contract. Keep
 
 ## How do interfaces make implementations replaceable?
 
-Callers depend on supported operations and guarantees, while the host supplies a concrete provider. Replace that provider behind the same contract and verify the same behavioral scenarios. Compatible types alone do not establish equivalent ordering, failure, acceptance, or cleanup behavior. The [reservation example](/docs/concepts/capability-design/#replace-a-provider-through-the-same-contract) shows the change.
+Callers depend on supported operations and guarantees, while the host supplies a concrete provider. Replace that provider behind the same contract and verify the same behavioral scenarios. Compatible types alone do not establish equivalent ordering, failure, acceptance, or cleanup behavior. The [reservation example](/docs/concepts/capability-design#replace-a-provider-through-the-same-contract) shows the change.
 
 ## Does it require a particular coding agent?
 
@@ -59,11 +59,11 @@ No. Those choices depend on the product. This site uses Astro to publish static 
 
 ## Does every capability need its own package?
 
-No. Choose a coherent responsibility and supported contract first. Contracts, live implementations, and testing implementations can share one package with independently safe public entries. Ownership, reuse, dependency enforcement, and verification needs justify package boundaries. See [application composition](/docs/concepts/application-composition/).
+No. Choose a coherent responsibility and supported contract first. Contracts, live implementations, and testing implementations can share one package with independently safe public entries. Ownership, reuse, dependency enforcement, and verification needs justify package boundaries. See [application composition](/docs/concepts/application-composition).
 
 ## Can focused tests replace the full check gate?
 
-Use focused tasks during iteration, then run the complete `pnpm check` before commits or handoffs. Affected selection, runner filtering, and caching serve different purposes and each needs evidence. They shorten iteration while the complete gate remains the shared commit and handoff requirement. See [automated checks and feedback](/docs/concepts/automated-checks/).
+Use focused tasks during iteration, then run the complete `pnpm check` before commits or handoffs. Affected selection, runner filtering, and caching serve different purposes and each needs evidence. They shorten iteration while the complete gate remains the shared commit and handoff requirement. See [automated checks and feedback](/docs/concepts/automated-checks).
 
 ## Does a passing check mean the agent’s work is correct?
 

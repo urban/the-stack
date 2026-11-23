@@ -26,14 +26,14 @@ Types do not validate incoming JSON. Decode unknown data with a runtime schema a
 
 Use plain functions and immutable values for decisions that need no I/O. Keep dependencies and effects explicit rather than hiding them in globals, constructors, or module initialization.
 
-[Effect](/docs/references/technologies/effect/) provides a common model for executable work: a success value, expected failures, and required services. Use service contracts for coherent operational capabilities and Layers for host-owned provider assembly. Keep these roles consistent so an agent can follow a dependency without learning a different execution model in every feature.
+[Effect](/docs/references/technologies/effect) provides a common model for executable work: a success value, expected failures, and required services. Use service contracts for coherent operational capabilities and Layers for host-owned provider assembly. Keep these roles consistent so an agent can follow a dependency without learning a different execution model in every feature.
 
 ## Use the same responsibility model throughout
 
-Use plain functions for deterministic transformations and Effect for sequential operational work. Use [XState](/docs/references/technologies/xstate/) to coordinate event-driven lifecycles with waits, approvals, parallel states, and recovery. Keep the same ownership boundary as the feature grows: the chart owns transitions, Effect owns execution, and the host supplies providers.
+Use plain functions for deterministic transformations and Effect for sequential operational work. Use [XState](/docs/references/technologies/xstate) to coordinate event-driven lifecycles with waits, approvals, parallel states, and recovery. Keep the same ownership boundary as the feature grows: the chart owns transitions, Effect owns execution, and the host supplies providers.
 
 ## Separate the language from the website framework
 
 The application approach does not mandate a frontend framework or hosting provider. This documentation site uses Astro to publish Markdown and MDX as static pages. That publishing choice does not make Astro a required application dependency.
 
-Explore [application composition](/docs/concepts/application-composition/) to see the boundaries those choices support.
+Explore [application composition](/docs/concepts/application-composition) to see the boundaries those choices support.

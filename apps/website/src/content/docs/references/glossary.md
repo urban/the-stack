@@ -43,7 +43,7 @@ A decision or transformation whose result depends on its inputs and which perfor
 
 ## Effect
 
-A description of executable work, including its success value, expected failures, and required services. See [Effect](/docs/references/technologies/effect/).
+A description of executable work, including its success value, expected failures, and required services. See [Effect](/docs/references/technologies/effect).
 
 ## Typed failure
 
@@ -75,7 +75,7 @@ A designated application boundary where the host selects concrete providers, ass
 
 ## Statechart
 
-A model of named states and permitted transitions, with support for hierarchy and parallel behavior. See [XState](/docs/references/technologies/xstate/).
+A model of named states and permitted transitions, with support for hierarchy and parallel behavior. See [XState](/docs/references/technologies/xstate).
 
 ## Scope
 

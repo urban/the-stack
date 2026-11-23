@@ -1,0 +1,55 @@
+---
+import styles from "./ReservationComposition.module.css";
+---
+
+<figure class={styles.diagram}>
+  <figcaption>One reservation operation, three callers</figcaption>
+  <div class={styles.host}>
+    <div class={styles["host-label"]}>
+      <strong>Application host</strong>
+      <span>Places interactions, supplies providers, and owns integration lifetime.</span>
+    </div>
+    <div class={styles.callers}>
+      <div class={styles.branch}>
+        <div class={styles.screens}>
+          <div class={styles.node}>Customer screen</div>
+          <div class={styles.node}>Staff screen</div>
+        </div>
+        <p class={styles.connector}>
+          <span aria-hidden="true">↓</span> Each embeds its own instance
+        </p>
+        <div class={styles.node}>
+          <strong>Reservation editor</strong>
+          <span>Controls, draft, and local workflow</span>
+        </div>
+        <p class={styles.connector}>
+          <span aria-hidden="true">↓</span> Calls the operation
+        </p>
+      </div>
+      <div class={styles.branch}>
+        <div class={styles.node}>
+          <strong>Admin tool</strong>
+          <span>Uses behavior without an editor</span>
+        </div>
+        <p class={`${styles.connector} ${styles.direct}`}>
+          <span aria-hidden="true">↓</span> Calls the operation directly
+        </p>
+      </div>
+    </div>
+    <div class={`${styles.node} ${styles.operation}`}>
+      <strong>Reservation operation</strong>
+      <span>Owns valid changes and authoritative acceptance</span>
+    </div>
+    <p class={styles.connector}>
+      <span aria-hidden="true">↓</span> Requires the storage service contract
+    </p>
+    <div class={styles.node}>
+      <strong>Storage provider</strong>
+      <span>Implements that contract; selected and supplied by the host</span>
+    </div>
+  </div>
+  <p class={styles.legend}>
+    Arrows show use through supported contracts. Each editor owns its own draft and workflow; all
+    callers use the same domain operation. These are responsibilities, not prescribed packages.
+  </p>
+</figure>

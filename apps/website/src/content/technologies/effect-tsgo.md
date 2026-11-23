@@ -14,7 +14,7 @@ resources:
     href: https://github.com/Effect-TS/tsgo/blob/main/docs/README.md
     description: Check how Effect diagnostics integrate with type-aware linting.
   - label: Automated checks and feedback
-    href: /docs/concepts/automated-checks/
+    href: /docs/concepts/automated-checks
     description: Understand the quality policy and how to prove that checks catch mistakes.
 related:
   - typescript

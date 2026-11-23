@@ -1,14 +1,13 @@
-import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
 import { sectionOrder } from "../data/navigation";
+import { getDocumentationPages } from "../data/documentation";
 
 export const GET: APIRoute = async () => {
-  const entries = await getCollection("docs");
-  const sections = sectionOrder.map((label) => {
+  const entries = await getDocumentationPages();
+  const sections = [...sectionOrder, "Technology references"].map((label) => {
     const links = entries
-      .filter(({ data }) => data.section === label)
-      .sort((a, b) => a.data.order - b.data.order)
-      .map(({ id, data }) => `- [${data.title}](/docs/${id}/): ${data.description}`);
+      .filter(({ section }) => section === label)
+      .map(({ title, href, description }) => `- [${title}](${href}.md): ${description}`);
     return `## ${label}\n\n${links.join("\n")}`;
   });
   const text = `# The Stack
@@ -38,9 +37,13 @@ Reuse existing capabilities before adding another abstraction. A helper stays a 
 
 Test pure rules directly and workflows through their production contracts with controlled dependencies. Check behavioral compatibility across substitutable implementations, including relevant failures, ordering, cancellation, and cleanup. Retain real-provider and browser evidence for guarantees substitutes cannot prove. A shared contract change requires affected-consumer checks. Build runtime evidence into operational capabilities with useful operation names, correlation, outcomes, and failure context; verify that it can be retrieved.
 
+Wait for explicit readiness or progress signals before advancing controlled time; a clock change does not prove I/O reached a milestone. Test late results after a target change, accepted writes with lost acknowledgments, and acknowledged cleanup before exclusive-resource replacement. Scope runtime evidence and retrieval to the intended project, user, and operation; exclude credentials and unnecessary personal content and respect host access and retention policies.
+
 Use focused checks during iteration, then pass the complete pnpm check before commits or handoffs. It runs pnpm format, pnpm lint, pnpm typecheck, and pnpm test in sequence. Formatting writes repairs; linting applies safe fixes and fails on unresolved issues. Review automatic edits, correct failures, and rerun the gate. Lefthook and CI run the same gate. Never bypass hooks, weaken checks, or suppress failures to obtain a passing result. Keep a trustworthy fresh full-run fallback when using task selection or caching.
 
 Review independent understanding, actual reuse, bounded provider replacement, and time to trustworthy confidence. Passing types alone does not prove behavioral compatibility. More interfaces, packages, passing tests, or cache hits do not establish architectural success.
+
+Before claiming improvement, compare a representative change at an equivalent confidence checkpoint. Include setup, diagnosis, corrections, review, and required integration evidence. Separate cold and warm runs, report sample counts and typical and defined slower-case times, and record consumer coverage, selected/executed/reused tasks, and extraction and maintenance costs. Choose targets after a baseline; the reservation example is illustrative and reports no measured speedup.
 
 ## Scope
 
@@ -52,7 +55,7 @@ ${sections.join("\n\n")}
 
 - [Public repository](https://github.com/urban/the-stack)
 
-Documentation links are relative to this website’s root. The technology catalog links to individual tool references and upstream documentation.
+Documentation links are relative to this website’s root and point to the Markdown version of every documentation page, including individual technology references. Append .md to a documentation page URL to read its Markdown. Each documentation page also offers View as Markdown and Copy as Markdown.
 `;
   return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

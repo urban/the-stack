@@ -5,9 +5,11 @@ section: Concepts
 order: 3
 ---
 
+import ReservationComposition from "../../../components/ReservationComposition.astro";
+
 A capability brings coherent behavior behind a supported contract. Its boundary should let people and agents understand what it does, what it guarantees, and what it owns without reconstructing unrelated internals.
 
-Consider an application where customers and staff manage reservations. A customer edits a reservation in an account page, staff use an editor in a scheduling view, and an administrative tool makes changes without a graphical interface. This illustrative design applies the [application composition](/docs/concepts/application-composition/) model to those uses.
+Consider an application where customers and staff manage reservations. A customer edits a reservation in an account page, staff use an editor in a scheduling view, and an administrative tool makes changes without a graphical interface. This illustrative design applies the [application composition](/docs/concepts/application-composition) model to those uses.
 
 ## Define the behavior before its implementation
 
@@ -30,6 +32,8 @@ These guarantees are choices for this example. A capability’s actual guarantee
 Request acceptance and presentation have different meanings. Closing an editor while a write is in flight does not establish that the write was rolled back. A lost acknowledgment requires reconciliation. Results remain associated with their reservation, revision, and operation identity; a late response for reservation A cannot overwrite a draft for reservation B.
 
 ## Give each responsibility an owner
+
+<ReservationComposition />
 
 | Responsibility                                                                                   | Owner                                                                                  |
 | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
@@ -87,10 +91,23 @@ Assign focused verification alongside each responsibility. One package can own s
 
 A controlled implementation should model the contract faithfully, including a write accepted before interruption. It cannot prove the real provider’s transaction behavior. Shared contract scenarios can compare live and testing implementations; real integration evidence establishes guarantees the substitute cannot prove.
 
-A shared contract change requires affected-consumer checks. Use focused tasks during iteration and run the complete `pnpm check` before commits or handoffs. See [automated checks and feedback](/docs/concepts/automated-checks/) for selection, filtering, caching, and enforcement.
+A shared contract change requires affected-consumer checks. Use focused tasks during iteration and run the complete `pnpm check` before commits or handoffs. See [automated checks and feedback](/docs/concepts/automated-checks) for selection, filtering, caching, and enforcement.
 
 ## Review the completed slice
 
 Can a caller use the reservation operation without reading storage internals? Can the two screens embed the editor without coordinating its private controller? Can a provider change stay behind the supported contract? Can a rule change reach appropriate confidence through focused checks while retaining the required integration evidence?
 
 Use those questions to evaluate the boundary. Account for the effort to understand, implement, diagnose, review, and maintain behavior. Package count, smaller files, passing tests, cache hits, and lower runtime alone do not establish that the design supports trustworthy development.
+
+### Compare at the same confidence checkpoint
+
+Before claiming an improvement, choose a representative change and define the evidence needed to accept it. For example, change a reservation rule and check the operation, both editors, and the administrative caller. Compare the existing design and the candidate with the same requirement and equivalent confidence in the result.
+
+Record the following for each design:
+
+- **Time to confidence.** Measure from starting the change to satisfying the agreed checkpoint. Include setup, diagnosis, corrections, review, and required manual or integration evidence. Separate cold and warm runs; report sample counts, the median, and a defined slower case such as the 90th percentile when the sample supports it.
+- **Coverage and saved work.** Record selected, executed, and reused tasks, affected consumers covered, and why omitted work was unrelated. A faster command is useful only if the remaining evidence still supports the guarantees.
+- **Understanding and maintenance.** Record files and ownership boundaries crossed, review corrections, duplicated policy, test setup burden, regressions, and relevant runtime or bundle costs. Account for the initial extraction and ongoing contract, provider, fixture, and task-configuration work.
+- **Reuse and replacement.** Exercise the operation without a UI, embed the same editor in a second host, and replace a provider while preserving the supported contract. These establish bounded reuse and replacement for this example.
+
+Choose targets after collecting a baseline. This reservation design is illustrative; it does not report measured speedups or demonstrate a shipped reusable component.

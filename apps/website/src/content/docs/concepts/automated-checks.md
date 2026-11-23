@@ -27,11 +27,24 @@ Production and consumer tests use the same supported contracts with explicitly s
 
 Retain separate evidence for guarantees a substitute cannot establish. A controlled service can show that a consumer waits for cleanup acknowledgment; it cannot prove that a real process released a device. Real-provider, browser, process, and device checks remain necessary where the contract depends on them. Shared contract scenarios can test live and testing implementations for consistent behavior without replacing those integration checks.
 
-Verification follows dependencies as well as textual edits. A small contract change can affect many consumers; a private implementation change may need a narrower set of checks. The [reservation design example](/docs/concepts/capability-design/) connects verification to the guarantees and responsibilities of each part.
+Verification follows dependencies as well as textual edits. A small contract change can affect many consumers; a private implementation change may need a narrower set of checks. The [reservation design example](/docs/concepts/capability-design) connects verification to the guarantees and responsibilities of each part.
+
+### Control milestones, time, and completion order
+
+For the reservation editor, test the supported interaction with controlled storage behind the production service contract:
+
+1. **Establish readiness.** Wait for an explicit signal that the operation reached the storage request. Let the test hold acceptance and response delivery separately. An arbitrary sleep or an advanced clock does not prove that I/O reached this milestone.
+2. **Deliver a late result.** Submit a change for reservation A, hold its response, and switch the editor to reservation B. Accept A's change and then deliver its response. Assert that B's draft and pending state stay unchanged, while the accepted outcome remains associated with A and its operation identity.
+3. **Exercise uncertainty.** In a separate scenario, accept the write but withhold acknowledgment. Once the response deadline is registered, advance controlled time to expire it. Assert an uncertain outcome and reconciliation using the original operation identity. A timeout or dismissal cannot establish that an accepted change was undone.
+4. **Check owned cleanup.** Where a capability owns an exclusive resource, block its finalizer, request cancellation, and request a replacement. Assert that replacement cannot acquire the resource until cleanup is acknowledged; release the finalizer and then observe acquisition. A cancellation request alone is insufficient.
+
+State expected outcomes from the contract before writing the assertions. Keep these checks focused on observable behavior rather than private actor events. Controlled implementations establish how consumers handle these situations; real storage and host/browser checks still establish persistence, actual resource release, and view synchronization.
 
 ## Make runtime evidence part of the capability
 
 Build useful evidence into operational work from the first runnable slice. Give operations stable product names, correlate related work, and record outcomes, failures, and relevant timing. Keep the host responsible for configuring collection and a retrieval path that people and agents can use.
+
+Scope collection and retrieval to the intended project, user, and operation. Record only the context needed to diagnose behavior; exclude credentials and unnecessary personal content, and apply the host's access and retention policy. Verify that correlation helps find the relevant operation without exposing another user's data.
 
 Verify retrieval with an actual operation and an expected failure. A tracing library alone does not establish that useful evidence is recorded or accessible. Runtime evidence explains an execution; contract tests and integration checks still establish the required guarantees.
 
@@ -45,7 +58,7 @@ Verify retrieval with an actual operation and an expected failure. A tracing lib
 
 None establishes that the others are correct. Filtering by a changed filename can miss affected consumers, and a cache hit cannot prove that the required task was selected. Audit source dependencies, shared configuration, environment inputs, toolchains, and generated prerequisites before trusting reused evidence. Record selected, executed, and reused tasks separately.
 
-Keep a trustworthy fresh full-run fallback that bypasses cached results. Validate selection and invalidation with representative changes before relying on them. [Turborepo](/docs/references/technologies/turborepo/) can coordinate a task graph when justified; adding it does not establish that the graph or cache inputs are complete.
+Keep a trustworthy fresh full-run fallback that bypasses cached results. Validate selection and invalidation with representative changes before relying on them. [Turborepo](/docs/references/technologies/turborepo) can coordinate a task graph when justified; adding it does not establish that the graph or cache inputs are complete.
 
 ## One command owns the feedback loop
 
@@ -79,7 +92,7 @@ Run individual scripts during development for a shorter loop. Run the complete g
 
 ## Enforce the loop with Lefthook and CI
 
-[Lefthook](/docs/references/technologies/lefthook/) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
+[Lefthook](/docs/references/technologies/lefthook) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
 
 This website installs Lefthook through `prepare` and stages repairs to already-staged paths after the gate passes. Lefthook temporarily hides unstaged edits in partially staged files and restores them afterward. Unrelated edits remain outside the commit. Conflicts during restoration must stop the commit for review. Formatting may also update other maintained source files; those changes remain unstaged for review.
 

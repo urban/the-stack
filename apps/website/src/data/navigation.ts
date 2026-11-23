@@ -9,6 +9,6 @@ export async function getNavigation() {
     pages: entries
       .filter(({ data }) => data.section === label)
       .sort((a, b) => a.data.order - b.data.order)
-      .map(({ id, data }) => ({ title: data.title, href: `/docs/${id}/` })),
+      .map(({ id, data }) => ({ title: data.title, href: `/docs/${id}` })),
   }));
 }

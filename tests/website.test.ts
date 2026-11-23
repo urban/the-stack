@@ -3,7 +3,7 @@ import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { technologySchema, technologyHref } from "../apps/website/src/data/technologies";
-import { files, htmlPages, pages, read } from "./site";
+import { files, fileForPath, htmlPages, pages, read } from "./site";
 
 const technologyDirectory = new URL("../apps/website/src/content/technologies/", import.meta.url);
 const technologies = readdirSync(technologyDirectory)
@@ -17,13 +17,26 @@ const technologies = readdirSync(technologyDirectory)
 
 describe("public static site", () => {
   for (const { path, $ } of pages) {
-    test(`${path}: landmarks, metadata, external styles, and no client scripts`, () => {
+    test(`${path}: landmarks, metadata, external styles, and only the permitted clipboard script`, () => {
       expect($("h1")).toHaveLength(1);
       expect($("html").attr("lang")).toBe("en");
       expect($('meta[name="description"]')).toHaveLength(1);
       expect($("#main")).toHaveLength(1);
       expect($('a[href="#main"]')).toHaveLength(1);
-      expect($("script")).toHaveLength(0);
+      const scripts = $("script");
+      if (path.startsWith("docs/")) {
+        expect(scripts).toHaveLength(1);
+        expect(scripts.attr("src")).toBe("/scripts/copy-markdown.js");
+        expect(scripts.attr("type")).toBe("module");
+        expect(scripts.text()).toBe("");
+      } else {
+        expect(scripts).toHaveLength(0);
+      }
+      for (const node of $("*").toArray()) {
+        if ("attribs" in node) {
+          expect(Object.keys(node.attribs).filter((name) => /^on/i.test(name))).toEqual([]);
+        }
+      }
       expect($("style, body link[rel='stylesheet']")).toHaveLength(0);
       expect($("head link[rel='stylesheet']").length).toBeGreaterThan(0);
     });
@@ -35,9 +48,7 @@ describe("public static site", () => {
         const href = $(element).attr("href")!;
         if (!href || /^(?:https?:|mailto:|tel:)/.test(href)) continue;
         const url = new URL(href, `https://example.test/${path}`);
-        const target =
-          decodeURIComponent(url.pathname).replace(/^\//, "") +
-          (url.pathname.endsWith("/") ? "index.html" : "");
+        const target = fileForPath(url.pathname);
         expect(files, `${path} → ${href}`).toContain(target);
         if (url.hash) {
           const ids = load(read(target))("[id]")
@@ -54,7 +65,7 @@ describe("public static site", () => {
     for (const { path, route, $ } of pages.filter(
       ({ path }) => path.startsWith("docs/") && !path.includes("technologies/"),
     )) {
-      expect(overview, path).toContain(`](${route})`);
+      expect(overview, path).toContain(`](${route}.md)`);
       for (const region of [
         'aside[aria-label="Docs navigation"]',
         'details:has(> summary:contains("Browse docs"))',
@@ -65,13 +76,13 @@ describe("public static site", () => {
   });
 
   test("MDX content is published", () => {
-    const composition = load(read("docs/concepts/application-composition/index.html"));
+    const composition = load(read("docs/concepts/application-composition.html"));
     expect(composition("figure figcaption").text().trim()).not.toBe("");
     expect(composition("figure ol > li").length).toBeGreaterThan(0);
   });
 
   test("technology frontmatter drives the catalog and reference pages", () => {
-    const catalog = load(read("docs/references/technologies/index.html"));
+    const catalog = load(read("docs/references/technologies.html"));
     const groups = technologies
       .flatMap(({ catalog: group }) => (group ? [group] : []))
       .sort((a, b) => a.order - b.order);
@@ -93,12 +104,12 @@ describe("public static site", () => {
     }
     for (const { slug, name, role, principles: mappings, resources, related } of technologies) {
       expect(catalog(`article dl a[href="${technologyHref(slug)}"]`)).toHaveLength(1);
-      const gateway = load(read(`${technologyHref(slug).slice(1)}index.html`));
+      const gateway = load(read(fileForPath(technologyHref(slug))));
       expect(gateway("h1").text().trim()).toBe(name);
       expect(gateway('meta[name="description"]').attr("content")).toBe(role);
       for (const { id, reason } of mappings) {
         expect(
-          gateway(`a[href="/docs/concepts/values-and-principles/#${id}"]`).length,
+          gateway(`a[href="/docs/concepts/values-and-principles#${id}"]`).length,
         ).toBeGreaterThan(0);
         expect(gateway("#principles + ul").text()).toContain(reason);
       }
@@ -120,5 +131,49 @@ describe("public static site", () => {
           .get(),
       ).toEqual(related.map(technologyHref));
     }
+  });
+
+  test("every docs page has Markdown and exactly one llms.txt entry", () => {
+    const overview = read("llms.txt");
+    const docs = pages.filter(({ path }) => path.startsWith("docs/"));
+    expect(files.filter((path) => path.endsWith(".md")).sort()).toEqual(
+      docs.map(({ route }) => `${route.slice(1)}.md`).sort(),
+    );
+    for (const { route, $ } of docs) {
+      const markdownPath = `${route}.md`;
+      expect(overview.split(`](${markdownPath})`), route).toHaveLength(2);
+      const markdown = read(markdownPath.slice(1));
+      expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
+      expect(markdown).not.toMatch(
+        /<script|data-markdown-actions|import .+ from|<TechnologyCatalog/,
+      );
+      expect(markdown).not.toContain("localhost");
+      expect($(`a[href="${markdownPath}"]`).text()).toContain("View as Markdown");
+      expect($(`[data-copy-markdown="${markdownPath}"]`)).toHaveLength(1);
+    }
+    expect(files).not.toContain("index.md");
+    expect(load(read("index.html"))("[data-markdown-actions]")).toHaveLength(0);
+  });
+
+  test("Markdown preserves generated components, reference metadata, and code blocks", () => {
+    const composition = read("docs/concepts/application-composition.md");
+    expect(composition).toContain("From a contract to a verified capability");
+    expect(composition).toContain("Define the contract");
+    const catalog = read("docs/references/technologies.md");
+    for (const { slug, name, resources, principles: mappings, related } of technologies) {
+      expect(catalog).toContain(`[${name}](`);
+      const reference = read(`docs/references/technologies/${slug}.md`);
+      for (const { label, href } of resources) {
+        expect(reference).toContain(`[${label}](`);
+        expect(reference).toContain(href);
+      }
+      for (const { reason } of mappings) expect(reference).toContain(reason);
+      for (const relatedSlug of related) expect(reference).toContain(technologyHref(relatedSlug));
+    }
+    const checks = read("docs/concepts/automated-checks.md");
+    expect(checks).toMatch(/```json\n/);
+    expect(checks).toContain('"check": "pnpm run format');
+    expect(checks).toContain("| Check | Useful for |");
+    expect(checks).toContain("| --- | --- |");
   });
 });

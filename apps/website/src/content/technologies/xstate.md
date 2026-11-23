@@ -48,4 +48,4 @@ Statecharts describe states, events, guards, and transitions. Use XState for coo
 
 A complete interaction can keep its actor and event sequences private while exposing meaningful inputs, actions, projections, and outcomes. Its draft or pending state does not establish authoritative domain acceptance. Coordinate with other features through supported outcomes and host wiring rather than importing their private controllers.
 
-Keep pure transformations as functions within the interaction; let its chart own lifecycle coordination. The [reservation design example](/docs/concepts/capability-design/) shows how local interaction ownership relates to domain authority.
+Keep pure transformations as functions within the interaction; let its chart own lifecycle coordination. The [reservation design example](/docs/concepts/capability-design) shows how local interaction ownership relates to domain authority.

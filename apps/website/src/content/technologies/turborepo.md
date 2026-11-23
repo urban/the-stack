@@ -37,4 +37,4 @@ A capability package may need multiple focused tasks. Include affected consumers
 
 Separate affected selection, filtering within a runner, and reuse of cached results. Audit dependency and configuration inputs, environment, toolchains, and generated prerequisites. Record selected, executed, and reused tasks separately, and preserve a fresh full-run fallback. Caching does not establish that task selection was correct.
 
-The Stack currently requires the complete `pnpm check` before commits or handoffs. Use focused tasks during iteration; introducing Turborepo does not authorize an affected-only replacement for that gate. See [automated checks and feedback](/docs/concepts/automated-checks/) for the evidence and policy requirements.
+The Stack currently requires the complete `pnpm check` before commits or handoffs. Use focused tasks during iteration; introducing Turborepo does not authorize an affected-only replacement for that gate. See [automated checks and feedback](/docs/concepts/automated-checks) for the evidence and policy requirements.

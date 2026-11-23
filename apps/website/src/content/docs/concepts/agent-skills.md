@@ -46,7 +46,7 @@ An implementation skill should guide the agent through the same contract-first d
 
 Keep steps aligned with the responsibility model: pure decisions, Effect operations and capability services, XState lifecycle coordination, and host-owned provider assembly. Identify whether the task changes an implementation or its supported agreement. Expand investigation to affected consumers when a change crosses that boundary. Avoid teaching a competing architecture in a task-specific skill.
 
-The [reservation design example](/docs/concepts/capability-design/) shows how contracts, ownership, and verification supply that context. A skill can point to those sources and supported commands rather than duplicating implementation details. Require the complete project gate before handoff and keep guidance aligned with the actual application.
+The [reservation design example](/docs/concepts/capability-design) shows how contracts, ownership, and verification supply that context. A skill can point to those sources and supported commands rather than duplicating implementation details. Require the complete project gate before handoff and keep guidance aligned with the actual application.
 
 ## What is available here
 

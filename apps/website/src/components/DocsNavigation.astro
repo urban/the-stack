@@ -9,7 +9,7 @@ interface Props {
 }
 const { parent, variant = "sidebar" } = Astro.props;
 const navigation = await getNavigation();
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
 ---
 
 <nav class={styles["docs-navigation"]} data-variant={variant} aria-label="Documentation">

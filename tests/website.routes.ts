@@ -7,16 +7,23 @@ test("published routes return successful responses", async ({ request }) => {
   }
 });
 
-for (const [from, to] of [
-  ["/overview/", "/docs/introduction/"],
-  ["/skills/", "/docs/concepts/agent-skills/"],
-  ["/the-stack/effect/", "/docs/references/technologies/effect/"],
-]) {
-  test(`${from} redirects to ${to}`, async ({ page }) => {
-    await page.goto(from);
-    await expect(page).toHaveURL(to);
-  });
-}
+test("all docs have Markdown responses and slashless URLs", async ({ request }) => {
+  for (const route of routes.filter((route) => route.startsWith("/docs/"))) {
+    const page = await request.get(route);
+    expect(new URL(page.url()).pathname).toBe(route);
+    const markdown = await request.get(`${route}.md`);
+    expect(markdown.status(), route).toBe(200);
+    expect(markdown.headers()["content-type"]).toMatch(/text\/(?:markdown|plain)/);
+    expect(await markdown.text()).toMatch(/^# .+\n/);
+  }
+  expect((await request.get("/index.md")).status()).toBe(404);
+  expect((await request.get("/docs/does-not-exist.md")).status()).toBe(404);
+});
+
+test("docs entry point redirects to the introduction", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page).toHaveURL("/docs/introduction");
+});
 
 test("agent overview and missing-page responses", async ({ request }) => {
   const overview = await request.get("/llms.txt");

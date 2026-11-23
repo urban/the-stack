@@ -9,11 +9,11 @@ Start with one product outcome. The Stack gives people and agents the same path:
 
 ## Read in this order
 
-1. **[Values and principles](/docs/concepts/values-and-principles/):** understand what the architecture protects as the product changes.
-2. **[Application composition](/docs/concepts/application-composition/):** follow the responsibility and dependency rules.
-3. **[Capability design in practice](/docs/concepts/capability-design/):** see the same reservation operation reused across interfaces and storage implementations.
-4. **[Automated checks](/docs/concepts/automated-checks/):** connect guarantees to executable evidence.
-5. **[Technology catalog](/docs/references/technologies/):** use the selected tools in their assigned roles and check release compatibility.
+1. **[Values and principles](/docs/concepts/values-and-principles):** understand what the architecture protects as the product changes.
+2. **[Application composition](/docs/concepts/application-composition):** follow the responsibility and dependency rules.
+3. **[Capability design in practice](/docs/concepts/capability-design):** see the same reservation operation reused across interfaces and storage implementations.
+4. **[Automated checks](/docs/concepts/automated-checks):** connect guarantees to executable evidence.
+5. **[Technology catalog](/docs/references/technologies):** use the selected tools in their assigned roles and check release compatibility.
 
 ## Give your agent a focused task
 
@@ -35,6 +35,6 @@ A private implementation change should stay behind its supported boundary. A con
 
 Can a caller use the capability without learning provider internals? Can another interface reuse the behavior? Can an implementation change preserve the contract and its checks? Is the evidence sufficient for the guarantees being claimed?
 
-The [reservation example](/docs/concepts/capability-design/) makes those questions concrete. Judge progress by understandable behavior and time to trustworthy confidence, including diagnosis and review corrections.
+The [reservation example](/docs/concepts/capability-design) makes those questions concrete. Judge progress by understandable behavior and time to trustworthy confidence, including diagnosis and review corrections.
 
-Verify current releases and compatibility before installation. This release explains the conventions; packaged setup and migration workflows remain outside its scope. Use the [glossary](/docs/references/glossary/) for terms and the [FAQ](/docs/references/faq/) for adoption questions.
+Verify current releases and compatibility before installation. This release explains the conventions; packaged setup and migration workflows remain outside its scope. Use the [glossary](/docs/references/glossary) for terms and the [FAQ](/docs/references/faq) for adoption questions.

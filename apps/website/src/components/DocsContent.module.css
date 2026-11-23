@@ -71,6 +71,11 @@
   color: var(--accent);
 }
 
+.doc-content :global(th:first-child),
+.doc-content :global(td:first-child) {
+  overflow-wrap: normal;
+}
+
 .doc-content :global(tr:nth-child(even)) {
   background: #f7f8f6;
 }

@@ -14,7 +14,7 @@ resources:
     href: https://lefthook.dev/configuration/stage_fixed/
     description: Understand how fixed files are added back to the commit.
   - label: Automated checks and feedback
-    href: /docs/concepts/automated-checks/
+    href: /docs/concepts/automated-checks
     description: Follow the required scripts and the automatic repair, verify, and repeat workflow.
 related:
   - pnpm

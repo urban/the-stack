@@ -44,4 +44,4 @@ Vitest supplies the target application test framework. Test pure decisions direc
 
 Consumer tests should use the same supported contracts as production, with explicit testing implementations for genuine external dependencies. Control progress, readiness, failures, completion ordering, and interruption where those behaviors matter. Keep testing imports independent of native or platform initialization, and never make fixtures a production fallback.
 
-Retain real-provider and browser evidence for guarantees a substitute cannot establish. Shared contract scenarios can compare implementations, while focused tasks follow capability ownership and affected consumers. See [capability design in practice](/docs/concepts/capability-design/) for an example verification split.
+Retain real-provider and browser evidence for guarantees a substitute cannot establish. Shared contract scenarios can compare implementations, while focused tasks follow capability ownership and affected consumers. See [capability design in practice](/docs/concepts/capability-design) for an example verification split.

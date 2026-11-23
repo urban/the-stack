@@ -35,4 +35,4 @@ export const technologySchema = z.object({
     .optional(),
 });
 
-export const technologyHref = (slug: string) => `/docs/references/technologies/${slug}/`;
+export const technologyHref = (slug: string) => `/docs/references/technologies/${slug}`;

@@ -1,0 +1,50 @@
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 24px;
+  font: 400 11px/1.5 var(--mono);
+}
+
+.actions a,
+.actions button {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.actions a:hover {
+  text-decoration: underline;
+}
+
+.actions button {
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.actions button:disabled {
+  cursor: wait;
+}
+
+.status {
+  flex-basis: 100%;
+  color: var(--muted);
+}
+
+.status:empty {
+  display: none;
+}
+
+@media print {
+  .actions {
+    display: none;
+  }
+}

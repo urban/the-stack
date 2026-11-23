@@ -7,6 +7,7 @@ import Container from "../components/Container.astro";
 import DocsContent from "../components/DocsContent.astro";
 import DocsNavigation from "../components/DocsNavigation.astro";
 import { getNavigation } from "../data/navigation";
+import MarkdownActions from "../components/MarkdownActions.astro";
 
 interface Props {
   title: string;
@@ -18,7 +19,7 @@ interface Props {
 const { title, description, parent, headings = [] } = Astro.props;
 const navigation = await getNavigation();
 const pages = navigation.flatMap(({ pages }) => pages);
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
 const index = pages.findIndex(({ href }) => href === (parent ?? currentPath));
 const previous = parent ? pages[index] : pages[index - 1];
 const next = parent ? undefined : pages[index + 1];
@@ -48,7 +49,7 @@ const outline = headings.filter(({ depth }) => depth === 2);
       <nav class={styles["breadcrumbs"]} aria-label="Breadcrumb">
         <a href="/">The Stack</a>
         <span aria-hidden="true">/</span>
-        <a href="/docs/introduction/">Docs</a>
+        <a href="/docs/introduction">Docs</a>
         <span aria-hidden="true">/</span>
         {parent && previous && (
           <>
@@ -58,9 +59,10 @@ const outline = headings.filter(({ depth }) => depth === 2);
         )}
         <span>{title}</span>
       </nav>
-      <header class={styles["doc-heading"]}>
+      <header class={styles["doc-heading"]} data-doc-heading>
         <h1>{title}</h1>
         <p class={styles["doc-summary"]}>{description}</p>
+        <MarkdownActions href={`${currentPath}.md`} />
       </header>
       <DocsContent>
         <slot />

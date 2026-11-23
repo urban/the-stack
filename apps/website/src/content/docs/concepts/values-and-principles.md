@@ -72,4 +72,4 @@ Use the established responsibility model consistently. Keep helpers as functions
 
 For an additional tool, identify the missing capability, why the baseline cannot provide it, and the cost to own the addition. Adapt product-specific providers and interfaces within the architecture. Revise an architectural convention through a reasoned decision and affected checks, keeping the shared guidance aligned.
 
-Follow [application composition](/docs/concepts/application-composition/) for the responsibility model, [capability design in practice](/docs/concepts/capability-design/) for a worked change, and [automated checks](/docs/concepts/automated-checks/) for enforcement.
+Follow [application composition](/docs/concepts/application-composition) for the responsibility model, [capability design in practice](/docs/concepts/capability-design) for a worked change, and [automated checks](/docs/concepts/automated-checks) for enforcement.

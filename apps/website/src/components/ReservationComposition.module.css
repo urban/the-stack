@@ -1,0 +1,85 @@
+.diagram {
+  margin-block: 24px;
+}
+
+.diagram figcaption {
+  margin-bottom: 16px;
+  font: 400 23px/1.3 var(--serif);
+}
+
+.host {
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.host-label {
+  margin-bottom: 20px;
+}
+
+.host-label strong,
+.node strong {
+  display: block;
+  font-size: 13px;
+}
+
+.host-label span,
+.node span {
+  display: block;
+  font-size: 12px;
+}
+
+.callers {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+
+.branch {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.screens {
+  display: grid;
+  gap: 8px;
+}
+
+.node {
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.operation {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block: 8px;
+  font: 400 11px/1.5 var(--sans);
+  text-align: center;
+}
+
+.connector span {
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.direct {
+  justify-content: flex-end;
+  flex-grow: 1;
+}
+
+.legend {
+  margin-top: 12px;
+  font-size: 12px;
+}

@@ -64,8 +64,9 @@ Generated reports and artifacts stay in ignored `playwright-report/` and
 
 `pnpm test` runs the generated-file tests in `tests/website.test.ts` with Vitest.
 These check metadata, every internal link and fragment, documentation navigation,
-and rendered MDX/catalog content without launching a browser. The no-client-script
-check enforces the site's publishing promise. Tests allow copy edits and layout
+and rendered MDX/catalog content without launching a browser. The client-script
+check permits only the docs Markdown clipboard control and rejects scripts on
+other pages. Tests allow copy edits and layout
 changes; they do not require specific wording, focus-outline styles, or sidebar
 repositories to prove repairs are staged, failures block commits, and partial
 edits are preserved. Both website suites discover pages from the production build through
@@ -96,7 +97,8 @@ order: 5
 
 Sections are `Start here`, `Concepts`, and `References`. `order` determines the
 reading order within a section. A file at `concepts/example.md` becomes
-`/docs/concepts/example/`. Navigation and `/llms.txt` use the same metadata, so
+`/docs/concepts/example`. Its Markdown version is available at
+`/docs/concepts/example.md`. Navigation and `/llms.txt` use the same metadata, so
 new documents do not require a second list of titles or links.
 
 Technology filenames determine their URLs. Their frontmatter supplies `name`,
@@ -107,8 +109,16 @@ reference pages; keep each technology in exactly one catalog group.
 
 Use `.md` for prose and `.mdx` when an embedded component adds useful explanation.
 The composition diagram and technology catalog demonstrate MDX. Content is
-available in rendered HTML before JavaScript runs. The site ships no client
-scripts, external fonts, analytics, or account system.
+available in rendered HTML before JavaScript runs. The only client script copies
+a documentation page’s Markdown to the clipboard and reports success or failure.
+View as Markdown and all reading/navigation work without JavaScript. No other
+client scripts, external fonts, analytics, or account system are shipped.
+
+Markdown routes render the same article as HTML, including MDX components and
+technology metadata, then convert its heading, summary, and content at build time.
+Navigation and page controls are excluded. `/llms.txt` lists the Markdown version
+of every docs page, including individual technology references. The homepage has
+no Markdown version or copy controls.
 
 Oxlint's `options.typeCheck` setting checks root/test TypeScript through oxlint-tsgolint,
 without a separate `tsc --noEmit` step. Astro's diagnostics use the
@@ -124,10 +134,15 @@ conventions; the static website does not install Effect to satisfy them.
 
 ## Publication
 
-Deploy `apps/website/dist/` on a static host with directory index support. Configure
-its not-found handling to use `404.html`. No host or production domain is selected
-by this source. Legacy route redirects include HTML refresh/fallback pages for
-static hosting; retain their output when deploying.
+Deploy `apps/website/dist/` on a static host with clean URL support: `/docs/introduction`
+serves `docs/introduction.html`. Redirect trailing slashes to the same path without
+the slash (preserving query strings), except for the root `/`. Serve `.md` files
+as `text/markdown; charset=utf-8` and configure not-found handling to use `404.html`.
+No host or production domain is selected by this source. Astro development
+enforces slashless URLs. The build includes script-free HTML refresh/fallback
+pages at old directory URLs and legacy routes, so existing links also work in
+static preview and on hosts without redirect rules. Retain these files when
+deploying; host-level HTTP redirects remain preferable where supported.
 
 The public source is [urban/the-stack](https://github.com/urban/the-stack).
 The application conventions described in the docs are distinct from this

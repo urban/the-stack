@@ -25,7 +25,7 @@ const { Content, headings } = await render(entry);
 <Docs
   title={technology.name}
   section="References"
-  parent="/docs/references/technologies/"
+  parent="/docs/references/technologies"
   headings={[
     ...headings,
     { depth: 2, slug: "principles", text: "Principles it supports" },
@@ -35,14 +35,14 @@ const { Content, headings } = await render(entry);
   description={technology.role}
 >
   <p>
-    <a href="/docs/references/technologies/">← Technology catalog</a>
+    <a href="/docs/references/technologies">← Technology catalog</a>
   </p>
   <Content />
   <h2 id="principles">Principles it supports</h2>
   <ul>
     {technology.principles.map(({ id, reason }) => (
       <li>
-        <a href={`/docs/concepts/values-and-principles/#${id}`}>{principles[id]}</a> — {reason}
+        <a href={`/docs/concepts/values-and-principles#${id}`}>{principles[id]}</a> — {reason}
       </li>
     ))}
   </ul>
