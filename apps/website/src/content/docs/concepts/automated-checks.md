@@ -44,9 +44,13 @@ State expected outcomes from the contract before writing the assertions. Keep th
 
 Build useful evidence into operational work from the first runnable slice. Give operations stable product names, correlate related work, and record outcomes, failures, and relevant timing. Keep the host responsible for configuring collection and a retrieval path that people and agents can use.
 
+Telemetry is the emitted traces, logs, and metrics. Observability is the ability to answer useful questions from that evidence. Provide a human-readable view and structured queries so a person and an agent can follow the same operation. OpenTelemetry supports portable instrumentation and export while the host chooses the storage and viewing tools.
+
 Scope collection and retrieval to the intended project, user, and operation. Record only the context needed to diagnose behavior; exclude credentials and unnecessary personal content, and apply the host's access and retention policy. Verify that correlation helps find the relevant operation without exposing another user's data.
 
 Verify retrieval with an actual operation and an expected failure. A tracing library alone does not establish that useful evidence is recorded or accessible. Runtime evidence explains an execution; contract tests and integration checks still establish the required guarantees.
+
+Use the evidence to form an explanation, make a bounded change, and compare a fresh run. Distinguish what was observed from what was inferred.
 
 ## Distinguish selection, filtering, and caching
 

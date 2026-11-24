@@ -17,6 +17,8 @@ The Stack builds discipline into the development path. Pure functions express de
 
 This is the pit of success the approach aims for: the ordinary path helps an agent preserve the design with less repeated steering. A capability explains what it does, guarantees, and owns. Callers can use that agreement without reconstructing private machinery; focused verification and runtime evidence support changing it with confidence.
 
+Types and tests help check a change. [Runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) shows what happened when the application ran. Make meaningful operations, failures, and timing visible, with a way for people and agents to inspect the same evidence.
+
 ## How the pieces fit
 
 | Piece                                                             | Purpose                                                                            |

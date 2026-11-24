@@ -31,6 +31,16 @@ For an adoption assessment, compare the project with this responsibility model a
 
 A private implementation change should stay behind its supported boundary. A contract change should identify its consequences for callers. New packages and tools need a concrete responsibility or verification reason; they do not substitute for capability design.
 
+## Observe one operation locally
+
+Include a way for people and agents to inspect the running slice:
+
+1. Follow a named operation and its timing in a human-readable view.
+2. Exercise an expected failure and find the step that failed.
+3. Retrieve the same operation's structured evidence through a CLI or query API, then compare a fresh run after a change.
+
+OpenTelemetry supports portable instrumentation and export; the host selects the backend and access interface. Verify [useful retrieval](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability), rather than assuming that installing a tracing library provides it.
+
 ## Review the result
 
 Can a caller use the capability without learning provider internals? Can another interface reuse the behavior? Can an implementation change preserve the contract and its checks? Is the evidence sufficient for the guarantees being claimed?

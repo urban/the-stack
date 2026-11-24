@@ -29,6 +29,8 @@ Define what a capability **does, guarantees, and owns** before connecting its im
 
 Workflows depend on those contracts. The application host selects concrete providers and owns runtime assembly. Keep private controllers, vendor objects, and platform setup behind that boundary. People and agents should be able to use a capability without reconstructing its implementation.
 
+Share evidence as well as names. Correlated traces and logs let people and agents follow the same operation from a visible symptom to the work that produced it.
+
 <span id="functional-composition"></span>
 <span id="deep-modules"></span>
 
@@ -47,6 +49,8 @@ Pure functions own decisions; domain operations own validity and authoritative a
 
 Assign each policy one owner at its declared scope. Bound retries, deadlines, concurrency, queues, and payloads. Distinguish a draft from an accepted write and requested cancellation from completed cleanup. Preserve the outcomes callers need to handle late results and uncertainty safely.
 
+Observe outcomes, timing, retries, and cleanup so the limits in the design can be checked against actual execution.
+
 <span id="valid-states"></span>
 
 ## Make illegal states unrepresentable
@@ -61,6 +65,8 @@ Derive clients, handler requirements, validation, and API references from the sa
 ## Build discipline into the feedback loop
 
 Important conventions need executable support. Use types for incompatible contracts, boundary checks for forbidden dependencies, tests for promised behavior, and runtime evidence for what actually happened. Written guidance explains the design; checks enforce the properties they can detect.
+
+Make runtime evidence available during development. A person or agent should be able to inspect a failed or slow operation, test an explanation, and compare a fresh run after a change. [Useful retrieval](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) closes that feedback loop.
 
 Production and tests use the same supported contracts. Supply controlled dependencies for focused feedback and retain real integration evidence for provider and platform guarantees. Run the complete `pnpm check` before commits and handoffs, with Lefthook and CI enforcing the same gate. Correct failures and review automatic repairs. Reduce feature scope before weakening correctness.
 

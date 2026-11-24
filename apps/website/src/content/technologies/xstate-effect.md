@@ -40,3 +40,7 @@ The bridge hosts XState actors inside Effect scopes, with Effect services, clock
 **Cost to own.** Prove lifecycle behavior and compatible releases in a small integration before adopting this experimental dependency.
 
 At the supported boundary, distinguish a request to interrupt work from acknowledged cleanup, and a cancelled interaction from an accepted external write. Test late results against their target and revision, and prove cleanup before replacing an exclusive resource. The bridge is a mechanism for an owned lifecycle; it does not establish the application’s domain guarantees on its own. See [application composition](/docs/concepts/application-composition).
+
+## Observe decisions and work
+
+Actor observations explain state changes and event handling; Effect spans explain the work executed. Correlate both with operation and actor identity so people and agents can follow the same behavior. Verify [retrieval from a running feature](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability); selecting the bridge alone does not configure collection or access.

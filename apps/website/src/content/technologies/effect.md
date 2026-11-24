@@ -29,6 +29,7 @@ related:
   - xstate
   - xstate-effect
   - effect-vitest
+  - maple
 catalog:
   order: 2
   slugs:
@@ -55,3 +56,9 @@ Use service contracts for coherent operational dependencies, keeping determinist
 Describe acceptance, uncertain outcomes, interruption, and completed cleanup where callers need those distinctions. Interrupting work does not establish that an external write was undone. Resource replacement must respect acknowledged release. See [application composition](/docs/concepts/application-composition) for ownership and [automated checks](/docs/concepts/automated-checks) for the integration evidence these guarantees need.
 
 The [reservation design example](/docs/concepts/capability-design) shows a domain operation composing pure rules with a storage service contract, shared by graphical and administrative callers. Its host can replace the storage provider while preserving the operation's supported behavior and verifying the new integration.
+
+## Observe executed work
+
+Effect provides tracing, structured logging, and metrics. Configure export and a local destination at the host, then verify that people and agents can retrieve useful evidence. Installing the library alone does not establish observability. Use [runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to inspect operations, failures, and timing alongside the capability's checks.
+
+Use Effect's own OTLP exporter with [Maple Local](/docs/references/technologies/maple), the preferred local telemetry backend. Keep the destination configurable at the host.
