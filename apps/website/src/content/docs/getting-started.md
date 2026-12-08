@@ -37,7 +37,7 @@ Include a way for people and agents to inspect the running slice:
 
 1. Follow a named operation and its timing in a human-readable view.
 2. Exercise an expected failure and find the step that failed.
-3. Retrieve the same operation's structured evidence through a CLI or query API, then compare a fresh run after a change.
+3. Retrieve the same operation’s structured evidence through a CLI or query API, then compare a fresh run after a change.
 
 OpenTelemetry supports portable instrumentation and export; the host selects the backend and access interface. Verify [useful retrieval](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability), rather than assuming that installing a tracing library provides it.
 

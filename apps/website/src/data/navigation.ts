@@ -12,3 +12,5 @@ export async function getNavigation() {
       .map(({ id, data }) => ({ title: data.title, href: `/docs/${id}` })),
   }));
 }
+
+export type Navigation = Awaited<ReturnType<typeof getNavigation>>;

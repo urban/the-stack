@@ -20,8 +20,8 @@ Expect requirements, providers, and product understanding to evolve. Design arou
 
 Judge architecture by a real change: can someone understand one capability, reuse it in another workflow, replace its provider, and verify the result? More interfaces, smaller files, or additional packages do not establish those outcomes.
 
-<span id="contracts"></span>
-<span id="shared-understanding"></span>
+::Anchor{id="contracts"}
+::Anchor{id="shared-understanding"}
 
 ## Program against contracts and compose implementations
 
@@ -31,8 +31,8 @@ Workflows depend on those contracts. The application host selects concrete provi
 
 Share evidence as well as names. Correlated traces and logs let people and agents follow the same operation from a visible symptom to the work that produced it.
 
-<span id="functional-composition"></span>
-<span id="deep-modules"></span>
+::Anchor{id="functional-composition"}
+::Anchor{id="deep-modules"}
 
 ## Compose deep capabilities
 
@@ -40,8 +40,8 @@ Keep deterministic decisions as plain functions. Use Effect services for coheren
 
 Reuse behavior independently of its UI. Reuse complete interactions through meaningful inputs, actions, projections, and outcomes. Add a capability to a workflow by supplying its dependencies, without reaching into another feature’s private event sequence or duplicating its policy.
 
-<span id="explicit-behavior"></span>
-<span id="bounded-work"></span>
+::Anchor{id="explicit-behavior"}
+::Anchor{id="bounded-work"}
 
 ## Give behavior and resources clear owners
 
@@ -51,7 +51,7 @@ Assign each policy one owner at its declared scope. Bound retries, deadlines, co
 
 Observe outcomes, timing, retries, and cleanup so the limits in the design can be checked against actual execution.
 
-<span id="valid-states"></span>
+::Anchor{id="valid-states"}
 
 ## Make illegal states unrepresentable
 
@@ -59,8 +59,8 @@ Model valid alternatives directly with strict TypeScript. Decode untrusted data 
 
 Derive clients, handler requirements, validation, and API references from the same schema-based protocol where supported. Domain operations still enforce business rules; a valid shape alone does not establish permission, consistency, or correctness.
 
-<span id="early-feedback"></span>
-<span id="trustworthy-system"></span>
+::Anchor{id="early-feedback"}
+::Anchor{id="trustworthy-system"}
 
 ## Build discipline into the feedback loop
 
@@ -70,7 +70,7 @@ Make runtime evidence available during development. A person or agent should be 
 
 Production and tests use the same supported contracts. Supply controlled dependencies for focused feedback and retain real integration evidence for provider and platform guarantees. Run the complete `pnpm check` before commits and handoffs, with Lefthook and CI enforcing the same gate. Correct failures and review automatic repairs. Reduce feature scope before weakening correctness.
 
-<span id="earned-complexity"></span>
+::Anchor{id="earned-complexity"}
 
 ## Make complexity earn its place
 

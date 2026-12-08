@@ -4,7 +4,11 @@ import { z } from "astro/zod";
 import { technologySchema } from "./data/technologies";
 
 const docs = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/docs" }),
+  // Remove the temporary MDX exception when the technology catalog moves to Effect UI.
+  loader: glob({
+    pattern: ["**/*.md", "references/technologies.mdx"],
+    base: "./src/content/docs",
+  }),
   schema: z.object({
     title: z.string(),
     description: z.string(),

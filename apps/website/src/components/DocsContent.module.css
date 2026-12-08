@@ -1,4 +1,4 @@
-/* Slot content includes Markdown and MDX; keep descendant rules inside this article. */
+/* Article content includes rendered Markdown; keep descendant rules inside this article. */
 .doc-content {
   font-size: 14px;
   line-height: 1.8;

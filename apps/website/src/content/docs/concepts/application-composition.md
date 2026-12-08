@@ -5,11 +5,22 @@ section: Concepts
 order: 2
 ---
 
-import Composition from "../../../components/Composition.astro";
-
 Build from capability contracts. A capability encapsulates coherent behavior; its contract explains what it does, guarantees, and owns. Workflows use those agreements, and the application host connects their implementations. This gives people and agents a consistent route from a product requirement to a verifiable change.
 
-<Composition />
+:::Composition{caption="From a contract to a verified capability"}
+
+1. **Define the contract**\
+   Name what the capability does, guarantees, and owns.
+2. **Compose the behavior**\
+   Keep decisions pure; use Effect service contracts for operational work.
+3. **Supply implementations**\
+   The host selects providers and owns runtime lifetime.
+4. **Verify the agreement**\
+   Exercise supported behavior with controlled dependencies and real integrations.
+
+Change an implementation behind the contract. Change the contract deliberately with its consumers.
+
+:::
 
 ## Define the agreement first
 

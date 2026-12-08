@@ -1,0 +1,20 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  head: string;
+  html: string;
+  docs?: boolean;
+}
+const { head, html, docs = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <Fragment set:html={head} />
+    {docs && <script is:inline type="module" src="/scripts/copy-markdown.js"></script>}
+  </head>
+  <Fragment set:html={html} />
+</html>

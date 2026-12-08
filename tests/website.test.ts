@@ -96,10 +96,13 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
-  test("MDX content is published", () => {
+  test("Static Markdown diagrams are published", () => {
     const composition = load(read("docs/concepts/application-composition.html"));
     expect(composition("figure figcaption").text().trim()).not.toBe("");
     expect(composition("figure ol > li").length).toBeGreaterThan(0);
+    const capability = load(read("docs/concepts/capability-design.html"));
+    expect(capability("figure figcaption").text()).toBe("One reservation operation, three callers");
+    expect(capability("figure").text()).toContain("Requires the storage service contract");
   });
 
   test("technology frontmatter drives the catalog and reference pages", () => {
@@ -180,6 +183,9 @@ describe("public static site", () => {
     const composition = read("docs/concepts/application-composition.md");
     expect(composition).toContain("From a contract to a verified capability");
     expect(composition).toContain("Define the contract");
+    const reservation = read("docs/concepts/capability-design.md");
+    expect(reservation).toContain("One reservation operation, three callers");
+    expect(reservation).toContain("Requires the storage service contract");
     const catalog = read("docs/references/technologies.md");
     for (const { slug, name, resources, principles: mappings, related } of technologies) {
       expect(catalog).toContain(`[${name}](`);

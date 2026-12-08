@@ -1,5 +1,4 @@
-/* The local article boundary shares note variants with authored Markdown HTML. */
-.content :where(.audience-note, :global(.audience-note)) {
+.content .audience-note {
   margin-top: 23px;
   padding: 17px 20px;
   background: var(--accent-soft);
@@ -8,7 +7,7 @@
   line-height: 1.7;
 }
 
-.content :where(.audience-note, :global(.audience-note)) :is(.label, :global(.eyebrow)) {
+.content .audience-note .label {
   font: var(--label-font);
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
@@ -18,7 +17,7 @@
   margin-bottom: 5px;
 }
 
-.content :where(.scope-note, .note, :global(.scope-note), :global(.note)) {
+.content :where(.scope-note, .note) {
   padding: 15px 18px;
   border: 1px solid var(--line);
   font-size: 12px;

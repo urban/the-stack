@@ -171,6 +171,17 @@ test("clipboard denial is reported without claiming success", async ({ page }) =
   await expect(page.getByRole("status")).toContainText("Could not copy.");
 });
 
+test("without the Clipboard API the Markdown link remains available", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.goto("/docs/introduction");
+  await expect(page.getByRole("button", { name: "Copy as Markdown" })).toHaveCount(0);
+  await page.getByRole("link", { name: "View as Markdown" }).click();
+  await expect(page).toHaveURL("/docs/introduction.md");
+  await expect(page.locator("body")).toContainText("# Introduction");
+});
+
 test("docs and Markdown remain readable without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {

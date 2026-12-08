@@ -1,7 +1,7 @@
 import { load } from "cheerio";
 import TurndownService from "turndown";
 
-// Convert the rendered article so MDX components and frontmatter-driven sections
+// Convert the rendered article so diagrams and frontmatter-driven sections
 // remain available in Markdown, without duplicating their authoring logic.
 export function documentationMarkdown(html: string, pageUrl: URL) {
   const $ = load(html);

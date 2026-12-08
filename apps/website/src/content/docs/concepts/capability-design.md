@@ -5,8 +5,6 @@ section: Concepts
 order: 3
 ---
 
-import ReservationComposition from "../../../components/ReservationComposition.astro";
-
 A capability brings coherent behavior behind a supported contract. Its boundary should let people and agents understand what it does, what it guarantees, and what it owns without reconstructing unrelated internals.
 
 Consider an application where customers and staff manage reservations. A customer edits a reservation in an account page, staff use an editor in a scheduling view, and an administrative tool makes changes without a graphical interface. This illustrative design applies the [application composition](/docs/concepts/application-composition) model to those uses.
@@ -33,7 +31,80 @@ Request acceptance and presentation have different meanings. Closing an editor w
 
 ## Give each responsibility an owner
 
-<ReservationComposition />
+::::::::ReservationDiagram{caption="One reservation operation, three callers"}
+
+:::::::ReservationPart{part="host"}
+
+:::ReservationPart{part="host-label"}
+**Application host**\
+Places interactions, supplies providers, and owns integration lifetime.
+:::
+
+::::::ReservationPart{part="callers"}
+
+:::::ReservationPart{part="branch"}
+
+::::ReservationPart{part="screens"}
+:::ReservationPart{part="node"}
+Customer screen
+:::
+
+:::ReservationPart{part="node"}
+Staff screen
+:::
+::::
+
+:::ReservationConnector
+Each embeds its own instance
+:::
+
+:::ReservationPart{part="node"}
+**Reservation editor**\
+Controls, draft, and local workflow
+:::
+
+:::ReservationConnector
+Calls the operation
+:::
+
+:::::
+
+:::::ReservationPart{part="branch"}
+
+:::ReservationPart{part="node"}
+**Admin tool**\
+Uses behavior without an editor
+:::
+
+:::ReservationConnector{direct="true"}
+Calls the operation directly
+:::
+
+:::::
+
+::::::
+
+:::ReservationPart{part="operation"}
+**Reservation operation**\
+Owns valid changes and authoritative acceptance
+:::
+
+:::ReservationConnector
+Requires the storage service contract
+:::
+
+:::ReservationPart{part="node"}
+**Storage provider**\
+Implements that contract; selected and supplied by the host
+:::
+
+:::::::
+
+:::ReservationPart{part="legend"}
+Arrows show use through supported contracts. Each editor owns its own draft and workflow; all callers use the same domain operation. These are responsibilities, not prescribed packages.
+:::
+
+::::::::
 
 | Responsibility                                                                                   | Owner                                                                                  |
 | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |

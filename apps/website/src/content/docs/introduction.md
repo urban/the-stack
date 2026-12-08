@@ -7,7 +7,9 @@ order: 0
 
 The Stack is an opinionated blueprint for building applications with agents. It gives people and agents a consistent architecture: **program against contracts, compose capabilities, and select implementations at the application boundary.** The goal is software that stays understandable, reusable, and safe to change.
 
-<aside class="audience-note" aria-label="Who this is for"><span class="eyebrow">Who this is for</span>Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or XState to follow the ideas.</aside>
+:::Audience{label="Who this is for"}
+Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or XState to follow the ideas.
+:::
 
 ## The problem it addresses
 
@@ -34,16 +36,17 @@ Types and tests help check a change. [Runtime evidence](/docs/concepts/automated
 
 This site explains the approach and its tradeoffs. It includes a technology reference, glossary, and [agent-readable overview](/llms.txt). You can evaluate the ideas without installing anything.
 
-<aside class="scope-note"><strong>Scope of this release.</strong> Executable setup workflows, packaged lint presets, and a reusable application starter are outside this release. These pages describe target application choices; the website itself is a static Astro project.</aside>
+:::ScopeNote
+**Scope of this release.** Executable setup workflows, packaged lint presets, and a reusable application starter are outside this release. These pages describe target application choices; the website itself is a static Astro project.
+:::
 
-<details class="reading-path">
-<summary>Suggested reading path</summary>
-<ol>
-<li><a href="/docs/getting-started">Getting started</a></li>
-<li><a href="/docs/concepts/values-and-principles">Values and principles</a></li>
-<li><a href="/docs/concepts/application-composition">Application composition</a></li>
-<li><a href="/docs/concepts/capability-design">Capability design in practice</a></li>
-<li><a href="/docs/references/technologies">Technology catalog</a></li>
-<li><a href="/docs/concepts/automated-checks">Automated checks</a></li>
-</ol>
-</details>
+:::ReadingPath{summary="Suggested reading path"}
+
+1. [Getting started](/docs/getting-started)
+2. [Values and principles](/docs/concepts/values-and-principles)
+3. [Application composition](/docs/concepts/application-composition)
+4. [Capability design in practice](/docs/concepts/capability-design)
+5. [Technology catalog](/docs/references/technologies)
+6. [Automated checks](/docs/concepts/automated-checks)
+
+:::

@@ -34,7 +34,7 @@ Verification follows dependencies as well as textual edits. A small contract cha
 For the reservation editor, test the supported interaction with controlled storage behind the production service contract:
 
 1. **Establish readiness.** Wait for an explicit signal that the operation reached the storage request. Let the test hold acceptance and response delivery separately. An arbitrary sleep or an advanced clock does not prove that I/O reached this milestone.
-2. **Deliver a late result.** Submit a change for reservation A, hold its response, and switch the editor to reservation B. Accept A's change and then deliver its response. Assert that B's draft and pending state stay unchanged, while the accepted outcome remains associated with A and its operation identity.
+2. **Deliver a late result.** Submit a change for reservation A, hold its response, and switch the editor to reservation B. Accept A’s change and then deliver its response. Assert that B’s draft and pending state stay unchanged, while the accepted outcome remains associated with A and its operation identity.
 3. **Exercise uncertainty.** In a separate scenario, accept the write but withhold acknowledgment. Once the response deadline is registered, advance controlled time to expire it. Assert an uncertain outcome and reconciliation using the original operation identity. A timeout or dismissal cannot establish that an accepted change was undone.
 4. **Check owned cleanup.** Where a capability owns an exclusive resource, block its finalizer, request cancellation, and request a replacement. Assert that replacement cannot acquire the resource until cleanup is acknowledged; release the finalizer and then observe acquisition. A cancellation request alone is insufficient.
 
@@ -46,7 +46,7 @@ Build useful evidence into operational work from the first runnable slice. Give 
 
 Telemetry is the emitted traces, logs, and metrics. Observability is the ability to answer useful questions from that evidence. Provide a human-readable view and structured queries so a person and an agent can follow the same operation. OpenTelemetry supports portable instrumentation and export while the host chooses the storage and viewing tools.
 
-Scope collection and retrieval to the intended project, user, and operation. Record only the context needed to diagnose behavior; exclude credentials and unnecessary personal content, and apply the host's access and retention policy. Verify that correlation helps find the relevant operation without exposing another user's data.
+Scope collection and retrieval to the intended project, user, and operation. Record only the context needed to diagnose behavior; exclude credentials and unnecessary personal content, and apply the host’s access and retention policy. Verify that correlation helps find the relevant operation without exposing another user’s data.
 
 Verify retrieval with an actual operation and an expected failure. A tracing library alone does not establish that useful evidence is recorded or accessible. Runtime evidence explains an execution; contract tests and integration checks still establish the required guarantees.
 
