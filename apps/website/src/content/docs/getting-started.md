@@ -24,7 +24,7 @@ For an adoption assessment, compare the project with this responsibility model a
 ## Implement one runnable slice
 
 1. **Describe the contract.** State what the capability does, guarantees, and owns. Include expected failures and the lifecycle distinctions its callers need.
-2. **Implement the behavior.** Keep deterministic rules as plain functions. Compose operational work with Effect service contracts. Use XState when the lifecycle coordinates events, waits, approvals, or parallel states.
+2. **Implement the behavior.** Keep deterministic rules as plain functions. Compose operational work with Effect service contracts. Use [Effect UI and Effect UI Kit](/docs/concepts/react-integration) for frontend work. Consider XState when a backend lifecycle coordinates events, waits, approvals, or parallel states.
 3. **Assemble at the host.** Supply live providers through Layers at the application boundary. Keep platform setup out of contracts and reusable workflows.
 4. **Verify through the contract.** Supply controlled dependencies, test relevant success and failure behavior, and retain integration evidence for real-provider guarantees. Check affected consumers when the agreement changes.
 5. **Demonstrate and hand off.** Keep the application runnable, show the expected outcome, inspect automatic repairs, and pass the complete `pnpm check`.

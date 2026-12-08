@@ -26,6 +26,7 @@ resources:
     href: https://github.com/Effect-TS/effect/blob/main/MIGRATION.md
     description: Check API and package changes when moving from Effect 3.
 related:
+  - effect-ui
   - xstate
   - xstate-effect
   - effect-atom
@@ -39,9 +40,9 @@ catalog:
   role: Effect executes operations and constructs capabilities; Effect Atom exposes reactive values, read caches, and projections.
 ---
 
-Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. For coordinated lifecycles, XState owns transitions while Effect executes the invoked operations.
+Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. Effect UI runs frontend Commands through Effect. If a backend lifecycle uses XState, XState owns coordination while Effect executes the invoked operations.
 
-Effect may retry the same safe semantic operation within its declared attempt and deadline budget. Report a typed outcome when the operation ends. When a chart coordinates the workflow, XState owns subsequent recovery or a new invocation. Local attempts must not reset a broader deadline. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts.
+Effect may retry the same safe semantic operation within its declared attempt and deadline budget. Report a typed outcome when the operation ends. When an XState chart coordinates a backend workflow, it owns subsequent recovery or a new invocation. Local attempts must not reset a broader deadline. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts.
 
 <p class="note">Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.</p>
 

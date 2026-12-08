@@ -15,7 +15,7 @@ The Stack gives agents a consistent responsibility model and development path. T
 
 ## Do I need every tool?
 
-No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline are application conventions of The Stack. Every maintained Stack project also requires automatic formatting, safe lint fixes, Lefthook, and a root `pnpm check` that includes type checks and `pnpm test`. The formatter must cover the project’s source formats. Use XState for coordinated lifecycles, browser checks for browser guarantees, and Turborepo when a task graph has demonstrated value. The architecture stays consistent as those needs arise. Experimental integrations require compatibility and lifecycle evidence.
+No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline are application conventions of The Stack. Every maintained Stack project also requires automatic formatting, safe lint fixes, Lefthook, and a root `pnpm check` that includes type checks and `pnpm test`. The formatter must cover the project’s source formats. Use Effect UI and Effect UI Kit for frontend work. Consider XState for coordinated backend workflows, browser checks for browser guarantees, and Turborepo when a task graph has demonstrated value. The architecture stays consistent as those needs arise. Experimental integrations require compatibility and lifecycle evidence.
 
 ## What should pnpm check do?
 
@@ -27,11 +27,11 @@ It gives work, expected errors, dependencies, concurrency, and resource lifetime
 
 ## When should I add XState?
 
-Use XState when behavior coordinates events, waits, approvals, parallel states, and recovery over a lifecycle. Keep pure transformations as functions and sequential operational work in Effect. Give each transition and recovery decision one owner. The experimental bridge requires a separate integration decision and lifecycle evidence.
+Consider XState when a backend workflow coordinates events, waits, approvals, parallel states, and recovery over a lifecycle. Keep pure transformations as functions and sequential operational work in Effect. Give each transition and recovery decision one owner. The experimental bridge requires a separate integration decision and lifecycle evidence.
 
 ## What does one way to build mean?
 
-Use the same model for each responsibility: pure decisions, Effect execution and capability services, XState lifecycle coordination, and host-owned assembly. Product-specific providers and interfaces fit within that model. A deliberate architectural revision needs its rationale, affected consumers, checks, and guidance updated together.
+Use the same model for each responsibility: pure decisions, Effect execution and capability services, Effect UI interaction state, optional XState backend orchestration, and host-owned assembly. Product-specific providers and interfaces fit within that model. A deliberate architectural revision needs its rationale, affected consumers, checks, and guidance updated together.
 
 ## Does every function need a service?
 
@@ -55,7 +55,7 @@ Yes. Assess the existing contracts, ownership, dependencies, and checks against 
 
 ## Does this mandate a frontend or cloud provider?
 
-No. Those choices depend on the product. This site uses Astro to publish static content; that is separate from the application stack it describes.
+Stack frontends use [Effect UI and Effect UI Kit](/docs/concepts/react-integration). The cloud provider and hosting arrangement depend on the product.
 
 ## Does every capability need its own package?
 

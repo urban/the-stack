@@ -75,7 +75,7 @@ A designated application boundary where the host selects concrete providers, ass
 
 ## Statechart
 
-A model of named states and permitted transitions, with support for hierarchy and parallel behavior. See [XState](/docs/references/technologies/xstate).
+A model of named states and permitted transitions, with support for hierarchy and parallel behavior. For frontend transitions, see [Effect UI integration](/docs/concepts/react-integration). For optional backend orchestration, see [XState](/docs/references/technologies/xstate).
 
 ## Scope
 

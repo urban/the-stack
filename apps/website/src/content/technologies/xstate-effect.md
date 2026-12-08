@@ -1,6 +1,6 @@
 ---
 name: "@xstate/effect"
-role: Connect statechart orchestration to Effect execution.
+role: Connect optional backend statechart orchestration to Effect execution.
 principles:
   - id: explicit-behavior
     reason: Connects when work happens to how it executes with explicit lifetime ownership.
@@ -21,13 +21,10 @@ resources:
   - label: Schemas, actions, and optional linting
     href: https://github.com/statelyai/xstate/blob/next/packages/xstate-effect/docs/schemas-and-actions.md
     description: Register Effect actions and spawned logic; runtime validation and lint tooling are separate opt-ins.
-  - label: Atoms and React
-    href: https://stately.ai/docs/xstate/v6/effect/atoms-and-react
-    description: Check the Effect host, actor atoms, readiness, errors, and React bindings for the selected release.
 related:
   - xstate
   - effect
-  - effect-atom
+  - effect-ui
   - effect-vitest
 ---
 
@@ -39,7 +36,7 @@ The bridge hosts XState actors inside Effect scopes, with Effect services, clock
 
 **Start here.** Keep the chart’s coordination and Effect’s execution responsibilities distinct at an explicit actor boundary. A sequential Effect operation needs no statechart or bridge.
 
-**Adoption trigger.** Add the bridge when both tools are justified and repeated actor-to-Effect wiring obscures service, scope, or cancellation ownership.
+**Adoption trigger.** Consider the bridge when both tools are justified for a backend workflow and repeated actor-to-Effect wiring obscures service, scope, or cancellation ownership.
 
 **Cost to own.** Prove lifecycle behavior and compatible releases in a small integration before adopting this experimental dependency.
 
@@ -47,17 +44,7 @@ At the supported boundary, distinguish a request to interrupt work from acknowle
 
 ## Client integration
 
-Use `createActorAtoms` from `@xstate/effect/atom` with a stable Effect atom runtime and feature identity. Keep one owning integration. Ordinary actor-starting hooks from `@xstate/react` use XState's host; they do not supply the Effect host.
-
-Check the selected release's declarations, source, and tests before relying on these details. These notes were evaluated against `@xstate/effect@1.0.0-beta.2`, XState `6.0.0-beta.3`, and Effect `4.0.6` on November 17, 2026; this is not a current compatibility matrix.
-
-- Retain selector atoms deliberately; the evaluated `select()` creates a new descriptor on each call.
-- Mount the actor at its committed owner when it must outlive child subscriptions. Use `useAtomMount` where supported; add a registry provider for an actual sharing or isolation need.
-- Gate sends on readiness. The evaluated bridge reports `NotReadyError` before startup rather than automatically queueing early input.
-- Choose error projections deliberately: `snapshot`/`select` can contain an errored snapshot inside a successful outer result; `result` maps actor failure for error handling.
-- Distinguish transition acknowledgment from task completion or durable commit. Await required release before exclusive replacement; an invocation exit alone is not a cleanup barrier.
-
-Follow [React integration](/docs/concepts/react-integration) for the responsibility pattern. Use the [upstream integration guide](https://stately.ai/docs/xstate/v6/effect/atoms-and-react) and the installed release to resolve API details. Unstable reactive modules are permitted with compatible pinned versions and verified behavior.
+Expose backend workflow requests and outcomes through the application’s supported protocol. The frontend uses [Effect UI](/docs/concepts/react-integration) to present outcomes and issue new requests. The server owns the actor, its scope, and the authoritative workflow phase.
 
 ## Observe decisions and work
 

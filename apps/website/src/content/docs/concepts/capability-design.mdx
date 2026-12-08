@@ -52,7 +52,7 @@ The administrative caller uses the reservation operation directly. It needs the 
 
 The customer and staff screens can embed a complete reservation editor. The host supplies the reservation and supported change operation. The editor exposes meaningful actions such as submit and dismiss, a projection of its draft and pending state, and accepted, rejected, or uncertain outcomes. Its controls, local event handling, and any private actors remain encapsulated.
 
-The same domain behavior serves all three callers. The two graphical screens also share the complete editing interaction. Keep deterministic draft transformations as functions; use an XState statechart to coordinate submit, waiting for acceptance, dismissal, and reconciliation. Effect executes the operation and owns its resources. The editor observes domain outcomes through the contract rather than becoming another owner of reservation validity.
+The same domain behavior serves all three callers. The two graphical screens also share the complete editing interaction. Keep deterministic draft transformations as functions; use an Effect UI Model and typed Messages to coordinate submit, waiting for acceptance, dismissal, and reconciliation. A pure update requests a Command, which executes the Effect operation. The editor observes domain outcomes through the contract rather than becoming another owner of reservation validity.
 
 ## Replace a provider through the same contract
 

@@ -27,24 +27,23 @@ For example, a reservation operation accepts a requested change and returns an a
 
 ## Give each responsibility one model
 
-XState decides how a workflow progresses. Effect executes operations. Domain modules enforce validity. In React applications, Effect Atom exposes reactive state and React renders and sends user intents.
+Effect executes operations and domain modules enforce validity. Effect UI owns frontend interaction state and rendering. A backend workflow can use XState when coordination across operations warrants its own model.
 
-| Owner            | Responsibility                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------ |
-| XState           | Workflow phases, coordination, recovery, broader deadlines, and cancellation decisions.    |
-| Effect           | I/O, bounded operation retries and deadlines, physical interruption, and resource cleanup. |
-| Domain modules   | Canonical validation, authorization, and transaction invariants.                           |
-| Effect Atom      | Stable reactive identity, projections, independent read caches, and intent delivery.       |
-| React            | Rendering, interaction translation, and local presentation state.                          |
-| Composition root | Concrete providers, configuration, shared dependencies, and runtime ownership.             |
+| Owner                      | Responsibility                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| Effect UI                  | Local state, rendering, user intents, and the Commands the interaction requests.           |
+| XState (optional, backend) | Workflow phases, coordination, recovery, and broader deadlines.                            |
+| Effect                     | I/O, bounded operation retries and deadlines, physical interruption, and resource cleanup. |
+| Domain modules             | Canonical validation, authorization, and transaction invariants.                           |
+| Composition root           | Concrete providers, configuration, shared dependencies, and runtime ownership.             |
 
 Keep deterministic decisions as plain functions with explicit inputs and immutable results. Supply time and external facts as values. Decode external messages through schema-based protocols and adapters.
 
-Simple operations need no machine. Introduce a statechart when behavior coordinates events over a lifecycle. Workflow machines use hierarchy to share meaningful lifecycle behavior or policy; an empty parent adds no value. Use states for behavior-changing distinctions, rather than every asynchronous step.
+Simple operations need no machine. Consider an XState statechart when backend behavior coordinates events over a lifecycle. Workflow machines use hierarchy to share meaningful lifecycle behavior or policy; an empty parent adds no value. Use states for behavior-changing distinctions, rather than every asynchronous step.
 
-Effect may retry the same safe operation within its declared attempt limit and overall deadline. Its contract specifies eligible failures, delay policy, cancellation, and repeat safety. After that invocation ends, XState decides whether to request repair, start another invocation, or stop. A new invocation must not silently reset a broader workflow deadline or multiply its retry budget. An uncertain write outcome requires reconciliation before repetition.
+Effect may retry the same safe operation within its declared attempt limit and overall deadline. Its contract specifies eligible failures, delay policy, cancellation, and repeat safety. When a backend statechart owns the workflow, it decides whether to request repair, start another invocation, or stop after that invocation ends. A new invocation must not silently reset a broader workflow deadline or multiply its retry budget. An uncertain write outcome requires reconciliation before repetition.
 
-Each decision has one authoritative implementation. When moving workflow control into a chart, remove the displaced loops and flags. Atoms and React must not independently repeat the same write or run competing recovery policies. See [React integration](/docs/concepts/react-integration) for client identity, subscriptions, and lifetime.
+Each decision has one authoritative implementation. When moving backend workflow control into a chart, remove the displaced loops and flags. The frontend submits intents through the capability contract and presents its outcomes. See [Effect UI integration](/docs/concepts/react-integration) for feature identity, transitions, and lifetime.
 
 Keep deterministic helpers as functions within the capability. A service represents a meaningful operational boundary. Using Effect and XState together does not require their experimental bridge; select that integration only with compatible releases and demonstrated lifecycle evidence.
 
@@ -84,7 +83,7 @@ Resource contracts distinguish requesting interruption from completed cleanup. W
 
 Design verification alongside ownership. Test pure rules directly, test workflows through their service contracts, compare substitutable implementations with shared behavioral scenarios, and retain real-provider and browser checks for the promises that depend on them. A shared contract change requires affected-consumer checks.
 
-Keep the product in a pnpm monorepo. A cohesive capability can expose contract, live, and testing entries from one package; create another package when ownership, reuse, enforceable dependencies, or verification needs justify it. Folder layout, UI framework, and provider choices follow product needs while preserving these responsibility and dependency rules.
+Keep the product in a pnpm monorepo. A cohesive capability can expose contract, live, and testing entries from one package; create another package when ownership, reuse, enforceable dependencies, or verification needs justify it. Use Effect UI for the frontend. Folder layout and provider choices follow product needs while preserving these responsibility and dependency rules.
 
 Enforce safe public imports, dependency direction, and host-owned provider selection in the project gate. The [reservation example](/docs/concepts/capability-design) shows a provider change through the same contract; [automated checks](/docs/concepts/automated-checks) explains the evidence those boundaries need.
 

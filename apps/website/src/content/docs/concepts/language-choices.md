@@ -30,10 +30,10 @@ Use plain functions and immutable values for decisions that need no I/O. Keep de
 
 ## Use the same responsibility model throughout
 
-Use plain functions for deterministic transformations and Effect for sequential operational work. Use [XState](/docs/references/technologies/xstate) to coordinate event-driven lifecycles with waits, approvals, parallel states, and recovery. Keep the same ownership boundary as the feature grows: the chart owns transitions, Effect owns execution, and the host supplies providers.
+Use plain functions for deterministic transformations and Effect for sequential operational work. Consider [XState](/docs/references/technologies/xstate) for backend lifecycles with waits, approvals, parallel states, and recovery. In that combination the chart owns workflow transitions, Effect owns execution, and the host supplies providers.
 
 ## Separate the language from the website framework
 
-The application approach does not mandate a frontend framework or hosting provider. This documentation site uses Astro to publish Markdown and MDX as static pages. That publishing choice does not make Astro a required application dependency.
+Use [Effect UI](/docs/references/technologies/effect-ui) and its [headless kit](/docs/references/technologies/effect-ui-kit) for Stack frontends. The product determines the deployment and hosting provider. Static content can be rendered at build time.
 
 Explore [application composition](/docs/concepts/application-composition) to see the boundaries those choices support.
