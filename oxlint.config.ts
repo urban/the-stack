@@ -4,11 +4,10 @@ export default defineConfig({
   plugins: ["typescript", "unicorn", "oxc"],
   categories: { correctness: "error" },
   options: { typeAware: true, typeCheck: true, denyWarnings: true },
-  env: { builtin: true, node: true, browser: true, astro: true },
+  env: { builtin: true, node: true, browser: true },
   ignorePatterns: [
     "**/node_modules/**",
     "**/dist/**",
-    "**/.astro/**",
     "coverage/**",
     "test-results/**",
     "playwright-report/**",

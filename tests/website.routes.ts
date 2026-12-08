@@ -30,7 +30,11 @@ test("agent overview and missing-page responses", async ({ request }) => {
   expect(overview.status()).toBe(200);
   expect(overview.headers()["content-type"]).toMatch(/text\/plain/);
   expect((await overview.text()).trim()).not.toBe("");
-  expect((await request.get("/not-a-real-page/")).status()).toBe(404);
+  const explicit = await request.get("/404.html");
+  expect(explicit.status()).toBe(200);
+  const missing = await request.get("/not-a-real-page/");
+  expect(missing.status()).toBe(404);
+  expect(await missing.text()).toBe(await explicit.text());
 });
 
 test("missing pages retain keyboard access to the introduction", async ({ page }) => {

@@ -20,8 +20,7 @@ export default defineConfig({
   webServer: process.env.WEBSITE_URL
     ? undefined
     : {
-        // Keep Astro in the foreground so Playwright owns server startup and cleanup.
-        command: "pnpm preview --host 127.0.0.1 --port 4322 --ignore-lock",
+        command: "pnpm preview --host 127.0.0.1 --port 4322 --strictPort",
         url: baseURL,
       },
 });

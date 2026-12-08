@@ -1,4 +1,4 @@
-import { z } from "astro/zod";
+import { z } from "zod";
 import { principles, type PrincipleId } from "./principles";
 
 export const technologySchema = z.object({
@@ -37,7 +37,7 @@ export const technologySchema = z.object({
 
 export type TechnologyEntry = {
   readonly id: string;
-  readonly body?: string;
+  readonly body: string;
   readonly data: z.infer<typeof technologySchema>;
 };
 

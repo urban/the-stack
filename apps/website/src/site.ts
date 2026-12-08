@@ -1,0 +1,114 @@
+import { Effect } from "effect";
+import clipboardSource from "./components/copy-markdown.js?raw";
+import { Home } from "./components/Home";
+import { prepareMarkdownArticle } from "./components/MarkdownArticle";
+import { technologyCatalogBlocks } from "./components/TechnologyCatalog";
+import { prepareTechnologyReference } from "./components/TechnologyReference";
+import { docs, documentationHref, technologies } from "./data/content";
+import { documentationMarkdown } from "./data/markdown";
+import { navigation } from "./data/navigation";
+import { technologyCatalogHref, technologyCatalogId, technologyHref } from "./data/technologies";
+import { renderDocs } from "./layouts/Docs";
+import { renderPage } from "./layouts/Page";
+import { agentOverview } from "./pages/llms.txt";
+import { renderNotFound } from "./pages/not-found";
+import "./styles/global.css";
+
+const landing = () =>
+  renderPage(
+    {
+      title: "Build reliable applications with agents",
+      description:
+        "A principled blueprint for people and agents: explicit contracts, composable capabilities, and a consistent path to software that stays safe to change.",
+    },
+    Home,
+  );
+
+const articles = [
+  ...docs.map(({ id, data, body }) => ({
+    href: documentationHref(id),
+    title: data.title,
+    description: data.description,
+    section: data.section,
+    prepare: () =>
+      prepareMarkdownArticle(
+        body,
+        id,
+        id === technologyCatalogId ? technologyCatalogBlocks(technologies) : undefined,
+      ),
+    parent: undefined,
+  })),
+  ...technologies.map((entry) => ({
+    href: technologyHref(entry.id),
+    title: entry.data.name,
+    description: entry.data.role,
+    section: "Technology references",
+    prepare: () => prepareTechnologyReference(entry, technologies),
+    parent: technologyCatalogHref,
+  })),
+];
+
+type SiteAssets = {
+  readonly styles: ReadonlyArray<string>;
+  readonly markdownActions: string;
+};
+
+const renderDocument = (
+  { head, html }: { head: string; html: string },
+  styles: ReadonlyArray<string>,
+  script?: string,
+) =>
+  `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">${head}${
+    script ? `<script type="module" src="${script}"></script>` : ""
+  }${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join("")}</head>${html}</html>`;
+
+const fileRoutes = new Map<string, (assets: SiteAssets) => string | Promise<string>>();
+fileRoutes.set("index.html", async ({ styles }) =>
+  renderDocument(await Effect.runPromise(landing()), styles),
+);
+fileRoutes.set("404.html", async ({ styles }) =>
+  renderDocument(await Effect.runPromise(renderNotFound()), styles),
+);
+fileRoutes.set(
+  "docs.html",
+  () =>
+    '<!doctype html><title>Redirecting to: /docs/introduction</title><meta http-equiv="refresh" content="0;url=/docs/introduction"><meta name="robots" content="noindex"><link rel="canonical" href="/docs/introduction"><body>\t<a href="/docs/introduction">Redirecting from <code>/docs.html</code> to <code>/docs/introduction</code></a></body>',
+);
+fileRoutes.set("llms.txt", () => agentOverview(articles));
+
+for (const { href, title, description, parent, prepare } of articles) {
+  const file = href.slice(1);
+  const renderArticle = async () => {
+    const { article, headings } = await prepare();
+    return Effect.runPromise(
+      renderDocs({ title, description, path: href, parent, headings }, navigation, article),
+    );
+  };
+  fileRoutes.set(`${file}.html`, async ({ styles, markdownActions }) =>
+    renderDocument(await renderArticle(), styles, markdownActions),
+  );
+  fileRoutes.set(`${file}.md`, async () =>
+    documentationMarkdown((await renderArticle()).html, new URL(href, "https://example.test")),
+  );
+}
+
+const productionClipboard = "/scripts/copy-markdown.js";
+
+export const renderStaticFiles = async (styles: ReadonlyArray<string>) => {
+  const files = await Promise.all(
+    Array.from(fileRoutes, async ([fileName, render]) => ({
+      fileName,
+      source: await render({ styles, markdownActions: productionClipboard }),
+    })),
+  );
+  return [
+    ...files,
+    {
+      fileName: productionClipboard.slice(1),
+      source: `${clipboardSource}\nenhanceMarkdownCopy();\n`,
+    },
+  ];
+};
+
+export const renderDevelopmentFile = (file: string, styles: ReadonlyArray<string>) =>
+  fileRoutes.get(file)?.({ styles, markdownActions: "/src/dev/markdown-actions.ts" });

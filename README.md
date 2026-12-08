@@ -18,11 +18,12 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open the local URL printed by Astro, normally `http://localhost:4321`.
+Open the local URL printed by Vite, normally `http://localhost:4321`.
 
 ### Inspect the Markdown copy action
 
-1. In Chromium, open `http://localhost:4321/docs/introduction` and click
+1. In Chromium 159 (the version installed by the repository’s Playwright command),
+   open `http://localhost:4321/docs/introduction` and click
    **Copy as Markdown**.
 2. Click **Open the Effect UI inspector** in the lower-right corner. Under
    **Messages**, select `Pressed` and look at **Model** for the change from
@@ -38,9 +39,9 @@ endpoint or port. The production build serves only the small clipboard script
 on docs pages.
 
 ```sh
-pnpm format        # write formatting fixes, including Astro templates
+pnpm format        # write formatting fixes
 pnpm lint          # safe type-aware lint fixes and TypeScript compiler diagnostics
-pnpm typecheck     # Astro diagnostics for the website
+pnpm typecheck     # strict TypeScript diagnostics for the website
 pnpm test          # build, tooling/static acceptance tests, and browser tests
 pnpm check         # format -> lint -> typecheck -> test
 pnpm build         # static output in apps/website/dist/
@@ -81,27 +82,21 @@ Generated reports and artifacts stay in ignored `playwright-report/` and
 
 `pnpm test` runs the generated-file tests in `tests/website.test.ts` with Vitest.
 These check metadata, every internal link and fragment, documentation navigation,
-and rendered MDX/catalog content without launching a browser. The client-script
+and rendered Markdown directives and catalog content without launching a browser. The client-script
 check permits only the docs Markdown clipboard control and rejects scripts on
-other pages. Tests allow copy edits and layout
-changes; they do not require specific wording, focus-outline styles, or sidebar
-repositories to prove repairs are staged, failures block commits, and partial
-edits are preserved. Both website suites discover pages from the production build through
-`tests/site.ts`. Screenshots support manual review rather than automated visual
-comparisons.
+other pages. Both website suites discover pages from the production build through
+`tests/site.ts`. The browser suite also captures screenshots for manual review.
 
 ## Authoring
 
-The site is a pnpm workspace with the website in `apps/website`. Astro generates
-static HTML; MDX adds component authoring without requiring a client framework.
+The website lives in `apps/website`. Effect UI renders its pages to static HTML,
+and Vite compiles the external styles and serves the local development site.
 
-- `apps/website/src/content/docs/`: documentation in Markdown and MDX.
-- `apps/website/src/content/technologies/`: tool metadata in frontmatter and narratives in Markdown.
-- `apps/website/src/content.config.ts`: validated document metadata.
-- `apps/website/src/layouts/`: common page and documentation layouts.
-- `apps/website/src/components/`: reusable server-rendered MDX components.
-- `apps/website/src/pages/`: landing page, document renderer, tool references,
-  not-found page, and the generated agent overview.
+- `apps/website/src/content/docs/` holds documentation in Markdown.
+- `apps/website/src/content/technologies/` holds tool metadata in frontmatter and narratives in Markdown.
+- `apps/website/src/data/` loads and validates the content and builds the documentation navigation.
+- `apps/website/src/layouts/` and `apps/website/src/components/` contain the Effect UI views.
+- `apps/website/src/site.ts` defines the website's generated files, including the Markdown routes and agent overview.
 
 Each document supplies frontmatter:
 
@@ -137,17 +132,10 @@ Navigation and page controls are excluded. `/llms.txt` lists the Markdown versio
 of every docs page, including individual technology references. The homepage has
 no Markdown version or copy controls.
 
-Oxlint's `options.typeCheck` setting checks root/test TypeScript through oxlint-tsgolint,
-without a separate `tsc --noEmit` step. Astro's diagnostics use the
-website-local TypeScript 6 compiler API because of its compatibility requirements;
-neither the static build nor the native compiler substitutes for `astro check`.
-
-Oxlint and oxlint-tsgolint enforce type-aware rules for maintained JavaScript and
-TypeScript. Oxlint has no Astro template linting; keep Astro diagnostics and browser
-checks for that coverage. Oxfmt uses `@astrojs/compiler-rs` for Astro formatting.
-Generated files, dependencies, and separate design mockups are excluded. Effect
-diagnostics and the application anti-slop preset remain target application
-conventions; the static website does not install Effect to satisfy them.
+Oxlint and oxlint-tsgolint enforce type-aware rules and compiler diagnostics for
+maintained JavaScript and TypeScript. The website's own TypeScript check runs
+`tsc --noEmit` with strict settings. Generated files, dependencies, and separate
+design mockups are excluded from formatting and linting.
 
 ## Publication
 
@@ -155,11 +143,9 @@ Deploy `apps/website/dist/` on a static host with clean URL support: `/docs/intr
 serves `docs/introduction.html`. Redirect trailing slashes to the same path without
 the slash (preserving query strings), except for the root `/`. Serve `.md` files
 as `text/markdown; charset=utf-8` and configure not-found handling to use `404.html`.
-No host or production domain is selected by this source. Astro development
-enforces slashless URLs. The build includes script-free HTML refresh/fallback
-pages at old directory URLs and legacy routes, so existing links also work in
-static preview and on hosts without redirect rules. Retain these files when
-deploying; host-level HTTP redirects remain preferable where supported.
+Slashless URLs work in local development and production preview. The build
+includes a script-free HTML redirect at `docs.html` for `/docs`, which also works
+on static hosts without redirect rules.
 
 The public source is [urban/the-stack](https://github.com/urban/the-stack).
 The application conventions described in the docs are distinct from this

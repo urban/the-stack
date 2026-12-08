@@ -1,16 +1,20 @@
-import type { APIRoute } from "astro";
-import { sectionOrder } from "../data/navigation";
-import { getDocumentationPages } from "../data/documentation";
+import { sectionOrder } from "../data/content";
 
-export const GET: APIRoute = async () => {
-  const entries = await getDocumentationPages();
+interface DocumentationPage {
+  readonly title: string;
+  readonly href: string;
+  readonly description: string;
+  readonly section: string;
+}
+
+export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
   const sections = [...sectionOrder, "Technology references"].map((label) => {
     const links = entries
       .filter(({ section }) => section === label)
       .map(({ title, href, description }) => `- [${title}](${href}.md): ${description}`);
     return `## ${label}\n\n${links.join("\n")}`;
   });
-  const text = `# The Stack
+  return `# The Stack
 
 > A principled blueprint for applications that people and agents can understand, compose, and change.
 
@@ -61,5 +65,4 @@ ${sections.join("\n\n")}
 
 Documentation links are relative to this website’s root and point to the Markdown version of every documentation page, including individual technology references. Append .md to a documentation page URL to read its Markdown. Each documentation page also offers View as Markdown and Copy as Markdown.
 `;
-  return new Response(text, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

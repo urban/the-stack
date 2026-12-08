@@ -1,16 +1,10 @@
-import { getCollection } from "astro:content";
+import { docs, documentationHref, sectionOrder } from "./content";
 
-export const sectionOrder = ["Start here", "Concepts", "References"] as const;
+export const navigation = sectionOrder.map((label) => ({
+  label,
+  pages: docs
+    .filter(({ data }) => data.section === label)
+    .map(({ id, data }) => ({ title: data.title, href: documentationHref(id) })),
+}));
 
-export async function getNavigation() {
-  const entries = await getCollection("docs");
-  return sectionOrder.map((label) => ({
-    label,
-    pages: entries
-      .filter(({ data }) => data.section === label)
-      .sort((a, b) => a.data.order - b.data.order)
-      .map(({ id, data }) => ({ title: data.title, href: `/docs/${id}` })),
-  }));
-}
-
-export type Navigation = Awaited<ReturnType<typeof getNavigation>>;
+export type Navigation = typeof navigation;

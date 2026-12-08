@@ -16,7 +16,6 @@
     "typecheck": "pnpm --filter @the-stack/website check"
   },
   "devDependencies": {
-    "@astrojs/compiler-rs": "0.5.3",
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.6",
