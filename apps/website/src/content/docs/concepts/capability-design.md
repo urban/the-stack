@@ -183,4 +183,4 @@ Record the following for each design:
 
 Choose targets after collecting a baseline. This reservation design is illustrative; it does not report measured speedups or demonstrate a shipped reusable component.
 
-Continue with [a transcription tool in a monorepo](/docs/concepts/transcription-monorepo) to see how the same responsibility model shapes workspace packages, import rules, and a Python subprocess boundary.
+Continue with [Package boundaries in practice](/docs/concepts/transcription-monorepo) to see how the same responsibility model shapes workspace packages, public exports, and import rules.

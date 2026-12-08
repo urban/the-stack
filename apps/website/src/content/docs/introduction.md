@@ -46,7 +46,7 @@ This site explains the approach and its tradeoffs. It includes a technology refe
 2. [Values and principles](/docs/concepts/values-and-principles)
 3. [Application composition](/docs/concepts/application-composition)
 4. [Capability design in practice](/docs/concepts/capability-design)
-5. [A transcription tool in a monorepo](/docs/concepts/transcription-monorepo)
+5. [Package boundaries in practice](/docs/concepts/transcription-monorepo)
 6. [Technology catalog](/docs/references/technologies)
 7. [Automated checks](/docs/concepts/automated-checks)
 
