@@ -12,8 +12,9 @@ Start with one product outcome. The Stack gives people and agents the same path:
 1. **[Values and principles](/docs/concepts/values-and-principles):** understand what the architecture protects as the product changes.
 2. **[Application composition](/docs/concepts/application-composition):** follow the responsibility and dependency rules.
 3. **[Capability design in practice](/docs/concepts/capability-design):** see the same reservation operation reused across interfaces and storage implementations.
-4. **[Automated checks](/docs/concepts/automated-checks):** connect guarantees to executable evidence.
-5. **[Technology catalog](/docs/references/technologies):** use the selected tools in their assigned roles and check release compatibility.
+4. **[A transcription tool in a monorepo](/docs/concepts/transcription-monorepo).** Follow one operation from a CLI and an MCP tool into a Python provider.
+5. **[Automated checks](/docs/concepts/automated-checks):** connect guarantees to executable evidence.
+6. **[Technology catalog](/docs/references/technologies):** use the selected tools in their assigned roles and check release compatibility.
 
 ## Give your agent a focused task
 

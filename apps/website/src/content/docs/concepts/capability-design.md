@@ -182,3 +182,5 @@ Record the following for each design:
 - **Reuse and replacement.** Exercise the operation without a UI, embed the same editor in a second host, and replace a provider while preserving the supported contract. These establish bounded reuse and replacement for this example.
 
 Choose targets after collecting a baseline. This reservation design is illustrative; it does not report measured speedups or demonstrate a shipped reusable component.
+
+Continue with [a transcription tool in a monorepo](/docs/concepts/transcription-monorepo) to see how the same responsibility model shapes workspace packages, import rules, and a Python subprocess boundary.

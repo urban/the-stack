@@ -2,7 +2,7 @@
 title: Effect UI integration
 description: Model frontend behavior with Effect UI and compose accessible controls with Effect UI Kit.
 section: Concepts
-order: 4
+order: 5
 ---
 
 Use [Effect UI](/docs/references/technologies/effect-ui) for frontend features in The Stack. Build interactive controls with [Effect UI Kit](/docs/references/technologies/effect-ui-kit) where it provides the right behavior. Plain HTML works for static content and links. Existing React or client-side XState features can migrate one complete interaction at a time, preserving their supported behavior at each step.
