@@ -22,10 +22,18 @@ const withDevelopment = async (check: (origin: string) => Promise<void>) => {
 
 test("development serves documentation redirects, explicit 404s, and the direct clipboard asset", async () => {
   await withDevelopment(async (origin) => {
-    for (const path of ["/docs", "/docs.html", "/docs?source=check"]) {
-      const redirect = await fetch(new URL(path, origin), { redirect: "manual" });
-      expect.soft(redirect.status, path).toBe(301);
-      expect.soft(redirect.headers.get("location"), path).toBe("/docs/introduction");
+    const redirects = [
+      ["GET", "/docs", 301],
+      ["GET", "/docs.html", 301],
+      ["GET", "/docs?source=check", 301],
+      ["HEAD", "/docs", 308],
+      ["POST", "/docs", 308],
+    ] as const;
+    for (const [method, path, status] of redirects) {
+      const redirect = await fetch(new URL(path, origin), { method, redirect: "manual" });
+      expect.soft(redirect.status, `${method} ${path}`).toBe(status);
+      expect.soft(redirect.headers.get("location"), `${method} ${path}`).toBe("/docs/introduction");
+      await redirect.body?.cancel();
     }
 
     for (const path of ["/404", "/404.html"]) {
@@ -54,15 +62,24 @@ test("development serves documentation redirects, explicit 404s, and the direct 
 test("development document requests respect the public boundary and preserve Vite assets", async () => {
   await withDevelopment(async (origin) => {
     const navigation = { headers: { accept: "text/html", "sec-fetch-dest": "document" } };
-    const projectFile = await fetch(new URL("/package.json", origin), navigation);
-    expect.soft(projectFile.status).toBe(404);
-    expect.soft(projectFile.headers.get("content-type")).toMatch(/^text\/html\b/);
-    await projectFile.body?.cancel();
+    for (const path of ["/package.json", "/dist/docs/introduction.md"]) {
+      const projectFile = await fetch(new URL(path, origin), navigation);
+      expect.soft(projectFile.status, path).toBe(404);
+      expect.soft(projectFile.headers.get("content-type"), path).toMatch(/^text\/html\b/);
+      await projectFile.body?.cancel();
+    }
 
-    const favicon = await fetch(new URL("/favicon.svg", origin), navigation);
-    expect.soft(favicon.status).toBe(200);
-    expect.soft(favicon.headers.get("content-type")).toMatch(/^image\/svg\+xml\b/);
-    await favicon.body?.cancel();
+    const developmentAssets = [
+      ["/favicon.svg", /^image\/svg\+xml\b/],
+      ["/fonts/inter-400-normal.ttf", /^font\/ttf\b/],
+      ["/src/dev/markdown-actions.ts", /^text\/javascript\b/],
+    ] as const;
+    for (const [path, contentType] of developmentAssets) {
+      const asset = await fetch(new URL(path, origin), navigation);
+      expect.soft(asset.status, path).toBe(200);
+      expect.soft(asset.headers.get("content-type"), path).toMatch(contentType);
+      await asset.body?.cancel();
+    }
 
     const module = await fetch(new URL("/src/dev/markdown-actions.ts", origin), {
       headers: { "sec-fetch-dest": "script" },

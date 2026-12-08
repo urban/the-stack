@@ -6,6 +6,15 @@ import { pathToFileURL } from "node:url";
 import { defineConfig, type Connect, type EnvironmentModuleNode, type Plugin } from "vite";
 
 const siteEntry = "/src/site.ts";
+const developmentAssetPrefixes = [
+  "src/",
+  "public/",
+  "@vite/",
+  "@fs/",
+  "@id/",
+  "__vite",
+  "node_modules/",
+];
 
 type Site = typeof import("./src/site");
 type ReadPage = (file: string) => Promise<string | undefined>;
@@ -48,15 +57,17 @@ const servePages =
     invalidPath?: Connect.NextHandleFunction,
   ): Connect.NextHandleFunction =>
   (request, response, next) => {
-    if (request.method !== "GET" && request.method !== "HEAD") return next();
     const path = requestPath(request.url ?? "");
-    if (path === undefined) return invalidPath ? invalidPath(request, response, next) : next();
-    const file = pageFile(path);
+    const file = path === undefined ? undefined : pageFile(path);
     if (mode === "development" && file === "docs.html") {
-      response.writeHead(301, { Location: "/docs/introduction" });
+      response.writeHead(request.method === "GET" ? 301 : 308, {
+        Location: "/docs/introduction",
+      });
       response.end();
       return;
     }
+    if (request.method !== "GET" && request.method !== "HEAD") return next();
+    if (file === undefined) return invalidPath ? invalidPath(request, response, next) : next();
     const type =
       mode === "development" && file === "scripts/copy-markdown.js"
         ? "text/javascript; charset=utf-8"
@@ -140,11 +151,13 @@ const staticSite = (): Plugin => ({
       const document =
         request.headers["sec-fetch-dest"] === "document" ||
         request.headers.accept?.includes("text/html");
-      if (!document) return next();
-      const file = requestPath(request.url ?? "");
-      if (!file || file.includes("/")) return next();
+      const url = request.url ?? "";
+      if (!document || url.includes("?")) return next();
+      const file = requestPath(url);
+      if (!file || developmentAssetPrefixes.some((prefix) => file.startsWith(prefix)))
+        return next();
 
-      // Vite serves source and public assets. Keep project configuration out of document navigation.
+      // Let Vite serve assets while keeping project files outside the site's document routes.
       const projectFile = statSync(join(root, file), { throwIfNoEntry: false });
       if (!projectFile?.isFile()) return next();
       const publicFile = publicDir && statSync(join(publicDir, file), { throwIfNoEntry: false });
