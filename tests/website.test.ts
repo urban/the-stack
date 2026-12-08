@@ -20,9 +20,21 @@ describe("public static site", () => {
     test(`${path}: landmarks, metadata, external styles, and only the permitted clipboard script`, () => {
       expect($("h1")).toHaveLength(1);
       expect($("html").attr("lang")).toBe("en");
-      expect($('meta[name="description"]')).toHaveLength(1);
+      expect($("head title")).toHaveLength(1);
+      expect($("head title").text()).toMatch(/ — The Stack$/);
+      const description = $('head meta[name="description"]');
+      expect(description).toHaveLength(1);
+      expect(description.attr("content")).toBeTruthy();
+      expect($('head meta[property="og:title"]').attr("content")).toBe($("head title").text());
+      expect($('head meta[property="og:description"]').attr("content")).toBe(
+        description.attr("content"),
+      );
+      expect($('head meta[property="og:type"]').attr("content")).toBe("website");
       expect($("#main")).toHaveLength(1);
       expect($('a[href="#main"]')).toHaveLength(1);
+      const docsLink = $('header nav[aria-label="Main navigation"] a[href="/docs/introduction"]');
+      expect(docsLink).toHaveLength(1);
+      expect(docsLink.attr("aria-current")).toBe(path.startsWith("docs/") ? "true" : undefined);
       const scripts = $("script");
       if (path.startsWith("docs/")) {
         expect(scripts).toHaveLength(1);

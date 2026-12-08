@@ -32,3 +32,17 @@ test("agent overview and missing-page responses", async ({ request }) => {
   expect((await overview.text()).trim()).not.toBe("");
   expect((await request.get("/not-a-real-page/")).status()).toBe(404);
 });
+
+test("missing pages retain keyboard access to the introduction", async ({ page }) => {
+  const response = await page.goto("/not-a-real-page");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle("Page not found — The Stack");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Start with the introduction" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/docs/introduction");
+});

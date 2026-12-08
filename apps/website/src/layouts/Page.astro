@@ -1,34 +1,24 @@
 ---
-import styles from "./Page.module.css";
 import "../styles/global.css";
-import SiteHeader from "../components/SiteHeader.astro";
+import { Effect } from "effect";
+import { renderPage, type PageContent, type PageMetadata } from "./Page";
 
-interface Props {
-  title: string;
-  description: string;
-  docs?: boolean;
+interface Props extends PageMetadata {
+  content?: PageContent;
 }
-const { title, description, docs = false } = Astro.props;
+
+const { content, ...metadata } = Astro.props;
+const { head, html } = await Effect.runPromise(renderPage(metadata, content));
+// Documentation still has Astro-rendered content. Append its trusted slot inside the shared body.
+const slot = Astro.slots.has("default") ? await Astro.slots.render("default") : "";
+const body = slot ? html.replace("</body>", () => `${slot}</body>`) : html;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f7f3" />
-    <meta property="og:title" content={`${title} — The Stack`} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} — The Stack</title>
+    <Fragment set:html={head} />
   </head>
-  <body class={docs ? undefined : styles["landing-page"]}>
-    <a class={styles["skip-link"]} href="#main">
-      Skip to content
-    </a>
-    <SiteHeader docs={docs} />
-    <slot />
-  </body>
+  <Fragment set:html={body} />
 </html>
