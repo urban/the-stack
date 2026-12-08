@@ -107,14 +107,14 @@ The first technology in each catalog group also defines `catalog` with its `orde
 group `role`, and ordered `slugs`. This metadata drives both the catalog and tool
 reference pages; keep each technology in exactly one catalog group.
 
-Use `.md` for prose and `.mdx` when an embedded component adds useful explanation.
-The composition diagram and technology catalog demonstrate MDX. Content is
+Use `.md` for documentation. The composition diagram and technology catalog
+use Markdown directives rendered by Effect UI at build time. Content is
 available in rendered HTML before JavaScript runs. The only client script copies
 a documentation page’s Markdown to the clipboard and reports success or failure.
 View as Markdown and all reading/navigation work without JavaScript. No other
 client scripts, external fonts, analytics, or account system are shipped.
 
-Markdown routes render the same article as HTML, including MDX components and
+Markdown routes render the same article as HTML, including rendered directives and
 technology metadata, then convert its heading, summary, and content at build time.
 Navigation and page controls are excluded. `/llms.txt` lists the Markdown version
 of every docs page, including individual technology references. The homepage has

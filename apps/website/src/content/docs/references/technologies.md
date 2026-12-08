@@ -5,13 +5,11 @@ section: References
 order: 0
 ---
 
-import TechnologyCatalog from "../../../components/TechnologyCatalog.astro";
-
 The tools support one responsibility model: strict TypeScript expresses contracts, Effect composes operational work and services, Effect UI and Effect UI Kit power frontends, optional XState coordinates backend lifecycles, and Layers assemble providers at the host. Target applications use a pnpm monorepo and the type-aware quality baseline. Select additional tools for specific execution or verification needs within that architecture.
 
 Use portable telemetry and a local retrieval path to make [runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) available to people and agents. [Maple Local](/docs/references/technologies/maple) is the preferred local backend; Effect owns instrumentation and OTLP export.
 
-<TechnologyCatalog />
+::TechnologyCatalog
 
 ## How to use this reference
 

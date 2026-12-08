@@ -1,7 +1,9 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import type { InferGetStaticPropsType } from "astro";
 import { prepareMarkdownArticle } from "../../components/MarkdownArticle";
+import { technologyCatalogBlocks } from "../../components/TechnologyCatalog";
+import { technologyCatalogId } from "../../data/technologies";
 import Docs from "../../layouts/Docs.astro";
 
 export async function getStaticPaths() {
@@ -13,12 +15,11 @@ export async function getStaticPaths() {
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { entry } = Astro.props;
-// The catalog depends on generated technology cards until its view is migrated.
-const catalog = entry.id === "references/technologies" ? await render(entry) : undefined;
-const markdown = catalog ? undefined : await prepareMarkdownArticle(entry.body, entry.id);
-const headings = markdown?.headings ?? catalog?.headings ?? [];
+const blocks =
+  entry.id === technologyCatalogId
+    ? technologyCatalogBlocks(await getCollection("technologies"))
+    : undefined;
+const { article, headings } = await prepareMarkdownArticle(entry.body, entry.id, blocks);
 ---
 
-<Docs {...entry.data} headings={headings} article={markdown?.article}>
-  {catalog && <catalog.Content />}
-</Docs>
+<Docs {...entry.data} headings={headings} article={article} />

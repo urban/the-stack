@@ -30,7 +30,7 @@ catalog:
 
 Vitest supplies the target application test framework. Test pure decisions directly, then exercise malformed input, cancellation, exhausted retries, and resource cleanup alongside success. Verify observable guarantees. Browser Mode can run browser tests with a Playwright provider; Effect-aware helpers come from @effect/vitest.
 
-<p class="note">This repository uses Vitest for tooling and static acceptance checks, and Playwright Test and axe for browser acceptance checks.</p>
+This repository uses Vitest for tooling and static acceptance checks, and Playwright Test and axe for browser acceptance checks.
 
 ## When to use it
 

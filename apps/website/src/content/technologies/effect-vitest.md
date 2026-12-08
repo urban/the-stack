@@ -26,7 +26,7 @@ related:
 
 The integration adds Effect-aware test helpers to Vitest. Use test services and controlled clocks to exercise timeouts and exhausted retry budgets without real delays. Use scoped tests to verify cleanup on success, failure, and cancellation. Test dependencies through explicit service boundaries.
 
-<p class="note">Resolve @effect/vitest with the selected Effect and Vitest releases; its major alone is not a compatibility guarantee. Inspect exact peer ranges and use matching examples. Prefer controlled TestClock deadlines and scoped cleanup checks.</p>
+Resolve @effect/vitest with the selected Effect and Vitest releases; its major alone is not a compatibility guarantee. Inspect exact peer ranges and use matching examples. Prefer controlled TestClock deadlines and scoped cleanup checks.
 
 ## When to use it
 

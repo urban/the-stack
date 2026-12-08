@@ -6,23 +6,13 @@ import { getNavigation } from "../data/navigation";
 import type { PageContent } from "./Page";
 
 interface Props extends Omit<DocsPage, "path"> {
-  article?: PageContent;
+  article: PageContent;
 }
 const { article, ...metadata } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
-
-// The catalog and technology references still produce Astro views. Only this
-// adapter accepts their already-rendered slots. Effect views pass directly to renderDocs.
-const slotId = "astro-catalog-slot";
-const slotMarker = `<div id="${slotId}"></div>`;
 const page = await Effect.runPromise(
-  renderDocs({ ...metadata, path }, await getNavigation(), article ?? ((h) => h.div.id(slotId))),
+  renderDocs({ ...metadata, path }, await getNavigation(), article),
 );
-const slot = article ? undefined : await Astro.slots.render("default");
-if (slot !== undefined && (!slot || !page.html.includes(slotMarker))) {
-  throw new Error(`Could not render the catalog content for ${path}`);
-}
-const html = slot === undefined ? page.html : page.html.replace(slotMarker, () => slot);
 ---
 
-<Document head={page.head} html={html} docs />
+<Document head={page.head} html={page.html} docs />

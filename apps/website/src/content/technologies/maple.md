@@ -28,9 +28,9 @@ catalog:
   role: Preferred local telemetry backend, with a dashboard for people and structured queries for agents.
 ---
 
-Maple Local is The Stack's preferred backend for local telemetry. It receives OpenTelemetry data over OTLP/HTTP and stores traces, logs, and metrics on the development machine. People inspect a dashboard; agents retrieve structured evidence through the local CLI or query API. Local use needs no cloud account.
+Maple Local is The Stack’s preferred backend for local telemetry. It receives OpenTelemetry data over OTLP/HTTP and stores traces, logs, and metrics on the development machine. People inspect a dashboard; agents retrieve structured evidence through the local CLI or query API. Local use needs no cloud account.
 
-Use Effect's own OTLP exporter and configure the destination at the application host. Keep instrumentation independent of Maple so the backend can change without rewriting domain behavior. Follow the [runtime-evidence guidance](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to verify useful collection and retrieval.
+Use Effect’s own OTLP exporter and configure the destination at the application host. Keep instrumentation independent of Maple so the backend can change without rewriting domain behavior. Follow the [runtime-evidence guidance](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to verify useful collection and retrieval.
 
 ## When to use it
 
@@ -42,8 +42,8 @@ Use Effect's own OTLP exporter and configure the destination at the application 
 
 ## Local access and operation
 
-Use local queries for agent access. Maple's hosted MCP service is a separate offering; local access does not require it.
+Use local queries for agent access. Maple’s hosted MCP service is a separate offering; local access does not require it.
 
-Local operation is different from strict offline operation. The bundled dashboard and settings that disable Maple's own telemetry and update checks are described in the [local documentation](https://maple.dev/docs/local-mode/#what-connects-to-the-internet).
+Local operation is different from strict offline operation. The bundled dashboard and settings that disable Maple’s own telemetry and update checks are described in the [local documentation](https://maple.dev/docs/local-mode/#what-connects-to-the-internet).
 
 Maple is source-available under the Functional Source License; each release converts to Apache 2.0 after two years. Review that license separately from the portability of its telemetry protocol.

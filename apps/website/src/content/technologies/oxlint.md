@@ -27,7 +27,7 @@ catalog:
 
 Oxlint provides The Stack’s required type-aware lint gate. `pnpm lint` applies safe fixes first, fails on unresolved diagnostics, and normalizes the formatting of repaired files. `pnpm check` includes it alongside strict compiler checks and tests.
 
-<p class="note">Target Effect applications also require compatible Effect diagnostics. This static website uses Oxlint with oxlint-tsgolint, plus TypeScript and Astro diagnostics. It does not install Effect to lint a site that does not use it. Formatting is repaired automatically; unresolved lint failures block the gate. A packaged application preset remains outside this release.</p>
+Target Effect applications also require compatible Effect diagnostics. This static website uses Oxlint with oxlint-tsgolint, plus TypeScript and Astro diagnostics. It does not install Effect to lint a site that does not use it. Formatting is repaired automatically; unresolved lint failures block the gate. A packaged application preset remains outside this release.
 
 ## When to use it
 

@@ -21,7 +21,7 @@ related:
 
 The Stack uses a traceable snapshot of anti-slop as a companion to type-aware Oxlint in target application projects. Its generic and Effect-specific rules turn recurring corrections into repeatable checks. The informational website explains that policy; it does not ship the snapshot or an installer.
 
-<p class="note">Inspect the upstream rule implementations and their analysis limits before adopting them. Preserve licensing and provenance. Public packaging of The Stack’s configuration and snapshot is outside this release.</p>
+Inspect the upstream rule implementations and their analysis limits before adopting them. Preserve licensing and provenance. Public packaging of The Stack’s configuration and snapshot is outside this release.
 
 ## When to use it
 

@@ -34,7 +34,7 @@ catalog:
 
 Statecharts describe states, events, guards, and transitions. Consider XState for backend lifecycles with events, waits, approvals, parallel states, and recovery. Keep deterministic transformations as functions and sequential execution in Effect. Review success, failure, retry, and cancellation together. Give workflow state and policy clear owners. Visible transitions help people and coding agents make future changes easier to review and test.
 
-<p class="note">XState 6 describes an API generation, not a version ceiling or proof of a stable release. Resolve the latest stable release for standalone adoption. The experimental Effect bridge currently targets v6 beta; when that prerelease combination is approved, resolve its newest compatible published release and verify the selected bridge’s peers. Approval is specific to the target project.</p>
+XState 6 describes an API generation, not a version ceiling or proof of a stable release. Resolve the latest stable release for standalone adoption. The experimental Effect bridge currently targets v6 beta; when that prerelease combination is approved, resolve its newest compatible published release and verify the selected bridge’s peers. Approval is specific to the target project.
 
 ## When to use it
 

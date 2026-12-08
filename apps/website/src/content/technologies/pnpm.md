@@ -29,7 +29,7 @@ catalog:
 
 pnpm manages dependencies, workspaces, and repository commands without choosing the application runtime. Declare workspace packages in pnpm-workspace.yaml and commit pnpm-lock.yaml for reproducible installs. Judge standardization by fewer concepts and reliable commands as well as speed. Turborepo handles the task graph when coordinating checks across packages becomes useful.
 
-<p class="note">Pin pnpm exactly in packageManager and verify Node requirements for the chosen release. Verify application runtime requirements independently.</p>
+Pin pnpm exactly in packageManager and verify Node requirements for the chosen release. Verify application runtime requirements independently.
 
 ## When to use it
 

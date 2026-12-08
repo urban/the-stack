@@ -44,7 +44,7 @@ Effect programs expose success values, expected failures, and context requiremen
 
 Effect may retry the same safe semantic operation within its declared attempt and deadline budget. Report a typed outcome when the operation ends. When an XState chart coordinates a backend workflow, it owns subsequent recovery or a new invocation. Local attempts must not reset a broader deadline. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts.
 
-<p class="note">Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.</p>
+Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.
 
 ## When to use it
 
@@ -60,10 +60,10 @@ Use service contracts for coherent operational dependencies, keeping determinist
 
 Describe acceptance, uncertain outcomes, interruption, and completed cleanup where callers need those distinctions. Interrupting work does not establish that an external write was undone. Resource replacement must respect acknowledged release. See [application composition](/docs/concepts/application-composition) for ownership and [automated checks](/docs/concepts/automated-checks) for the integration evidence these guarantees need.
 
-The [reservation design example](/docs/concepts/capability-design) shows a domain operation composing pure rules with a storage service contract, shared by graphical and administrative callers. Its host can replace the storage provider while preserving the operation's supported behavior and verifying the new integration.
+The [reservation design example](/docs/concepts/capability-design) shows a domain operation composing pure rules with a storage service contract, shared by graphical and administrative callers. Its host can replace the storage provider while preserving the operation’s supported behavior and verifying the new integration.
 
 ## Observe executed work
 
-Effect provides tracing, structured logging, and metrics. Configure export and a local destination at the host, then verify that people and agents can retrieve useful evidence. Installing the library alone does not establish observability. Use [runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to inspect operations, failures, and timing alongside the capability's checks.
+Effect provides tracing, structured logging, and metrics. Configure export and a local destination at the host, then verify that people and agents can retrieve useful evidence. Installing the library alone does not establish observability. Use [runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to inspect operations, failures, and timing alongside the capability’s checks.
 
-Use Effect's own OTLP exporter with [Maple Local](/docs/references/technologies/maple), the preferred local telemetry backend. Keep the destination configurable at the host.
+Use Effect’s own OTLP exporter with [Maple Local](/docs/references/technologies/maple), the preferred local telemetry backend. Keep the destination configurable at the host.

@@ -1,70 +1,27 @@
 ---
-import styles from "./[technology].module.css";
-import Note from "../../../../components/Note.astro";
+import { getCollection } from "astro:content";
+import type { InferGetStaticPropsType } from "astro";
+import { prepareTechnologyReference } from "../../../../components/TechnologyReference";
+import { technologyCatalogHref } from "../../../../data/technologies";
 import Docs from "../../../../layouts/Docs.astro";
-import { principles } from "../../../../data/principles";
-import { technologyHref } from "../../../../data/technologies";
-import { getCollection, render } from "astro:content";
 
 export async function getStaticPaths() {
-  const entries = await getCollection("technologies");
-  return entries.map((entry) => {
-    const related = entry.data.related.map((slug) => {
-      const technology = entries.find(({ id }) => id === slug);
-      if (!technology) throw new Error(`Unknown related technology for ${entry.id}: ${slug}`);
-      return technology;
-    });
-    return { params: { technology: entry.id }, props: { entry, related } };
-  });
+  const technologies = await getCollection("technologies");
+  return technologies.map((entry) => ({
+    params: { technology: entry.id },
+    props: { entry, technologies },
+  }));
 }
-const { entry, related } = Astro.props;
-const technology = entry.data;
-const { Content, headings } = await render(entry);
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry, technologies } = Astro.props;
+const { article, headings } = await prepareTechnologyReference(entry, technologies);
 ---
 
 <Docs
-  title={technology.name}
-  parent="/docs/references/technologies"
-  headings={[
-    ...headings,
-    { depth: 2, slug: "principles", text: "Principles it supports" },
-    { depth: 2, slug: "learn", text: "Read further" },
-    { depth: 2, slug: "related", text: "Related tools" },
-  ]}
-  description={technology.role}
->
-  <p>
-    <a href="/docs/references/technologies">← Technology catalog</a>
-  </p>
-  <Content />
-  <h2 id="principles">Principles it supports</h2>
-  <ul>
-    {technology.principles.map(({ id, reason }) => (
-      <li>
-        <a href={`/docs/concepts/values-and-principles#${id}`}>{principles[id]}</a> — {reason}
-      </li>
-    ))}
-  </ul>
-  <h2 id="learn">Read further</h2>
-  <p>Check the documentation and compatibility for the releases you actually adopt.</p>
-  <ul class={styles["guide-list"]}>
-    {technology.resources.map(({ label, href, description }) => (
-      <li>
-        <a href={href}>{label}</a>
-        <p>{description}</p>
-      </li>
-    ))}
-  </ul>
-  <h2 id="related">Related tools</h2>
-  <ul>
-    {related.map(({ id, data }) => (
-      <li>
-        <a href={technologyHref(id)}>{data.name}</a>
-      </li>
-    ))}
-  </ul>
-  <Note>
-    This catalog explains target application choices. It is not a verified compatibility matrix or a
-    list of this website’s dependencies.
-  </Note>
-</Docs>
+  title={entry.data.name}
+  parent={technologyCatalogHref}
+  headings={headings}
+  description={entry.data.role}
+  article={article}
+/>

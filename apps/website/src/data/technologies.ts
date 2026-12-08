@@ -35,4 +35,22 @@ export const technologySchema = z.object({
     .optional(),
 });
 
-export const technologyHref = (slug: string) => `/docs/references/technologies/${slug}`;
+export type TechnologyEntry = {
+  readonly id: string;
+  readonly body?: string;
+  readonly data: z.infer<typeof technologySchema>;
+};
+
+export const technologyCatalogId = "references/technologies";
+export const technologyCatalogHref = `/docs/${technologyCatalogId}`;
+export const technologyHref = (slug: string) => `${technologyCatalogHref}/${slug}`;
+
+export const requireTechnology = (
+  technologies: ReadonlyArray<TechnologyEntry>,
+  slug: string,
+  source: string,
+) => {
+  const technology = technologies.find(({ id }) => id === slug);
+  if (!technology) throw new Error(`Unknown technology referenced by ${source}: ${slug}`);
+  return technology;
+};

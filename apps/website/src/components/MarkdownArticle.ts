@@ -1,8 +1,7 @@
 import { Option } from "effect";
-import { Markdown, MarkdownParser } from "effect/ui/html";
+import { Markdown, MarkdownParser, type Html } from "effect/ui/html";
 import GitHubSlugger from "github-slugger";
 import { bundledLanguages, codeToTokens, type BundledLanguage } from "shiki";
-import type { PageContent } from "../layouts/Page";
 import { articleDirectives, articleIslands } from "./ArticleDirectives";
 import type { ArticleHeading } from "./ArticleOutline";
 
@@ -41,11 +40,22 @@ function* walkBlocks(blocks: ReadonlyArray<Markdown.Block>): Iterable<Markdown.B
 const isBundledLanguage = (value: string): value is BundledLanguage =>
   Object.hasOwn(bundledLanguages, value);
 
-export const prepareMarkdownArticle = async (source: string | undefined, path: string) => {
+type ArticleBlocks = {
+  readonly definitions: Markdown.IslandDefinitions;
+  readonly views: Markdown.Islands<never>;
+};
+
+export const prepareMarkdownArticle = async (
+  source: string | undefined,
+  path: string,
+  additionalBlocks?: ArticleBlocks,
+) => {
   if (source === undefined) throw new Error(`Missing Markdown body for ${path}`);
   let document: Markdown.Document;
   try {
-    document = MarkdownParser.parseMarkdown(source, { islands: articleDirectives });
+    document = MarkdownParser.parseMarkdown(source, {
+      islands: { ...articleDirectives, ...additionalBlocks?.definitions },
+    });
   } catch (cause) {
     throw new Error(`Could not parse documentation Markdown for ${path}`, { cause });
   }
@@ -73,9 +83,9 @@ export const prepareMarkdownArticle = async (source: string | undefined, path: s
     ),
   );
 
-  const article: PageContent = (h) =>
+  const article = (h: Html.H<never>) =>
     Markdown.viewBlocks(h, document, {
-      islands: articleIslands,
+      islands: { ...articleIslands, ...additionalBlocks?.views },
       views: {
         Heading: (h, block, content) =>
           h.el(`h${block.level}`).attr("id", headings.get(block)?.slug).children(content),

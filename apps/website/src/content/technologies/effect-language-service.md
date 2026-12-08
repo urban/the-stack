@@ -19,7 +19,7 @@ related:
 
 The original TypeScript language-service plugin supplies Effect refactors and diagnostics. It is documented here as an alternative for compatible earlier compiler versions, not an additional plugin required alongside the TypeScript 7 tooling.
 
-<p class="note">Upstream directs TypeScript 7 and newer users to @effect/tsgo. Do not assume an editor plugin automatically participates in command-line type checking.</p>
+Upstream directs TypeScript 7 and newer users to @effect/tsgo. Do not assume an editor plugin automatically participates in command-line type checking.
 
 ## When to use it
 

@@ -30,7 +30,7 @@ catalog:
 
 Use discriminated unions and precise function signatures to express valid possibilities before execution. Validate external input with runtime schemas and assert internal invariants. Test the boundary between valid and invalid data; static types alone cannot establish runtime correctness.
 
-<p class="note">TypeScript 7 describes the compiler generation, not a version ceiling. Resolve the latest stable compiler at execution time and investigate diagnostics migrations rather than silently retaining an older major. Transpilation alone is not a type-checking gate.</p>
+TypeScript 7 describes the compiler generation, not a version ceiling. Resolve the latest stable compiler at execution time and investigate diagnostics migrations rather than silently retaining an older major. Transpilation alone is not a type-checking gate.
 
 ## When to use it
 

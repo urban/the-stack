@@ -31,7 +31,7 @@ catalog:
 
 Wraps native TypeScript, TSRS and Oxlint with Effect diagnostics, quick fixes and refactors. Every Effect application in The Stack applies this quality baseline in its root gate and editor; TSRS remains a separate performance evaluation.
 
-<p class="note">Use recommended rules with deliberate safety overrides. Apply safe repairs automatically and keep unresolved correctness diagnostics blocking. Verify that incorrect examples fail and their corrected forms pass. Resolve compatible compiler and plugin releases before adoption.</p>
+Use recommended rules with deliberate safety overrides. Apply safe repairs automatically and keep unresolved correctness diagnostics blocking. Verify that incorrect examples fail and their corrected forms pass. Resolve compatible compiler and plugin releases before adoption.
 
 ## When to use it
 

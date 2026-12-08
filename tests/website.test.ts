@@ -169,7 +169,7 @@ describe("public static site", () => {
       const markdown = read(markdownPath.slice(1));
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
       expect(markdown).not.toMatch(
-        /<script|data-markdown-actions|import .+ from|<TechnologyCatalog/,
+        /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,
       );
       expect(markdown).not.toContain("localhost");
       expect($(`a[href="${markdownPath}"]`).text()).toContain("View as Markdown");
@@ -190,9 +190,10 @@ describe("public static site", () => {
     for (const { slug, name, resources, principles: mappings, related } of technologies) {
       expect(catalog).toContain(`[${name}](`);
       const reference = read(`docs/references/technologies/${slug}.md`);
-      for (const { label, href } of resources) {
+      for (const { label, href, description } of resources) {
         expect(reference).toContain(`[${label}](`);
         expect(reference).toContain(href);
+        expect(reference).toContain(description);
       }
       for (const { reason } of mappings) expect(reference).toContain(reason);
       for (const relatedSlug of related) expect(reference).toContain(technologyHref(relatedSlug));

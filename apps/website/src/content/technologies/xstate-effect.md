@@ -28,9 +28,9 @@ related:
   - effect-vitest
 ---
 
-The bridge hosts XState actors inside Effect scopes, with Effect services, clocks, streams, and tracing. Use setupEffect and named createEffectLogic tasks to describe work, then createEffectActor inside the owner's Effect scope to own its lifetime. XState owns workflow decisions; Effect owns execution, including bounded safe retries and operation deadlines. Assign each policy one owner at its declared scope.
+The bridge hosts XState actors inside Effect scopes, with Effect services, clocks, streams, and tracing. Use setupEffect and named createEffectLogic tasks to describe work, then createEffectActor inside the owner’s Effect scope to own its lifetime. XState owns workflow decisions; Effect owns execution, including bounded safe retries and operation deadlines. Assign each policy one owner at its declared scope.
 
-<p class="note">Experimental: verify the selected bridge release's XState and Effect peers, release channel, and optional lint peers together. Effect-backed logic requires the Effect host. Leaving an invoking state requests interruption; it does not establish completed cleanup or undo an accepted external action.</p>
+Experimental: verify the selected bridge release's XState and Effect peers, release channel, and optional lint peers together. Effect-backed logic requires the Effect host. Leaving an invoking state requests interruption; it does not establish completed cleanup or undo an accepted external action.
 
 ## When to use it
 
