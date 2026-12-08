@@ -75,6 +75,15 @@ describe("public static site", () => {
     }
   });
 
+  test("agent overview presents Effect UI as the frontend standard", () => {
+    const overview = read("llms.txt");
+    expect(overview).toMatch(/use Effect UI and Effect UI Kit for frontend work/i);
+    expect(overview).toMatch(/XState.*coordinated backend workflows/i);
+    expect(overview).toMatch(/Story.*Scene.*Play/);
+    expect(overview).not.toMatch(/\bReact\b/);
+    expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
+  });
+
   test("MDX content is published", () => {
     const composition = load(read("docs/concepts/application-composition.html"));
     expect(composition("figure figcaption").text().trim()).not.toBe("");
