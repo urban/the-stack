@@ -92,23 +92,16 @@ for (const { href, title, description, parent, prepare } of articles) {
   );
 }
 
-const productionClipboard = "/scripts/copy-markdown.js";
+const clipboardPath = "/scripts/copy-markdown.js";
+fileRoutes.set(clipboardPath.slice(1), () => `${clipboardSource}\nenhanceMarkdownCopy();\n`);
 
-export const renderStaticFiles = async (styles: ReadonlyArray<string>) => {
-  const files = await Promise.all(
+export const renderStaticFiles = (styles: ReadonlyArray<string>) =>
+  Promise.all(
     Array.from(fileRoutes, async ([fileName, render]) => ({
       fileName,
-      source: await render({ styles, markdownActions: productionClipboard }),
+      source: await render({ styles, markdownActions: clipboardPath }),
     })),
   );
-  return [
-    ...files,
-    {
-      fileName: productionClipboard.slice(1),
-      source: `${clipboardSource}\nenhanceMarkdownCopy();\n`,
-    },
-  ];
-};
 
 export const renderDevelopmentFile = (file: string, styles: ReadonlyArray<string>) =>
   fileRoutes.get(file)?.({ styles, markdownActions: "/src/dev/markdown-actions.ts" });

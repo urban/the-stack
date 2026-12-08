@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { statSync } from "node:fs";
+import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -9,19 +10,24 @@ const siteEntry = "/src/site.ts";
 type Site = typeof import("./src/site");
 type ReadPage = (file: string) => Promise<string | undefined>;
 
-const pageFile = (url: string) => {
+const requestPath = (url: string) => {
   let path: string;
   try {
     path = decodeURIComponent(url.split("?")[0]);
   } catch {
     return undefined;
   }
-  if (path === "/") return "index.html";
+  if (path === "/") return "";
   if (!path.startsWith("/") || /[\\\0]/.test(path)) return undefined;
   const file = path.slice(1);
   if (file.split("/").some((part) => part === "" || part === "." || part === ".."))
     return undefined;
-  return extname(file) ? file : `${file}.html`;
+  return file;
+};
+
+const pageFile = (path: string) => {
+  if (path === "") return "index.html";
+  return extname(path) ? path : `${path}.html`;
 };
 
 const pageType = (file: string) => {
@@ -36,17 +42,31 @@ const sendPage = (response: ServerResponse, status: number, type: string, body: 
 };
 
 const servePages =
-  (read: ReadPage, invalidPath?: Connect.NextHandleFunction): Connect.NextHandleFunction =>
+  (
+    mode: "development" | "preview",
+    read: ReadPage,
+    invalidPath?: Connect.NextHandleFunction,
+  ): Connect.NextHandleFunction =>
   (request, response, next) => {
     if (request.method !== "GET" && request.method !== "HEAD") return next();
-    const file = pageFile(request.url ?? "");
-    if (!file) return invalidPath ? invalidPath(request, response, next) : next();
-    const type = pageType(file);
+    const path = requestPath(request.url ?? "");
+    if (path === undefined) return invalidPath ? invalidPath(request, response, next) : next();
+    const file = pageFile(path);
+    if (mode === "development" && file === "docs.html") {
+      response.writeHead(301, { Location: "/docs/introduction" });
+      response.end();
+      return;
+    }
+    const type =
+      mode === "development" && file === "scripts/copy-markdown.js"
+        ? "text/javascript; charset=utf-8"
+        : pageType(file);
     if (!type) return next();
 
     void read(file).then((body) => {
       if (body === undefined) return next();
-      sendPage(response, 200, type, body);
+      const status = mode === "development" && file === "404.html" ? 404 : 200;
+      sendPage(response, status, type, body);
     }, next);
   };
 
@@ -113,29 +133,45 @@ const staticSite = (): Plugin => ({
       const entry = await server.environments.ssr.moduleGraph.getModuleByUrl(siteEntry);
       return site.renderDevelopmentFile(file, devStyles(entry));
     };
-    server.middlewares.use(servePages(read));
-    return () => server.middlewares.use(serveNotFound(read));
+    const missing = serveNotFound(read);
+    const { root, publicDir } = server.config;
+    server.middlewares.use(servePages("development", read));
+    server.middlewares.use((request, response, next) => {
+      const document =
+        request.headers["sec-fetch-dest"] === "document" ||
+        request.headers.accept?.includes("text/html");
+      if (!document) return next();
+      const file = requestPath(request.url ?? "");
+      if (!file || file.includes("/")) return next();
+
+      // Vite serves source and public assets. Keep project configuration out of document navigation.
+      const projectFile = statSync(join(root, file), { throwIfNoEntry: false });
+      if (!projectFile?.isFile()) return next();
+      const publicFile = publicDir && statSync(join(publicDir, file), { throwIfNoEntry: false });
+      if (publicFile && publicFile.isFile()) return next();
+      missing(request, response, next);
+    });
+    return () => server.middlewares.use(missing);
   },
   async configurePreviewServer(server) {
     const directory = resolve(server.config.root, server.config.build.outDir);
-    const notFound = await readFile(join(directory, "404.html"), "utf8");
-    const missing = serveNotFound(() => Promise.resolve(notFound));
-    server.middlewares.use(
-      servePages(async (file) => {
-        try {
-          return await readFile(join(directory, file), "utf8");
-        } catch (error) {
-          if (
-            typeof error === "object" &&
-            error &&
-            "code" in error &&
-            (error.code === "ENOENT" || error.code === "ENOTDIR")
-          )
-            return undefined;
-          throw error;
-        }
-      }, missing),
-    );
+    await access(join(directory, "404.html"));
+    const read: ReadPage = async (file) => {
+      try {
+        return await readFile(join(directory, file), "utf8");
+      } catch (error) {
+        if (
+          typeof error === "object" &&
+          error &&
+          "code" in error &&
+          (error.code === "ENOENT" || error.code === "ENOTDIR")
+        )
+          return undefined;
+        throw error;
+      }
+    };
+    const missing = serveNotFound(read);
+    server.middlewares.use(servePages("preview", read, missing));
     return () => server.middlewares.use(missing);
   },
 });
