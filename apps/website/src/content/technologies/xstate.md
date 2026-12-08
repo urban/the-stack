@@ -44,6 +44,12 @@ Statecharts describe states, events, guards, and transitions. Use XState for coo
 
 **Cost to own.** Own the event model and transition tests; a statechart does not provide persistence automatically.
 
+## Model meaningful hierarchy
+
+Workflow machines use parent states to share lifecycle behavior, policy, or invariants. Keep phase-specific exceptions in children and guards synchronous and free of I/O. Simple operations need no chart, and each asynchronous step does not need a state.
+
+Effect owns bounded safe retries within one operation. XState chooses recovery after that invocation reports its outcome and owns broader workflow deadlines across invocations. Keep workflow phase authoritative in the chart rather than copying it into atom flags or React state. See [React integration](/docs/concepts/react-integration) for rendering through projections and semantic intents.
+
 ## Keep local lifecycle distinct from authority
 
 A complete interaction can keep its actor and event sequences private while exposing meaningful inputs, actions, projections, and outcomes. Its draft or pending state does not establish authoritative domain acceptance. Coordinate with other features through supported outcomes and host wiring rather than importing their private controllers.

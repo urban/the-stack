@@ -2,7 +2,7 @@
 title: Automated checks and feedback
 description: Enforce capability boundaries and verify their guarantees through one feedback loop.
 section: Concepts
-order: 5
+order: 6
 ---
 
 Build the responsibility model into the normal development path. Contracts make capabilities explicit; import checks protect their boundaries; behavioral checks establish promised outcomes. When a correction recurs, improve the model or the executable feedback so the next agent receives the same constraint automatically.

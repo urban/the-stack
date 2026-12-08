@@ -2,7 +2,7 @@
 title: Agent skills
 description: Give repeatable tasks focused guidance, context, and verification.
 section: Concepts
-order: 4
+order: 5
 ---
 
 A skill packages guidance for a repeatable task. It can explain when the task applies, what context to read, how to perform it, and how to check the result.

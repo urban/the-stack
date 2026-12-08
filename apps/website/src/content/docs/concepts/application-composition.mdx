@@ -27,16 +27,24 @@ For example, a reservation operation accepts a requested change and returns an a
 
 ## Give each responsibility one model
 
-| Responsibility           | The Stack approach                                                                                    |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Deterministic decisions  | Plain functions with explicit inputs and immutable results. Supply time and external facts as values. |
-| Operational capabilities | Effect service contracts for I/O, expected failures, dependencies, and resource obligations.          |
-| Workflow execution       | Compose Effect operations through required service contracts.                                         |
-| Coordinated lifecycles   | XState statecharts for events, waits, approvals, parallel states, and recovery transitions.           |
-| Application assembly     | Host-owned Layers select concrete providers and establish runtime and integration lifetime.           |
-| External messages        | Schema-based protocols and adapters decode data and map transport details to capability operations.   |
+XState decides how a workflow progresses. Effect executes operations. Domain modules enforce validity. In React applications, Effect Atom exposes reactive state and React renders and sends user intents.
 
-Sequential work stays an Effect workflow. Introduce a statechart when behavior must coordinate events over a lifecycle; keep execution details in Effect. A timeout or bounded retry within one operation belongs to Effect. Assign broader recovery and budget decisions to the workflow owner and define how nested budgets compose.
+| Owner            | Responsibility                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| XState           | Workflow phases, coordination, recovery, broader deadlines, and cancellation decisions.    |
+| Effect           | I/O, bounded operation retries and deadlines, physical interruption, and resource cleanup. |
+| Domain modules   | Canonical validation, authorization, and transaction invariants.                           |
+| Effect Atom      | Stable reactive identity, projections, independent read caches, and intent delivery.       |
+| React            | Rendering, interaction translation, and local presentation state.                          |
+| Composition root | Concrete providers, configuration, shared dependencies, and runtime ownership.             |
+
+Keep deterministic decisions as plain functions with explicit inputs and immutable results. Supply time and external facts as values. Decode external messages through schema-based protocols and adapters.
+
+Simple operations need no machine. Introduce a statechart when behavior coordinates events over a lifecycle. Workflow machines use hierarchy to share meaningful lifecycle behavior or policy; an empty parent adds no value. Use states for behavior-changing distinctions, rather than every asynchronous step.
+
+Effect may retry the same safe operation within its declared attempt limit and overall deadline. Its contract specifies eligible failures, delay policy, cancellation, and repeat safety. After that invocation ends, XState decides whether to request repair, start another invocation, or stop. A new invocation must not silently reset a broader workflow deadline or multiply its retry budget. An uncertain write outcome requires reconciliation before repetition.
+
+Each decision has one authoritative implementation. When moving workflow control into a chart, remove the displaced loops and flags. Atoms and React must not independently repeat the same write or run competing recovery policies. See [React integration](/docs/concepts/react-integration) for client identity, subscriptions, and lifetime.
 
 Keep deterministic helpers as functions within the capability. A service represents a meaningful operational boundary. Using Effect and XState together does not require their experimental bridge; select that integration only with compatible releases and demonstrated lifecycle evidence.
 
