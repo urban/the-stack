@@ -21,7 +21,6 @@ resources:
 related:
   - effect
   - vitest
-  - xstate-effect
 ---
 
 The integration adds Effect-aware test helpers to Vitest. Use test services and controlled clocks to exercise timeouts and exhausted retry budgets without real delays. Use scoped tests to verify cleanup on success, failure, and cancellation. Test dependencies through explicit service boundaries.

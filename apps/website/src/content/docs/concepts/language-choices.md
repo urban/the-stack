@@ -30,7 +30,7 @@ Use plain functions and immutable values for decisions that need no I/O. Keep de
 
 ## Use the same responsibility model throughout
 
-Use plain functions for deterministic transformations and Effect for sequential operational work. Consider [XState](/docs/references/technologies/xstate) for backend lifecycles with waits, approvals, parallel states, and recovery. In that combination the chart owns workflow transitions, Effect owns execution, and the host supplies providers.
+Use plain functions for deterministic transformations and Effect for sequential operational work. Prefer [state machines](/docs/references/technologies/state-machines) for backend lifecycles with waits, approvals, parallel states, and recovery. In that combination the chart owns workflow transitions, Effect owns execution, and the host supplies providers.
 
 ## Separate the language from the website framework
 

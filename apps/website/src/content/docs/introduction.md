@@ -8,7 +8,7 @@ order: 0
 The Stack is an opinionated blueprint for building applications with agents. It gives people and agents a consistent architecture: **program against contracts, compose capabilities, and select implementations at the application boundary.** The goal is software that stays understandable, reusable, and safe to change.
 
 :::Audience{label="Who this is for"}
-Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or XState to follow the ideas.
+Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or state machines to follow the ideas.
 :::
 
 ## The problem it addresses

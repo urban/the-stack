@@ -27,6 +27,6 @@ Effect Atom supplies reactive values and projections backed by an atom registry.
 
 **Cost to own.** Define identity, registry lifetime, invalidation, and resource cleanup. Pin compatible releases and check the selected version’s module stability and behavior.
 
-## React and workflow integration
+## Frontend and workflow integration
 
-Existing React and actor integrations can migrate toward [Effect UI’s component model](/docs/concepts/react-integration). Keep backend workflow state and domain acceptance behind their supported service contract.
+Expose shared projections through [Effect UI’s component model](/docs/concepts/effect-ui-integration). Keep backend workflow state and domain acceptance behind their supported service contract.

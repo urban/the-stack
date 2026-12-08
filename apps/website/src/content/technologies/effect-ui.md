@@ -38,4 +38,4 @@ Effect UI is The Stack’s frontend framework. It ships in the `effect` package 
 
 **Cost to own.** Test component and runtime behavior and verify browser-specific guarantees separately. Resolve compatible versions of Effect-aware tooling. Pin the selected release and verify the behavior used.
 
-The [integration guide](/docs/concepts/react-integration) shows how to model a reservation editor and select Story, Scene, and Play tests. Coordinated backend workflows may use optional [XState with Effect](/docs/references/technologies/xstate-effect).
+The [integration guide](/docs/concepts/effect-ui-integration) shows how to model a reservation editor and select Story, Scene, and Play tests. Prefer [state machines](/docs/references/technologies/state-machines) for coordinated backend workflows, with Effect executing their operations.

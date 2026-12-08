@@ -20,7 +20,6 @@ resources:
     description: Review the source-available license and distinguish local and hosted capabilities.
 related:
   - effect
-  - xstate-effect
 catalog:
   order: 9
   slugs:

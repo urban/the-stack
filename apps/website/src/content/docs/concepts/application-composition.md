@@ -38,25 +38,25 @@ For example, a reservation operation accepts a requested change and returns an a
 
 ## Give each responsibility one model
 
-Effect executes operations and domain modules enforce validity. Effect UI owns frontend interaction state and rendering. A backend workflow can use XState when coordination across operations warrants its own model.
+Effect executes operations and domain modules enforce validity. Effect UI owns frontend interaction state and rendering. Prefer a state machine when coordination across backend operations warrants its own model.
 
-| Owner                      | Responsibility                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------ |
-| Effect UI                  | Local state, rendering, user intents, and the Commands the interaction requests.           |
-| XState (optional, backend) | Workflow phases, coordination, recovery, and broader deadlines.                            |
-| Effect                     | I/O, bounded operation retries and deadlines, physical interruption, and resource cleanup. |
-| Domain modules             | Canonical validation, authorization, and transaction invariants.                           |
-| Composition root           | Concrete providers, configuration, shared dependencies, and runtime ownership.             |
+| Owner                   | Responsibility                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| Effect UI               | Local state, rendering, user intents, and the Commands the interaction requests.           |
+| State machine (backend) | Workflow phases, coordination, recovery, and broader deadlines.                            |
+| Effect                  | I/O, bounded operation retries and deadlines, physical interruption, and resource cleanup. |
+| Domain modules          | Canonical validation, authorization, and transaction invariants.                           |
+| Composition root        | Concrete providers, configuration, shared dependencies, and runtime ownership.             |
 
 Keep deterministic decisions as plain functions with explicit inputs and immutable results. Supply time and external facts as values. Decode external messages through schema-based protocols and adapters.
 
-Simple operations need no machine. Consider an XState statechart when backend behavior coordinates events over a lifecycle. Workflow machines use hierarchy to share meaningful lifecycle behavior or policy; an empty parent adds no value. Use states for behavior-changing distinctions, rather than every asynchronous step.
+Simple operations need no machine. Model a state machine when backend behavior coordinates events over a lifecycle. Workflow machines use hierarchy to share meaningful lifecycle behavior or policy; an empty parent adds no value. Use states for behavior-changing distinctions, rather than every asynchronous step.
 
 Effect may retry the same safe operation within its declared attempt limit and overall deadline. Its contract specifies eligible failures, delay policy, cancellation, and repeat safety. When a backend statechart owns the workflow, it decides whether to request repair, start another invocation, or stop after that invocation ends. A new invocation must not silently reset a broader workflow deadline or multiply its retry budget. An uncertain write outcome requires reconciliation before repetition.
 
-Each decision has one authoritative implementation. When moving backend workflow control into a chart, remove the displaced loops and flags. The frontend submits intents through the capability contract and presents its outcomes. See [Effect UI integration](/docs/concepts/react-integration) for feature identity, transitions, and lifetime.
+Each decision has one authoritative implementation. When moving backend workflow control into a chart, remove the displaced loops and flags. The frontend submits intents through the capability contract and presents its outcomes. See [Effect UI integration](/docs/concepts/effect-ui-integration) for feature identity, transitions, and lifetime.
 
-Keep deterministic helpers as functions within the capability. A service represents a meaningful operational boundary. Using Effect and XState together does not require their experimental bridge; select that integration only with compatible releases and demonstrated lifecycle evidence.
+Keep deterministic helpers as functions within the capability. A service represents a meaningful operational boundary. Use typed states, events, and transition functions or a reducer; choose a library only when its benefits justify the dependency.
 
 ## Separate contracts from provider selection
 

@@ -24,6 +24,7 @@ describe("public static site", () => {
 
   for (const { path, $ } of pages) {
     test(`${path}: landmarks, metadata, external styles, and only the permitted clipboard script`, () => {
+      expect(read(path)).not.toMatch(/\bReact\b|xstate|react-integration/i);
       expect($("h1")).toHaveLength(1);
       expect($("html").attr("lang")).toBe("en");
       expect($("head title")).toHaveLength(1);
@@ -96,9 +97,9 @@ describe("public static site", () => {
   test("agent overview presents Effect UI as the frontend standard", () => {
     const overview = read("llms.txt");
     expect(overview).toMatch(/use Effect UI and Effect UI Kit for frontend work/i);
-    expect(overview).toMatch(/XState.*coordinated backend workflows/i);
+    expect(overview).toMatch(/prefer state machines for coordinated backend workflows/i);
     expect(overview).toMatch(/Story.*Scene.*Play/);
-    expect(overview).not.toMatch(/\bReact\b/);
+    expect(overview).not.toMatch(/\bReact\b|xstate/i);
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
@@ -178,6 +179,7 @@ describe("public static site", () => {
         /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,
       );
       expect(markdown).not.toContain("localhost");
+      expect(markdown).not.toMatch(/\bReact\b|xstate|react-integration/i);
       expect($(`a[href="${markdownPath}"]`).text()).toContain("View as Markdown");
       expect($(`[data-copy-markdown="${markdownPath}"]`)).toHaveLength(1);
     }

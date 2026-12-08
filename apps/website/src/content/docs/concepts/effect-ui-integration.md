@@ -5,7 +5,7 @@ section: Concepts
 order: 5
 ---
 
-Use [Effect UI](/docs/references/technologies/effect-ui) for frontend features in The Stack. Build interactive controls with [Effect UI Kit](/docs/references/technologies/effect-ui-kit) where it provides the right behavior. Plain HTML works for static content and links. Existing React or client-side XState features can migrate one complete interaction at a time, preserving their supported behavior at each step.
+Use [Effect UI](/docs/references/technologies/effect-ui) for frontend features in The Stack. Build interactive controls with [Effect UI Kit](/docs/references/technologies/effect-ui-kit) where it provides the right behavior. Plain HTML works for static content and links.
 
 ## Choose stable feature identity
 
@@ -36,7 +36,7 @@ The service contract distinguishes accepted, rejected, and uncertain outcomes. A
 
 ## Keep different state distinct
 
-Effect UI owns local interaction state. The domain operation owns canonical validation and acceptance. An optional server-side XState workflow may own approval or recovery across operations. The frontend consumes that workflow through its supported requests and outcomes and holds only the state needed to render and interact with it.
+Effect UI owns local interaction state. The domain operation owns canonical validation and acceptance. A server-side state machine may own approval or recovery across operations. The frontend consumes that workflow through its supported requests and outcomes and holds only the state needed to render and interact with it.
 
 ## Render lifecycle states deliberately
 

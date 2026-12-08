@@ -45,7 +45,7 @@ Reuse behavior independently of its UI. Reuse complete interactions through mean
 
 ## Give behavior and resources clear owners
 
-Pure functions own decisions; domain operations own validity and authoritative acceptance; Effect owns execution and resource lifetimes. Effect UI owns frontend interaction state and rendering. Consider XState for backend workflows with events, waits, approvals, or parallel states. The host owns provider selection, transport, and application lifetime.
+Pure functions own decisions; domain operations own validity and authoritative acceptance; Effect owns execution and resource lifetimes. Effect UI owns frontend interaction state and rendering. Prefer state machines for backend workflows with events, waits, approvals, or parallel states. The host owns provider selection, transport, and application lifetime.
 
 Assign each policy one owner at its declared scope. Bound retries, deadlines, concurrency, queues, and payloads. Distinguish a draft from an accepted write and requested cancellation from completed cleanup. Preserve the outcomes callers need to handle late results and uncertainty safely.
 
