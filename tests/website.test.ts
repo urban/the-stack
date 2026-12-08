@@ -16,6 +16,12 @@ const technologies = readdirSync(technologyDirectory)
   });
 
 describe("public static site", () => {
+  test("publishes only the Markdown clipboard JavaScript asset", () => {
+    expect(files.filter((path) => /\.[cm]?js(?:\.map)?$/.test(path))).toEqual([
+      "scripts/copy-markdown.js",
+    ]);
+  });
+
   for (const { path, $ } of pages) {
     test(`${path}: landmarks, metadata, external styles, and only the permitted clipboard script`, () => {
       expect($("h1")).toHaveLength(1);

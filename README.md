@@ -20,6 +20,23 @@ pnpm dev
 
 Open the local URL printed by Astro, normally `http://localhost:4321`.
 
+### Inspect the Markdown copy action
+
+1. In Chromium, open `http://localhost:4321/docs/introduction` and click
+   **Copy as Markdown**.
+2. Click **Open the Effect UI inspector** in the lower-right corner. Under
+   **Messages**, select `Pressed` and look at **Model** for the change from
+   `idle` to `copying`. The **Commands** tab shows `docs/CopyArticle` with
+   `/docs/introduction.md` as its argument.
+3. Select `Finished` and look at **Model** for the change from `copying` to
+   `copied` after the clipboard write. A denied clipboard write records
+   `failed` and the page offers the **View as Markdown** link.
+
+Use localhost so the browser's Clipboard API is available. The in-page
+inspector uses the site's existing development server. It has no separate
+endpoint or port. The production build serves only the small clipboard script
+on docs pages.
+
 ```sh
 pnpm format        # write formatting fixes, including Astro templates
 pnpm lint          # safe type-aware lint fixes and TypeScript compiler diagnostics

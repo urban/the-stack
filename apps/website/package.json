@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@effect/ui-devtools": "4.2.1",
     "@types/turndown": "5.0.6",
     "cheerio": "1.2.0",
     "turndown": "7.2.5",
