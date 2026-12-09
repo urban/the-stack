@@ -1,50 +1,50 @@
 ---
 title: Effect UI integration
-description: Model frontend behavior with Effect UI and compose accessible controls with Effect UI Kit.
+description: Own interaction state, reactive reads, commands, and feedback with Effect UI.
 section: Concepts
-order: 5
+order: 3
 ---
 
-Use [Effect UI](/docs/references/technologies/effect-ui) for frontend features in The Stack. Build interactive controls with [Effect UI Kit](/docs/references/technologies/effect-ui-kit) where it provides the right behavior. Plain HTML works for static content and links.
+Use Effect UI for frontend features and Effect UI Kit for supported headless controls. Keep local interaction state in a schema-backed Model, express events as Messages, and execute service calls as Commands. The [notes application](/docs/concepts/local-first-application) supplies one shared backend capability to web and CLI.
 
-## Choose stable feature identity
+## Give state and reads distinct roles
 
-Decide whether the interaction belongs to a view, a session, or a particular entity. Give that owner the component instance, its typed props, and its supported events. Carry a target and revision through asynchronous messages where a late result could affect another entity or a newer draft.
+| Mechanism   | Owns                                                                     |
+| ----------- | ------------------------------------------------------------------------ |
+| Model       | Drafts, selected target, interaction phase, and pending presentation.    |
+| Messages    | User intents and operation outcomes, including target/revision identity. |
+| Pure update | Next Model and requested Commands.                                       |
+| Pure view   | Rendering and event bindings from the Model.                             |
+| Commands    | Effect operations that report outcomes as Messages.                      |
+| Query       | Shared backend reads, caching, refresh, and invalidation.                |
 
-## Own the lifetime
+Use internal Effect RPC to reach the local server from Commands and queries. Keep domain validation and authoritative acceptance in core. Derive control eligibility from the Model and apply the same guard in update; the operation still validates the request.
 
-Assemble concrete services with Effect Layers at the host. Keep a session-scoped resource with its session owner. When a component unmounts or an operation is interrupted, distinguish requesting interruption from acknowledged cleanup. Await release before replacing an exclusive resource.
+Effect Atom is available for independently shared reactive projections. Give its registry and retention a clear owner. Within ordinary frontend features, use Model and Query as the supported state/read path rather than building a second controller around atoms.
 
-## Subscribe where values are rendered
+## Model meaningful transitions
 
-Keep drafts and presentation state in the component that owns the interaction. Pass supported data to children and receive their events through explicit boundaries. Use Effect UI queries for shared reads and caching when needed. Derive control eligibility from the Model and give the update logic the same guard. The domain operation still validates the request.
+A note editor illustrates the interaction:
 
-## Send intents and observe outcomes
+| Phase                 | Message                         | Next phase and work                                                 |
+| --------------------- | ------------------------------- | ------------------------------------------------------------------- |
+| Editing a valid draft | Submit                          | Saving; request rename with note identity and expected revision.    |
+| Saving                | Accepted for the current target | Saved; show accepted note and revision, refresh affected queries.   |
+| Saving                | Revision conflict               | Editing/conflict; preserve the draft and offer authoritative state. |
+| Saving                | Outcome uncertain               | Reconciling; inspect acceptance before another write.               |
 
-Describe valid UI phases in a schema-backed **Model** and represent intents and operation results as typed **Messages**. Pure **update** chooses the next Model and any **Commands**. Pure **view** renders the Model and binds events to Messages. The Effect UI runtime runs Commands with the supplied services and returns their results as Messages.
+A late completion for another note or revision cannot mutate the current draft. The domain operation owns validity and acceptance. A backend state machine can own longer coordination behind the same supported capability; its private states do not become competing UI authority.
 
-For a reservation editor, an explicit transition model could be:
+## Own identity and lifetime
 
-| Phase                 | Message                                 | Next phase and command                                        |
-| --------------------- | --------------------------------------- | ------------------------------------------------------------- |
-| Editing a valid draft | `SubmitRequested`                       | Saving. Run the save Command with the draft and its revision. |
-| Saving                | `SaveAccepted` for the active revision  | Saved. Show the accepted reservation.                         |
-| Saving                | `SaveRejected` for the active revision  | Editing. Keep the draft and show the rejection.               |
-| Saving                | `SaveUncertain` for the active revision | Reconciling. Read the authoritative outcome before retrying.  |
+Decide whether an interaction belongs to a view, session, or entity. Its owner supplies the component instance and supported events. Views borrow host services: component unmount does not close the workspace database. Query caches and atom registries follow their declared provider scope. Await acknowledged cleanup before replacing exclusive resources; see [resource lifetimes](/docs/concepts/application-composition#supply-providers-and-own-their-lifetimes).
 
-The service contract distinguishes accepted, rejected, and uncertain outcomes. A completion for an earlier revision has no authority over the current interaction.
+Keep blocking database and model execution in the backend. Worker-based isolation, when needed, retains explicit startup, cancellation, shutdown, and protocol ownership.
 
-## Keep different state distinct
+## Compose controls and inspect behavior
 
-Effect UI owns local interaction state. The domain operation owns canonical validation and acceptance. A server-side state machine may own approval or recovery across operations. The frontend consumes that workflow through its supported requests and outcomes and holds only the state needed to render and interact with it.
+Use Effect UI Kit primitives for interactive controls whose keyboard, focus, and accessibility behavior they cover. The feature owns labels, styling, and product state. Native HTML remains appropriate for static content and links. Verify behavior in the composed interface.
 
-## Render lifecycle states deliberately
+Use local Effect UI DevTools to inspect Messages, Model transitions, and Commands. Correlate a command with the backend trace so a person and an agent can investigate the same operation. Inspect expected failures and stale completions as well as success.
 
-Represent editing, saving, failure, and reconciliation explicitly when these distinctions change what the user can do. Account for empty results, stale data, and in-flight refreshes when using queries. Effect UI Kit supplies headless controls with interaction and accessibility behavior. The application owns labels, styling, and product-specific state.
-
-## Verify the integration
-
-- Use [Story](https://effect.website/docs/v4/api/effect/ui/testing/Story) to exercise update with Messages and check Model transitions and requested Commands, including stale completions.
-- Use [Scene](https://effect.website/docs/v4/api/effect/ui/testing/Scene) to drive the rendered view and check interactions and visible results through locators.
-- Use [Play](https://effect.website/docs/v4/api/effect/ui/testing/Play) to exercise composed components and Commands under the runtime with controlled services.
-- Keep real-browser checks for browser guarantees such as focus, user activation, accessibility, and hydration when used. Use local Effect UI DevTools to inspect Messages, Model changes, and Commands while diagnosing behavior.
+Use **Story** for transition and requested-command checks, **Scene** for rendered interactions, and **Play** for composed runtime behavior with controlled services. Retain real-browser checks for focus, accessibility, hydration, and browser APIs. The [testing reference](/docs/references/technologies/vitest) describes the shared runner and tools.

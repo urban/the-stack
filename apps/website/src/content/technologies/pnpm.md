@@ -17,24 +17,14 @@ resources:
     href: https://pnpm.io/catalogs
     description: Share dependency pins across packages when needed.
 related:
-  - turborepo
   - typescript
 catalog:
   order: 4
   slugs:
     - pnpm
-    - turborepo
-  role: pnpm workspaces hold the product; Turborepo is optional task coordination.
+  role: pnpm workspaces organize executable hosts, reusable packages, and root commands.
 ---
 
-pnpm manages dependencies, workspaces, and repository commands without choosing the application runtime. Declare workspace packages in pnpm-workspace.yaml and commit pnpm-lock.yaml for reproducible installs. Judge standardization by fewer concepts and reliable commands as well as speed. Turborepo handles the task graph when coordinating checks across packages becomes useful.
+**Required:** pnpm workspaces for the product monorepo. Put executable hosts in `apps/` and reusable code in `packages/`, declare workspace dependencies, pin the package manager, and commit the lockfile. Runtime selection is separate from package management.
 
-Pin pnpm exactly in packageManager and verify Node requirements for the chosen release. Verify application runtime requirements independently.
-
-## When to use it
-
-**Start here.** Use direct scripts for the product workspaces. Keep a working package manager during an approved migration; a shared catalog is optional.
-
-**Adoption trigger.** Use pnpm workspaces for every Stack project monorepo. Add a catalog when packages share dependency pins.
-
-**Cost to own.** Own workspace configuration, declared dependencies, the lockfile, and an exact package-manager pin; verify runtime compatibility separately.
+Start with root scripts for development and the shared check gate. Add task coordination/caching only when actual ordering or expensive repeated checks justify it. Preserve affected-consumer coverage and a fresh full-run fallback. Follow the [reference layout](/docs/concepts/local-first-application#use-the-standard-layout).

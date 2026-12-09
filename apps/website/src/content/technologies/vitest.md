@@ -15,33 +15,36 @@ resources:
   - label: Browser Mode
     href: https://vitest.dev/guide/browser/
     description: Learn how browser providers fit into Vitest’s testing workflow.
+  - label: Effect-aware Vitest helpers
+    href: https://effect.website/docs/v4/api/vitest
+    description: Use scoped tests, controlled time, and service implementations.
+  - label: Effect Arbitrary
+    href: https://effect.website/docs/v4/api/effect/Arbitrary
+    description: Derive generated cases from Schema and check properties.
+  - label: Playwright
+    href: https://playwright.dev/docs/intro
+    description: Verify browser-specific behavior through the selected provider.
 related:
-  - effect-vitest
-  - playwright
-  - turborepo
+  - effect
+  - effect-ui
+  - sqlite
 catalog:
   order: 7
   slugs:
     - vitest
-    - effect-vitest
-    - playwright
-  role: Behavior tests with Effect-aware fixtures; Browser Mode uses Playwright for browser checks.
+  role: Vitest runs Effect-aware, UI, property, integration, and Playwright-backed browser checks.
 ---
 
-Vitest supplies the target application test framework. Test pure decisions directly, then exercise malformed input, cancellation, exhausted retries, and resource cleanup alongside success. Verify observable guarantees. Browser Mode can run browser tests with a Playwright provider; Effect-aware helpers come from @effect/vitest.
+**Shared application test path:** Vitest with `@effect/vitest` for service provision, controlled time, scoped cleanup, and operational tests. Pure rules use ordinary assertions. Supply controlled implementations through production contracts instead of mocking private modules.
 
-This repository uses Vitest for tooling and static acceptance checks, and Playwright Test and axe for browser acceptance checks.
+| Modality                        | Responsibility                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Pure/property tests             | Rules, invariants, and transition properties; use Effect Arbitrary for schema-derived cases. |
+| Effect-aware tests              | Typed outcomes, dependencies, deadlines, cancellation, and cleanup.                          |
+| Story                           | Update transitions and requested Commands.                                                   |
+| Scene                           | Rendered interactions and visible outcomes.                                                  |
+| Play                            | Composed components and Commands under the runtime.                                          |
+| Playwright-backed browser tests | Navigation, focus, accessibility, and browser APIs.                                          |
+| Real provider tests             | SQLite, process, and platform guarantees substitutes cannot prove.                           |
 
-## When to use it
-
-**Start here.** Use Vitest for application behavior checks. Test pure rules directly and operational workflows through their supported service contracts. Supply controlled dependencies rather than mocking private modules.
-
-**Adoption trigger.** Use it for repeatable evidence of capability guarantees. During adoption, migrate existing checks without losing their behavioral coverage.
-
-**Cost to own.** Own runner configuration and reliable fixtures; correctness tests need not wait for project growth.
-
-## Test supported guarantees
-
-Consumer tests should use the same supported contracts as production, with explicit testing implementations for genuine external dependencies. Control progress, readiness, failures, completion ordering, and interruption where those behaviors matter. Keep testing imports independent of native or platform initialization, and never make fixtures a production fallback.
-
-Retain real-provider and browser evidence for guarantees a substitute cannot establish. Shared contract scenarios can compare implementations, while focused tasks follow capability ownership and affected consumers. See [capability design in practice](/docs/concepts/capability-design) for an example verification split.
+Use Vitest Browser Mode's Playwright provider for application browser checks. The publishing site's existing runner setup is recorded in its README. Keep test tasks focused on capability guarantees and include affected consumers when contracts change. Runner and helper peers must be compatible. See [Checks and feedback](/docs/concepts/automated-checks) for the complete gate and runtime evidence.

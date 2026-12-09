@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { routes } from "./site";
+import { documentationRedirects } from "../apps/website/src/data/redirects";
+
+test("retired documentation URLs reach their canonical articles", async ({ page, request }) => {
+  for (const [previous, destination] of Object.entries(documentationRedirects)) {
+    await page.goto(previous);
+    await expect(page).toHaveURL(destination);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const alias = await request.get(`${previous}.md`);
+    const canonical = await request.get(`${destination.split("#")[0]}.md`);
+    expect(alias.status()).toBe(200);
+    expect(alias.headers()["content-type"]).toMatch(/text\/(?:markdown|plain)/);
+    expect(await alias.text()).toBe(await canonical.text());
+  }
+});
 
 test("published routes return successful responses", async ({ request }) => {
   for (const route of routes) {

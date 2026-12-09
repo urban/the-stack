@@ -1,53 +1,51 @@
 ---
 title: Introduction
-description: A principled way to build composable applications that people and agents can understand, change, and verify.
+description: One Effect-first path from a product requirement to a verified local application.
 section: Start here
 order: 0
 ---
 
-The Stack is an opinionated blueprint for building applications with agents. It gives people and agents a consistent architecture: **program against contracts, compose capabilities, and select implementations at the application boundary.** The goal is software that stays understandable, reusable, and safe to change.
+The Stack is an opinionated blueprint for building local-first applications with agents. **Define capability contracts, compose behavior through Effect, and select implementations at the application host.** Clear ownership, automated checks, and inspectable runtime evidence make changes easier to understand and verify.
 
 :::Audience{label="Who this is for"}
-Senior TypeScript and full-stack engineers. You do not need prior experience with Effect or state machines to follow the ideas.
+TypeScript engineers developing applications with agents. The docs explain the Effect-specific concepts as they arise.
 :::
 
 ## The problem it addresses
 
-An agent can produce working code and still introduce hidden dependencies, inconsistent error handling, or fragile control flow. Repeating a correction in a prompt does not make that correction enforceable.
+An agent can produce working code with hidden dependencies, competing state models, or fragile recovery. Repeated prompting does not enforce an architecture. Give people and agents one development path, with checks that expose mistakes while the change is still local.
 
-The Stack builds discipline into the development path. Pure functions express decisions, services express operational capabilities, statecharts coordinate lifecycles, and the application host supplies concrete providers. Contracts and checks make the consequences of a change visible.
+## The prescribed stack
 
-This is the pit of success the approach aims for: the ordinary path helps an agent preserve the design with less repeated steering. A capability explains what it does, guarantees, and owns. Callers can use that agreement without reconstructing private machinery; focused verification and runtime evidence support changing it with confidence.
+| Responsibility              | Choice                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| Domain rules and contracts  | Strict TypeScript, pure functions, and Effect Schema.                        |
+| Operations and dependencies | Effect services, Layers, scopes, and typed failures.                         |
+| Frontend                    | Effect UI, its headless kit, and internal Effect RPC.                        |
+| Local data                  | SQLite through Effect SQL.                                                   |
+| Coordinated lifecycles      | Explicit state transitions; Effect executes the requested work.              |
+| Verification                | Vitest, Effect-aware helpers, Story/Scene/Play, and real-browser checks.     |
+| Runtime feedback            | Effect instrumentation, OTLP export, and Maple Local.                        |
+| Development gate            | pnpm, Oxfmt, type-aware Oxlint, Effect diagnostics, anti-slop, and Lefthook. |
 
-Types and tests help check a change. [Runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) shows what happened when the application ran. Make meaningful operations, failures, and timing visible, with a way for people and agents to inspect the same evidence.
+Conditions determine whether a responsibility exists: a CLI needs no frontend, and a pure tool may need no database. The prescribed approach stays consistent when those responsibilities appear. Public HTTP is a versioned external surface; internal RPC can expose richer application capabilities.
 
-## How the pieces fit
+## Make one verified change
 
-| Piece                                                             | Purpose                                                                            |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Values and principles](/docs/concepts/values-and-principles)     | Preserve the ability to change through contracts, ownership, and useful feedback.  |
-| [Application composition](/docs/concepts/application-composition) | Define the responsibility model and how implementations connect.                   |
-| [Capability design in practice](/docs/concepts/capability-design) | Reuse one capability across interfaces and replace a provider behind its contract. |
-| [Technology choices](/docs/references/technologies)               | Support those decisions with a coherent toolbox.                                   |
-| [Checks and feedback](/docs/concepts/automated-checks)            | Catch mistakes while the agent can still correct them cheaply.                     |
-| [Agent skills](/docs/concepts/agent-skills)                       | Explain repeatable tasks and the context needed to perform them.                   |
+1. **Define the capability.** State what it does, guarantees, and owns, including expected failures and lifecycle obligations.
+2. **Implement shared behavior.** Keep decisions pure and operational dependencies explicit. Put executable hosts in `apps/` and reusable code in `packages/`.
+3. **Assemble at the host.** Supply providers and declare resource scopes. Complete migrations before accepting database operations.
+4. **Verify and inspect.** Test supported outcomes, exercise real integrations, and retrieve a trace of an actual operation and expected failure.
+5. **Pass the gate.** Run `pnpm check`, review automatic repairs, correct failures, and retain the evidence needed to review the change.
+
+## Work with an agent
+
+Supply the [agent overview](/llms.txt), the product outcome, and repository instructions. Have the agent identify the existing contract, callers, state authority, host wiring, and relevant checks. Expand the investigation when a change crosses those boundaries. Preserve behavior and data during migration, then remove the displaced path.
+
+Keep reusable task instructions focused on context, supported commands, outcomes, and verification. Link to maintained policy instead of copying it into every skill. Repository configuration supplies enforcement.
 
 ## What this release provides
 
-This site explains the approach and its tradeoffs. It includes a technology reference, glossary, and [agent-readable overview](/llms.txt). You can evaluate the ideas without installing anything.
+This site owns architectural policy and rationale. The separate **`the-stack-mono` reference implementation is forthcoming**; it will own runnable code, dependency pins, configuration, anti-slop rules, setup, and verification. Its acceptance bar is a clean checkout that installs, passes its gate, runs the notes application, and exposes useful runtime evidence. See the [reference design](/docs/concepts/local-first-application#reference-readiness).
 
-:::ScopeNote
-**Scope of this release.** Executable setup workflows, packaged lint presets, and a reusable application starter are outside this release. These pages describe target application choices; the website itself is a static Astro project.
-:::
-
-:::ReadingPath{summary="Suggested reading path"}
-
-1. [Getting started](/docs/getting-started)
-2. [Values and principles](/docs/concepts/values-and-principles)
-3. [Application composition](/docs/concepts/application-composition)
-4. [Capability design in practice](/docs/concepts/capability-design)
-5. [Package boundaries in practice](/docs/concepts/transcription-monorepo)
-6. [Technology catalog](/docs/references/technologies)
-7. [Automated checks](/docs/concepts/automated-checks)
-
-:::
+Continue through the reading path: [Principles](/docs/concepts/values-and-principles), [Architecture](/docs/concepts/application-composition), [Local-first application](/docs/concepts/local-first-application), [Effect UI](/docs/concepts/effect-ui-integration), then [Checks and feedback](/docs/concepts/automated-checks). Use the [technology catalog](/docs/references/technologies) and [glossary](/docs/references/glossary) as references.

@@ -16,26 +16,23 @@ resources:
   - label: Interactive Effect UI walkthrough
     href: https://ui.effect.website/
     description: Explore working Effect UI examples and the interaction inspector.
+  - label: Effect UI Query
+    href: https://effect.website/docs/v4/api/effect/ui/Query
+    description: Read and invalidate shared backend queries with explicit cache ownership.
+  - label: Effect Atom
+    href: https://effect.website/docs/v4/api/effect/reactivity/Atom
+    description: Use lower-level reactive projections with an owned registry.
 related:
   - effect
-  - effect-ui-kit
-  - effect-vitest
 catalog:
   order: 10
   slugs:
     - effect-ui
-    - effect-ui-kit
-  role: Effect UI owns frontend state and rendering. Effect UI Kit supplies headless controls.
+  role: Effect UI owns interaction and reactive reads; its kit supplies headless controls.
 ---
 
-Effect UI is The Stack’s frontend framework. It ships in the `effect` package from Effect 4.2. Import component and command APIs from `effect/ui`, the web renderer from `effect/ui/html`, and component test tools from `effect/ui/testing`. Match the selected release’s documentation and declarations because these modules are experimental.
+**Required for frontend work:** Effect UI's schema-backed Model, typed Messages, pure update/view, and runtime-executed Commands. Use Query for shared backend reads and internal Effect RPC for application communication. Keep domain acceptance in core.
 
-## When to use it
+Effect UI Kit supplies headless controls inside the `effect` package. Use its suitable interaction primitives with application-owned labels, styling, and feature state. Native HTML covers static content and links. Effect Atom remains a lower-level reactive building block with explicit registry ownership; it does not replace the ordinary Model/Query path.
 
-**Start here.** Give each feature a typed Model and Messages. Keep `init`, `update`, and `view` pure. Put service calls in Commands executed by the runtime and map their outcomes back to Messages.
-
-**Adoption trigger.** Use Effect UI for new Stack frontend work. In existing applications, move a complete interaction and its tests at a time, preserving the supported feature and its service contract.
-
-**Cost to own.** Test component and runtime behavior and verify browser-specific guarantees separately. Resolve compatible versions of Effect-aware tooling. Pin the selected release and verify the behavior used.
-
-The [integration guide](/docs/concepts/effect-ui-integration) shows how to model a reservation editor and select Story, Scene, and Play tests. Prefer [state machines](/docs/references/technologies/state-machines) for coordinated backend workflows, with Effect executing their operations.
+Use Story, Scene, and Play for transitions, rendered interaction, and runtime composition. Inspect Messages, Models, and Commands through local DevTools. Preserve real-browser evidence for browser guarantees. The [integration guide](/docs/concepts/effect-ui-integration) owns these roles. Effect UI modules are experimental; pin compatible releases and verify the behavior used.

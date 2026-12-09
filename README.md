@@ -1,11 +1,15 @@
 # The Stack
 
-A practical blueprint for building applications with AI agents. This first release
-is a static website for engineers to understand the values, principles, architecture,
-tools, and tradeoffs behind the approach. The development path starts with capability
-contracts, composes behavior through those contracts, and selects implementations
-at the application boundary. Keep human-facing content, tool guidance, and
-`/llms.txt` aligned with that responsibility model.
+An Effect-first blueprint for building local-first applications with agents.
+This repository owns the documentation website: architectural policy, rationale,
+technology roles, and the agent-readable overview at `/llms.txt`.
+
+The separate **`the-stack-mono` reference implementation is forthcoming**. It owns
+working code, dependency pins, setup, configuration, canonical `tools/anti-slop`,
+and verification. Its standard layout uses `apps/web`, `apps/server`, `apps/cli`,
+`packages/core`, and `packages/db-sqlite`. Do not describe it as runnable until a
+clean checkout can install, pass its gate, run the notes application, and expose
+useful runtime evidence. There is no public implementation link yet.
 
 ## Development
 
@@ -131,6 +135,13 @@ technology metadata, then convert its heading, summary, and content at build tim
 Navigation and page controls are excluded. `/llms.txt` lists the Markdown version
 of every docs page, including individual technology references. The homepage has
 no Markdown version or copy controls.
+
+The main reading path has six pages: introduction, principles, architecture,
+the local notes example, Effect UI, and checks/feedback. The catalog and glossary
+are references. `src/data/redirects.ts` maps retired pages to their canonical owner;
+HTML aliases are script-free redirects and Markdown aliases reuse the canonical
+rendering. Aliases stay out of navigation and the agent overview. Preserve and
+verify these mappings when consolidating content.
 
 Oxlint uses the Effect-patched Rust tsrs backend for type-aware rules and
 compiler diagnostics. `pnpm lint` selects it explicitly with

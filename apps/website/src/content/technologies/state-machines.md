@@ -27,26 +27,10 @@ catalog:
   role: State machines make workflow states, events, transitions, and recovery explicit.
 ---
 
-Statecharts describe states, events, guards, and transitions. Prefer state machines for backend lifecycles with events, waits, approvals, parallel states, and recovery. Keep deterministic transformations as functions and sequential execution in Effect. Review success, failure, retry, and cancellation together. Give workflow state and policy clear owners. Visible transitions help people and coding agents make future changes easier to review and test.
+**Use for coordinated lifecycles:** model states, events, guards, and transitions when ordering, waits, approvals, parallel phases, or recovery warrant an explicit model. Start with typed transitions or a reducer. Keep a simple sequential operation in Effect.
 
-State machines are a preferred modeling technique. Use typed states, events, and transition functions or a reducer; choose a library only when its benefits justify the dependency.
+States represent behavior-changing distinctions. Use hierarchy to share meaningful policy; keep guards synchronous and free of I/O. The model owns workflow progression and broader deadlines. Effect executes bounded operations and reports outcomes. Remove displaced loops and flags when transitions become authoritative.
 
-## When to use it
+A statechart does not persist work automatically. Durable execution additionally needs stored identity/progress, restart ownership, and reconciliation around uncertain writes. A local extension can use SQLite and recovery on application reopen; remote execution requires separate host guarantees. Test interruption between an external action and its checkpoint before claiming repeat safety.
 
-**Start here.** Keep sequential operational work in Effect. Model a state machine when the backend coordinates events over a lifecycle. Keep its internal state and event sequences private behind a supported workflow contract.
-
-**Adoption trigger.** Use it for backend coordination involving waits, approvals, parallel states, or recovery transitions. Assign workflow decisions to the chart and execution details to Effect.
-
-**Cost to own.** Own the event model and transition tests; a statechart does not provide persistence automatically.
-
-## Model meaningful hierarchy
-
-Workflow machines use parent states to share lifecycle behavior, policy, or invariants. Keep phase-specific exceptions in children and guards synchronous and free of I/O. Simple operations need no chart, and each asynchronous step does not need a state.
-
-Effect owns bounded safe retries within one operation. The state machine chooses recovery after that invocation reports its outcome and owns broader workflow deadlines across invocations. Keep the workflow phase authoritative in the chart. See [Effect UI integration](/docs/concepts/effect-ui-integration) for modeling local frontend state and observing backend outcomes.
-
-## Keep local lifecycle distinct from authority
-
-A backend workflow can keep its internal state and event sequences private while exposing meaningful requests and outcomes. A pending phase does not establish authoritative domain acceptance. Coordinate with other features through the supported contract.
-
-Keep pure transformations as functions within the capability and let its chart own backend lifecycle coordination. The [reservation design example](/docs/concepts/capability-design) shows how local interaction ownership relates to domain authority.
+[Effect UI](/docs/concepts/effect-ui-integration) owns local frontend transitions; backend workflow state stays behind its capability contract. Durable jobs and cloud coordination are extensions to the initial reference scope.

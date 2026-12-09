@@ -7,6 +7,7 @@ import { prepareTechnologyReference } from "./components/TechnologyReference";
 import { docs, documentationHref, technologies } from "./data/content";
 import { documentationMarkdown } from "./data/markdown";
 import { navigation } from "./data/navigation";
+import { documentationRedirects } from "./data/redirects";
 import { technologyCatalogHref, technologyCatalogId, technologyHref } from "./data/technologies";
 import { renderDocs } from "./layouts/Docs";
 import { renderPage } from "./layouts/Page";
@@ -93,6 +94,19 @@ for (const { href, title, description, parent, prepare } of articles) {
 }
 
 const clipboardPath = "/scripts/copy-markdown.js";
+
+for (const [previous, destination] of Object.entries(documentationRedirects)) {
+  const canonicalFile = destination.split("#")[0].slice(1);
+  const renderMarkdown = fileRoutes.get(`${canonicalFile}.md`);
+  if (!renderMarkdown) throw new Error(`Missing redirect destination: ${destination}`);
+  fileRoutes.set(
+    `${previous.slice(1)}.html`,
+    () =>
+      `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Moved — The Stack</title><meta http-equiv="refresh" content="0;url=${destination}"><meta name="robots" content="noindex"><link rel="canonical" href="${destination}"></head><body><a href="${destination}">Continue to the current documentation</a></body></html>`,
+  );
+  fileRoutes.set(`${previous.slice(1)}.md`, renderMarkdown);
+}
+
 fileRoutes.set(clipboardPath.slice(1), () => `${clipboardSource}\nenhanceMarkdownCopy();\n`);
 
 export const renderStaticFiles = (styles: ReadonlyArray<string>) =>

@@ -6,9 +6,10 @@ const selected = [
   "/",
   "/docs/introduction",
   "/docs/concepts/application-composition",
-  "/docs/concepts/capability-design",
+  "/docs/concepts/local-first-application",
   "/docs/references/technologies",
   "/docs/references/technologies/effect",
+  "/docs/references/technologies/sqlite",
 ];
 
 for (const route of routes) {
@@ -88,8 +89,8 @@ test("shared header and article pagination keep their reading paths", async ({ p
       .getByRole("link", { name: "GitHub", exact: true }),
   ).toHaveAttribute("href", "https://github.com/urban/the-stack");
   const pagination = page.getByRole("navigation", { name: "Previous and next pages" });
-  await pagination.getByRole("link", { name: "Next page → Getting started" }).click();
-  await expect(page).toHaveURL("/docs/getting-started");
+  await pagination.getByRole("link", { name: "Next page → Values and principles" }).click();
+  await expect(page).toHaveURL("/docs/concepts/values-and-principles");
   await pagination.getByRole("link", { name: "← Previous page Introduction" }).click();
   await expect(page).toHaveURL("/docs/introduction");
 });
@@ -128,18 +129,20 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
 
 test("Markdown can be viewed and copied with the keyboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/docs/concepts/capability-design#main");
+  await page.goto("/docs/concepts/local-first-application#main");
   const link = page.getByRole("link", { name: "View as Markdown" });
-  await expect(link).toHaveAttribute("href", "/docs/concepts/capability-design.md");
-  const markdown = await (await page.request.get("/docs/concepts/capability-design.md")).text();
+  await expect(link).toHaveAttribute("href", "/docs/concepts/local-first-application.md");
+  const markdown = await (
+    await page.request.get("/docs/concepts/local-first-application.md")
+  ).text();
   const copy = page.getByRole("button", { name: "Copy as Markdown", exact: true });
   await copy.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText("Markdown copied to clipboard.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
   await link.click();
-  await expect(page).toHaveURL("/docs/concepts/capability-design.md");
-  await expect(page.locator("body")).toContainText("# Capability design in practice");
+  await expect(page).toHaveURL("/docs/concepts/local-first-application.md");
+  await expect(page.locator("body")).toContainText("# A local-first application");
 });
 
 test("Markdown copy failures offer a working manual alternative and can be retried", async ({

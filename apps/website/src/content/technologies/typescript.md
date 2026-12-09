@@ -30,14 +30,6 @@ catalog:
   role: Strict TypeScript describes valid data; TSRS checks it in Rust with fast mode.
 ---
 
-Use discriminated unions and precise function signatures to express valid possibilities before execution. Validate external input with runtime schemas and assert internal invariants. Test the boundary between valid and invalid data; static types alone cannot establish runtime correctness.
+**Required:** strict TypeScript for application code, tests, and tooling. Use precise inputs, discriminated unions, and exhaustive transitions. Derive boundary types from Effect Schema and decode untrusted values at runtime. Keep provider types behind implementations.
 
-TypeScript 7 describes the compiler generation, not a version ceiling. Resolve the latest stable compiler at execution time and investigate diagnostics migrations rather than silently retaining an older major. Transpilation alone is not a type-checking gate. Prefer [tsrs fast mode](/docs/references/technologies/tsrs) for full-program checking, with a supported Effect/Oxlint combination and the documented temporary compatibility exception.
-
-## When to use it
-
-**Start here.** Use strict TypeScript for target application code. Model capability inputs, outcomes, expected failures, and dependencies directly; derive boundary types from runtime schemas where supported.
-
-**Adoption trigger.** Required for every Stack application. Keep contracts independent of provider types so incompatible agreement changes surface in producer and consumer checks.
-
-**Cost to own.** Own compiler configuration and dependency typing; runtime validation remains necessary.
+Use TSRS for full-program checking and the supported Effect tooling for editor feedback. Transpilation is not a type-checking gate. Runtime and integration tests establish guarantees types cannot prove. The [architecture](/docs/concepts/application-composition) assigns those guarantees to their owners.

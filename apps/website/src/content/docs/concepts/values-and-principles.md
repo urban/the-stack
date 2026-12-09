@@ -1,81 +1,67 @@
 ---
 title: Values and principles
-description: Preserve the ability to change through explicit contracts, composition, ownership, and executable feedback.
+description: Preserve the ability to change through explicit contracts, ownership, and fast feedback.
 section: Concepts
 order: 0
 ---
 
-The Stack has a deliberate way to build applications with agents. Its goal is software that remains understandable and safe to change as we learn about the product. The architecture, examples, and checks should make that way the easiest path to follow: a **pit of success**.
+The Stack aims for software people and agents can understand, change, and verify. Its conventions create a **pit of success**: the ordinary development path helps preserve the intended guarantees.
 
-| Value             | What it means in practice                                                         |
-| ----------------- | --------------------------------------------------------------------------------- |
-| Understandability | Learn a capability through its contract, ownership, and rationale.                |
-| Confidence        | State guarantees explicitly and verify them through the supported boundary.       |
-| Fast feedback     | Give people and agents actionable evidence while the change is still local.       |
-| Simplicity        | Use one coherent model for each responsibility and keep unrelated detail private. |
+| Value             | Consequence                                                     |
+| ----------------- | --------------------------------------------------------------- |
+| Understandability | Learn a capability through its contract and ownership.          |
+| Confidence        | State guarantees and verify them through supported boundaries.  |
+| Fast feedback     | Return actionable evidence while a change is still local.       |
+| Simplicity        | Give each responsibility one model and one authoritative owner. |
 
 ## Preserve the ability to change
 
-Expect requirements, providers, and product understanding to evolve. Design around coherent capabilities so an implementation can change without forcing callers to learn new machinery. When the supported behavior changes, make that contract change explicit and verify its consumers.
-
-Judge architecture by a real change: can someone understand one capability, reuse it in another workflow, replace its provider, and verify the result? More interfaces, smaller files, or additional packages do not establish those outcomes.
+Expect product understanding and providers to evolve. Keep a capability's supported behavior independent of private implementation machinery. Revise contracts deliberately with their callers, providers, and checks. Judge a boundary by a real change: can another interface reuse it, can its provider be replaced, and can the result be verified?
 
 ::Anchor{id="contracts"}
 ::Anchor{id="shared-understanding"}
 
 ## Program against contracts and compose implementations
 
-Define what a capability **does, guarantees, and owns** before connecting its implementation. Use product language for inputs, outcomes, dependencies, and expected failures. Include ordering, acceptance, cancellation, and cleanup when callers depend on them. A contract includes behavior as well as types.
+Describe what a capability **does, guarantees, and owns** in product language. Include the inputs, outcomes, dependencies, and relevant ordering, acceptance, cancellation, and cleanup obligations. Types express part of the agreement; behavior completes it.
 
-Workflows depend on those contracts. The application host selects concrete providers and owns runtime assembly. Keep private controllers, vendor objects, and platform setup behind that boundary. People and agents should be able to use a capability without reconstructing its implementation.
-
-Share evidence as well as names. Correlated traces and logs let people and agents follow the same operation from a visible symptom to the work that produced it.
+Callers use that contract. Hosts supply providers. Share operation names and correlated evidence so people and agents can follow the same execution when diagnosing a failure.
 
 ::Anchor{id="functional-composition"}
 ::Anchor{id="deep-modules"}
 
 ## Compose deep capabilities
 
-Keep deterministic decisions as plain functions. Use Effect services for coherent operational capabilities, and compose workflows through their supported contracts. Hide substantial machinery behind a small semantic API, following John Ousterhout’s deep-module idea in _A Philosophy of Software Design_.
+Keep deterministic decisions as plain functions. Put coherent operational behavior behind Effect services with small semantic APIs. Hide substantial implementation detail, following the deep-module idea in John Ousterhout's _A Philosophy of Software Design_.
 
-Reuse behavior independently of its UI. Reuse complete interactions through meaningful inputs, actions, projections, and outcomes. Add a capability to a workflow by supplying its dependencies, without reaching into another feature’s private event sequence or duplicating its policy.
+Reuse domain behavior across UI, RPC handlers, and CLI commands. Reuse complete interactions through supported inputs and outcomes, keeping private controllers and event sequences encapsulated.
 
 ::Anchor{id="explicit-behavior"}
 ::Anchor{id="bounded-work"}
 
 ## Give behavior and resources clear owners
 
-Pure functions own decisions; domain operations own validity and authoritative acceptance; Effect owns execution and resource lifetimes. Effect UI owns frontend interaction state and rendering. Prefer state machines for backend workflows with events, waits, approvals, or parallel states. The host owns provider selection, transport, and application lifetime.
-
-Assign each policy one owner at its declared scope. Bound retries, deadlines, concurrency, queues, and payloads. Distinguish a draft from an accepted write and requested cancellation from completed cleanup. Preserve the outcomes callers need to handle late results and uncertainty safely.
-
-Observe outcomes, timing, retries, and cleanup so the limits in the design can be checked against actual execution.
+The [architecture](/docs/concepts/application-composition) assigns decisions, state, providers, and resource lifetimes. Each policy has one owner at its declared scope. Bound concurrency, queues, payloads, deadlines, and retries. Distinguish a requested change from accepted state, and requested cancellation from completed cleanup.
 
 ::Anchor{id="valid-states"}
 
 ## Make illegal states unrepresentable
 
-Model valid alternatives directly with strict TypeScript. Decode untrusted data with schemas at runtime boundaries. Express expected failures in the supported contract and model valid lifecycle transitions in the statechart.
-
-Derive clients, handler requirements, validation, and API references from the same schema-based protocol where supported. Domain operations still enforce business rules; a valid shape alone does not establish permission, consistency, or correctness.
+Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
 
 ::Anchor{id="early-feedback"}
 ::Anchor{id="trustworthy-system"}
 
 ## Build discipline into the feedback loop
 
-Important conventions need executable support. Use types for incompatible contracts, boundary checks for forbidden dependencies, tests for promised behavior, and runtime evidence for what actually happened. Written guidance explains the design; checks enforce the properties they can detect.
+Use types for incompatible contracts, import checks for forbidden dependencies, tests for behavior, and traces for executed work. Give people and agents access to the same runtime evidence. Verify that a check rejects a representative mistake and accepts its correction.
 
-Make runtime evidence available during development. A person or agent should be able to inspect a failed or slow operation, test an explanation, and compare a fresh run after a change. [Useful retrieval](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) closes that feedback loop.
-
-Production and tests use the same supported contracts. Supply controlled dependencies for focused feedback and retain real integration evidence for provider and platform guarantees. Run the complete `pnpm check` before commits and handoffs, with Lefthook and CI enforcing the same gate. Correct failures and review automatic repairs. Reduce feature scope before weakening correctness.
+Run focused checks during development and the full gate before commits and handoffs. Review remains necessary for requirements and guarantees that automated checks cannot establish. Reduce feature scope before weakening correctness.
 
 ::Anchor{id="earned-complexity"}
 
 ## Make complexity earn its place
 
-Use the established responsibility model consistently. Keep helpers as functions, encapsulate a coherent capability as a service, and introduce packages when ownership, reuse, dependency enforcement, or verification needs justify them. A service for every helper and a package for every responsibility add concepts without necessarily improving the boundary.
+Use the Effect ecosystem first. Start with cohesive core modules; extract packages for actual ownership, dependencies, reuse, or verification. Add process boundaries for execution or isolation needs. Size alone does not determine the split.
 
-For an additional tool, identify the missing capability, why the baseline cannot provide it, and the cost to own the addition. Adapt product-specific providers and interfaces within the architecture. Revise an architectural convention through a reasoned decision and affected checks, keeping the shared guidance aligned.
-
-Follow [application composition](/docs/concepts/application-composition) for the responsibility model, [capability design in practice](/docs/concepts/capability-design) for a worked change, and [automated checks](/docs/concepts/automated-checks) for enforcement.
+Evolve through runnable slices that preserve behavior and data. Remove obsolete exports, wiring, flags, and instructions when a new owner takes over. Keep one current convention in the code and guidance. Add dependencies only for a demonstrated gap and account for their configuration, upgrade, and debugging costs.

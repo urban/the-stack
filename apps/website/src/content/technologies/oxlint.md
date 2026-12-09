@@ -26,23 +26,6 @@ catalog:
   role: Required type-aware linting and anti-slop rules, with automatic source formatting.
 ---
 
-Oxlint provides The Stack’s required type-aware lint gate. `pnpm lint` applies safe fixes first, fails on unresolved diagnostics, and normalizes the formatting of repaired files. `pnpm check` includes it alongside strict compiler checks and tests.
+**Required:** type-aware Oxlint through the supported Effect-patched Rust backend. Run safe fixes first, normalize their formatting, then fail on unresolved errors. Keep separate full-tsconfig checks and behavior tests.
 
-Target Effect applications also require compatible Effect diagnostics. This
-website uses the Effect-patched [tsrs backend](/docs/references/technologies/tsrs)
-with `TSRS_FAST=1` and an explicit `--tsrs-lint` version. The recommended Effect
-preset plus safety overrides keep correctness errors blocking while idiom and
-migration warnings remain advisory. Existing TypeScript rules stay at error.
-
-Keep separate `tsrs --noEmit --fast` checks for every owned tsconfig: lint
-selection can omit files even with `--type-check`. Formatting is repaired
-automatically; unresolved errors block the gate. A packaged application preset
-remains outside this release.
-
-## When to use it
-
-**Start here.** Do not omit Oxlint or type-aware linting; preserve other tools only as complementary checks.
-
-**Adoption trigger.** Required for every Stack project. Configure type-aware analysis and the Effect-patched runner with compatible versions; preserve compiler and behavior checks.
-
-**Cost to own.** Review rule coverage, plugins, and false positives; retain compiler and behavior checks.
+Use recommended Effect diagnostics plus explicit safety rules and the canonical [anti-slop policy](/docs/references/technologies/anti-slop). Verify meaningful rejecting and accepting fixtures through the real command. Keep source/test coverage complete and exceptions narrow. See [Checks and feedback](/docs/concepts/automated-checks) for the gate; the reference repository owns runnable configuration.

@@ -19,14 +19,6 @@ related:
   - oxfmt
 ---
 
-The Stack uses a traceable snapshot of anti-slop as a companion to type-aware Oxlint in target application projects. Its generic and Effect-specific rules turn recurring corrections into repeatable checks. The informational website explains that policy; it does not ship the snapshot or an installer.
+**Required:** the Stack's custom generic and Effect-specific lint rules alongside type-aware Oxlint. They turn recurring corrections into executable feedback. Preserve licensing, exact provenance, analysis limits, and rule tests; verify violations and supported corrections through the real gate.
 
-Inspect the upstream rule implementations and their analysis limits before adopting them. Preserve licensing and provenance. Public packaging of The Stack’s configuration and snapshot is outside this release.
-
-## When to use it
-
-**Start here.** Do not omit the compatible vendored snapshot or required rules. Preserve local customizations without weakening the Stack baseline.
-
-**Adoption trigger.** Required for every Stack project: install the Stack-owned plugin with compatible Oxlint and enable generic and Effect-specific rules. Explain AST-analysis limits.
-
-**Cost to own.** Review rule coverage and false positives; maintain compatible plugin versions, source provenance, licensing, local policy, and customizations.
+The canonical implementation will be distributed in **`the-stack-mono/tools/anti-slop`**, together with its root configuration and verification. That reference is forthcoming; see [reference readiness](/docs/concepts/local-first-application#reference-readiness). This documentation repository explains policy and does not maintain another rule snapshot. Upstream links below provide source context, rather than a claim that the Stack's distribution is already available.

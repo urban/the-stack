@@ -27,42 +27,18 @@ resources:
     description: Check API and package changes when moving from Effect 3.
 related:
   - effect-ui
+  - sqlite
   - state-machines
-  - effect-atom
-  - effect-vitest
   - maple
 catalog:
   order: 2
   slugs:
     - effect
-    - effect-atom
-  role: Effect executes operations and constructs capabilities; Effect Atom exposes reactive values, read caches, and projections.
+  role: Effect executes operations with explicit failures, dependencies, concurrency, and resource scopes.
 ---
 
-Effect programs expose success values, expected failures, and context requirements. Schema validates boundaries; Services and Layers expose dependencies and resources. Distinguish operating failures from defects and define recovery policies. Give retries, timeouts, concurrency, and queues explicit limits. Effect UI runs frontend Commands through Effect. If a backend lifecycle uses a state machine, that model owns coordination while Effect executes the invoked operations.
+**Required:** Effect for executable operations, coherent service dependencies, typed failures, concurrency, and resource lifetimes. Keep deterministic rules as plain functions. Use Schema at external boundaries and Layers for host-owned construction.
 
-Effect may retry the same safe semantic operation within its declared attempt and deadline budget. Report a typed outcome when the operation ends. When a state machine coordinates a backend workflow, it owns subsequent recovery or a new invocation. Local attempts must not reset a broader deadline. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts.
+Distinguish expected failures, defects, interruption, and uncertain write outcomes. Bound attempts, deadlines, concurrency, queues, and payloads. The workflow model owns recovery after an operation ends; local retries must respect broader budgets.
 
-Effect 4 is an API generation, not a version ceiling or release-channel guarantee. Resolve the latest stable release and matching docs. V4 services use Context.Service; migrate older examples. Check module stability tags: a stable package can contain experimental APIs. Typed errors do not eliminate defects.
-
-## When to use it
-
-**Start here.** Keep deterministic decisions as plain functions. Use Effect for operational execution, service contracts for coherent capabilities, and Layers for provider assembly at the host.
-
-**Adoption trigger.** Required for every Stack project. Use it to describe executable workflows, typed failures, dependencies, concurrency, and resource lifetimes.
-
-**Cost to own.** Own the execution model, provider wiring, and resource scopes. Apply The Stack’s required Effect quality baseline to source and tests.
-
-## Capability boundaries
-
-Use service contracts for coherent operational dependencies, keeping deterministic rules as plain functions. Workflows compose those contracts; the application host selects concrete providers and owns runtime assembly. Live and testing implementations use the same supported contract with explicit selection and independently safe imports.
-
-Describe acceptance, uncertain outcomes, interruption, and completed cleanup where callers need those distinctions. Interrupting work does not establish that an external write was undone. Resource replacement must respect acknowledged release. See [application composition](/docs/concepts/application-composition) for ownership and [automated checks](/docs/concepts/automated-checks) for the integration evidence these guarantees need.
-
-The [reservation design example](/docs/concepts/capability-design) shows a domain operation composing pure rules with a storage service contract, shared by graphical and administrative callers. Its host can replace the storage provider while preserving the operation’s supported behavior and verifying the new integration.
-
-## Observe executed work
-
-Effect provides tracing, structured logging, and metrics. Configure export and a local destination at the host, then verify that people and agents can retrieve useful evidence. Installing the library alone does not establish observability. Use [runtime evidence](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability) to inspect operations, failures, and timing alongside the capability’s checks.
-
-Use Effect’s own OTLP exporter with [Maple Local](/docs/references/technologies/maple), the preferred local telemetry backend. Keep the destination configurable at the host.
+Use the [composition rules](/docs/concepts/application-composition) for capability/transport contracts and resource ownership. Use Effect's own tracing, logging, metrics, and OTLP export with [Maple Local](/docs/references/technologies/maple). Verify useful retrieval through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).

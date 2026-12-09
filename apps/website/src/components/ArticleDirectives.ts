@@ -3,7 +3,7 @@ import type { View } from "effect/ui";
 import { Markdown, type Html } from "effect/ui/html";
 import composition from "./Composition.module.css";
 import notes from "./Note.module.css";
-import diagram from "./ReservationComposition.module.css";
+import diagram from "./CapabilityDiagram.module.css";
 
 export const articleDirectives = {
   Anchor: Schema.Struct({ id: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9-]*$/)) }),
@@ -11,8 +11,8 @@ export const articleDirectives = {
   ScopeNote: Schema.Struct({}),
   ReadingPath: Schema.Struct({ summary: Schema.String }),
   Composition: Schema.Struct({ caption: Schema.String }),
-  ReservationDiagram: Schema.Struct({ caption: Schema.String }),
-  ReservationPart: Schema.Struct({
+  CapabilityDiagram: Schema.Struct({ caption: Schema.String }),
+  CapabilityPart: Schema.Struct({
     part: Schema.Literals([
       "host",
       "host-label",
@@ -24,7 +24,7 @@ export const articleDirectives = {
       "legend",
     ]),
   }),
-  ReservationConnector: Schema.Struct({ direct: Schema.optional(Schema.Literal("true")) }),
+  CapabilityConnector: Schema.Struct({ direct: Schema.optional(Schema.Literal("true")) }),
 } satisfies Markdown.IslandDefinitions;
 
 // The source owns captions, visible prose, link lists and diagram elements.
@@ -49,11 +49,11 @@ const views = {
     h.details.class("reading-path").children(h.summary(summary), content),
   Composition: (h, { caption }, content) =>
     h.figure.class(composition.composition).children(h.figcaption(caption), content),
-  ReservationDiagram: (h, { caption }, content) =>
+  CapabilityDiagram: (h, { caption }, content) =>
     h.figure.class(diagram.diagram).children(h.figcaption(caption), content),
-  ReservationPart: (h, { part }, content) =>
+  CapabilityPart: (h, { part }, content) =>
     h.div.class(diagram[part], part === "operation" ? diagram.node : undefined).children(content),
-  ReservationConnector: (h, { direct }, content) =>
+  CapabilityConnector: (h, { direct }, content) =>
     h.div
       .class(diagram.connector, direct ? diagram.direct : undefined)
       .children(h.span.attr("aria-hidden", "true").children("↓"), content),

@@ -17,12 +17,6 @@ related:
   - lefthook
 ---
 
-Oxfmt keeps mechanical style decisions out of reviews. `pnpm format` writes formatting changes directly, and `pnpm check` runs it automatically before linting, type checks, and tests. This website enables Oxfmt’s Astro support with `@astrojs/compiler-rs` so templates are formatted too.
+**Required:** Oxfmt as the shared formatter. `pnpm format` writes repairs; the root gate runs it before linting and normalizes safe lint fixes afterward. Review automatic changes before handoff.
 
-## When to use it
-
-**Start here.** Automatic formatting is required for maintained Stack projects. Use one formatter that covers the project’s source formats; an effective existing formatter can satisfy this convention.
-
-**Adoption trigger.** Add Oxfmt when the project needs a formatter and its file formats are supported. Configure `format` to write changes, and keep it in the root feedback loop rather than asking agents to correct style warnings manually.
-
-**Cost to own.** Own one configuration and deliberate migration churn; avoid overlapping formatters on the same files.
+Keep one configuration for maintained source and verify support for its formats. The documentation website uses Effect UI and TypeScript. Exact configuration belongs with each executable repository.

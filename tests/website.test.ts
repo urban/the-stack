@@ -3,6 +3,7 @@ import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { technologySchema, technologyHref } from "../apps/website/src/data/technologies";
+import { documentationRedirects } from "../apps/website/src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
 const technologyDirectory = new URL("../apps/website/src/content/technologies/", import.meta.url);
@@ -107,8 +108,8 @@ describe("public static site", () => {
     const composition = load(read("docs/concepts/application-composition.html"));
     expect(composition("figure figcaption").text().trim()).not.toBe("");
     expect(composition("figure ol > li").length).toBeGreaterThan(0);
-    const capability = load(read("docs/concepts/capability-design.html"));
-    expect(capability("figure figcaption").text()).toBe("One reservation operation, three callers");
+    const capability = load(read("docs/concepts/local-first-application.html"));
+    expect(capability("figure figcaption").text()).toBe("One notes capability, web and CLI");
     expect(capability("figure").text()).toContain("Requires the storage service contract");
   });
 
@@ -168,7 +169,10 @@ describe("public static site", () => {
     const overview = read("llms.txt");
     const docs = pages.filter(({ path }) => path.startsWith("docs/"));
     expect(files.filter((path) => path.endsWith(".md")).sort()).toEqual(
-      docs.map(({ route }) => `${route.slice(1)}.md`).sort(),
+      [
+        ...docs.map(({ route }) => `${route.slice(1)}.md`),
+        ...Object.keys(documentationRedirects).map((route) => `${route.slice(1)}.md`),
+      ].sort(),
     );
     for (const { route, $ } of docs) {
       const markdownPath = `${route}.md`;
@@ -187,13 +191,28 @@ describe("public static site", () => {
     expect(load(read("index.html"))("[data-markdown-actions]")).toHaveLength(0);
   });
 
+  test("retired pages redirect to their canonical owner and retain Markdown access", () => {
+    const overview = read("llms.txt");
+    for (const [previous, destination] of Object.entries(documentationRedirects)) {
+      const canonical = destination.split("#")[0];
+      const redirect = load(read(`${previous.slice(1)}.html`));
+      expect(redirect('meta[http-equiv="refresh"]').attr("content")).toBe(`0;url=${destination}`);
+      expect(redirect('link[rel="canonical"]').attr("href")).toBe(destination);
+      expect(redirect("a").attr("href")).toBe(destination);
+      expect(read(`${previous.slice(1)}.md`)).toBe(read(`${canonical.slice(1)}.md`));
+      expect(overview).not.toContain(`](${previous}.md)`);
+    }
+  });
+
   test("Markdown preserves generated components, reference metadata, and code blocks", () => {
     const composition = read("docs/concepts/application-composition.md");
     expect(composition).toContain("From a contract to a verified capability");
     expect(composition).toContain("Define the contract");
-    const reservation = read("docs/concepts/capability-design.md");
-    expect(reservation).toContain("One reservation operation, three callers");
-    expect(reservation).toContain("Requires the storage service contract");
+    const example = read("docs/concepts/local-first-application.md");
+    expect(example).toContain("One notes capability, web and CLI");
+    expect(example).toContain("Requires the storage service contract");
+    expect(example).toMatch(/```ts\n/);
+    expect(example).toContain("const createNote");
     const catalog = read("docs/references/technologies.md");
     for (const { slug, name, resources, principles: mappings, related } of technologies) {
       expect(catalog).toContain(`[${name}](`);

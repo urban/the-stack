@@ -1,80 +1,57 @@
 ---
-title: Automated checks and feedback
-description: Enforce capability boundaries and verify their guarantees through one feedback loop.
+title: Checks and feedback
+description: One gate and shared runtime evidence for people and agents.
 section: Concepts
-order: 7
+order: 4
 ---
 
-Build the responsibility model into the normal development path. Contracts make capabilities explicit; import checks protect their boundaries; behavioral checks establish promised outcomes. When a correction recurs, improve the model or the executable feedback so the next agent receives the same constraint automatically.
+Make the architecture observable and enforceable. Contracts explain supported behavior, import checks protect boundaries, tests verify outcomes, and traces expose executed work. Keep focused feedback close to the capability and run the full gate before commits and handoffs.
 
 ## Choose the check that matches the failure
 
-| Check                    | Useful for                                                         |
-| ------------------------ | ------------------------------------------------------------------ |
-| Strict TypeScript        | Invalid data shapes, missing cases, incompatible contracts.        |
-| Effect-aware diagnostics | Lost work, missing services, unsafe error/context handling.        |
-| Type-aware linting       | Recurring code patterns and enforceable architectural conventions. |
-| Behavior tests           | Outcomes, limits, failure handling, and cleanup.                   |
-| Browser checks           | Navigation, focus, layout, and behavior in the actual browser.     |
+| Check                                    | Useful for                                                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Strict TypeScript and Effect diagnostics | Incompatible contracts, missing requirements, floating work, and unsafe error/context handling. |
+| Type-aware linting and anti-slop         | Recurring source mistakes and supported architectural rules.                                    |
+| Pure and property tests                  | Domain rules, invariants, and transition properties.                                            |
+| Controlled service tests                 | Failure handling, ordering, deadlines, cancellation, and cleanup obligations.                   |
+| Story, Scene, and Play                   | UI transitions, rendered interactions, and composed runtime behavior.                           |
+| Real integration/browser tests           | Persistence, actual process release, navigation, focus, and accessibility.                      |
 
-Use each check for the property it establishes. Compilation checks compatible types; behavior and integration checks establish the relevant execution guarantees. A build that only transpiles does not establish either.
+Use Vitest and Effect-aware helpers as the shared application test path. Use Effect UI's test modalities for their assigned responsibilities and Playwright through Vitest Browser Mode for browser guarantees. Use Effect's schema-derived Arbitrary for generated cases where invariants benefit from them. Avoid module mocks that conceal dependencies; supply controlled service implementations through production contracts.
 
-## Design verification with capability ownership
+## Verify the promises at their owner
 
-For each capability, identify its supported guarantees, the evidence that establishes them, and the owner of that verification. A package may need several focused tasks for rules, service behavior, interactions, and integration. One broad verification task can make unrelated work part of every development loop, even when the code has clear boundaries.
+Give each capability focused checks for its guarantees. A controlled service should expose the readiness, progress, failures, completion order, and release acknowledgment its consumers need. Shared contract scenarios compare substitutable implementations; real-provider evidence establishes properties a substitute cannot prove.
 
-Production and consumer tests use the same supported contracts with explicitly supplied live or testing implementations. Controlled implementations should expose the readiness, progress, failures, completion order, and interruption behavior needed to test consumers meaningfully. Fixtures must never become an implicit production fallback.
+For the notes application, verify shared title rules through UI/RPC and CLI, revision conflicts, migrations, transaction rollback, and persistence after reopening. Use temporary file-backed SQLite for database evidence. Test lock/busy handling and migration readiness when separate hosts share a file.
 
-Retain separate evidence for guarantees a substitute cannot establish. A controlled service can show that a consumer waits for cleanup acknowledgment; it cannot prove that a real process released a device. Real-provider, browser, process, and device checks remain necessary where the contract depends on them. Shared contract scenarios can test live and testing implementations for consistent behavior without replacing those integration checks.
+Exercise difficult boundaries deliberately:
 
-Verification follows dependencies as well as textual edits. A small contract change can affect many consumers; a private implementation change may need a narrower set of checks. The [reservation design example](/docs/concepts/capability-design) connects verification to the guarantees and responsibilities of each part.
+- Wait for explicit readiness before advancing controlled time; a clock change does not establish that I/O reached the intended milestone.
+- Hold a result, change the selected note, then deliver it. The new draft stays unchanged.
+- Accept a write but withhold acknowledgment. Expire the response deadline and verify reconciliation rather than blind repetition.
+- Block release, request cancellation, and attempt replacement. The new owner waits for completed cleanup.
 
-### Control milestones, time, and completion order
-
-For the reservation editor, test the supported interaction with controlled storage behind the production service contract:
-
-1. **Establish readiness.** Wait for an explicit signal that the operation reached the storage request. Let the test hold acceptance and response delivery separately. An arbitrary sleep or an advanced clock does not prove that I/O reached this milestone.
-2. **Deliver a late result.** Submit a change for reservation A, hold its response, and switch the editor to reservation B. Accept A’s change and then deliver its response. Assert that B’s draft and pending state stay unchanged, while the accepted outcome remains associated with A and its operation identity.
-3. **Exercise uncertainty.** In a separate scenario, accept the write but withhold acknowledgment. Once the response deadline is registered, advance controlled time to expire it. Assert an uncertain outcome and reconciliation using the original operation identity. A timeout or dismissal cannot establish that an accepted change was undone.
-4. **Check owned cleanup.** Where a capability owns an exclusive resource, block its finalizer, request cancellation, and request a replacement. Assert that replacement cannot acquire the resource until cleanup is acknowledged; release the finalizer and then observe acquisition. A cancellation request alone is insufficient.
-
-State expected outcomes from the contract before writing the assertions. Keep these checks focused on observable behavior rather than private actor events. Controlled implementations establish how consumers handle these situations; real storage and host/browser checks still establish persistence, actual resource release, and view synchronization.
+A shared contract change needs affected-consumer checks. A private provider change can use focused verification during iteration while retaining the full gate at handoff.
 
 ## Make runtime evidence part of the capability
 
-Build useful evidence into operational work from the first runnable slice. Give operations stable product names, correlate related work, and record outcomes, failures, and relevant timing. Keep the host responsible for configuring collection and a retrieval path that people and agents can use.
+Instrument meaningful operations with stable product names, spans, outcomes, failures, and timing. Correlate UI Commands, RPC calls, and backend work. The host configures Effect's OTLP export to Maple Local; people use its dashboard and agents retrieve structured evidence from the same local store.
 
-Telemetry is the emitted traces, logs, and metrics. Observability is the ability to answer useful questions from that evidence. Provide a human-readable view and structured queries so a person and an agent can follow the same operation. OpenTelemetry supports portable instrumentation and export while the host chooses the storage and viewing tools.
-
-Scope collection and retrieval to the intended project, user, and operation. Record only the context needed to diagnose behavior; exclude credentials and unnecessary personal content, and apply the host’s access and retention policy. Verify that correlation helps find the relevant operation without exposing another user’s data.
-
-Verify retrieval with an actual operation and an expected failure. A tracing library alone does not establish that useful evidence is recorded or accessible. Runtime evidence explains an execution; contract tests and integration checks still establish the required guarantees.
-
-Use the evidence to form an explanation, make a bounded change, and compare a fresh run. Distinguish what was observed from what was inferred.
-
-## Distinguish selection, filtering, and caching
-
-| Mechanism          | Responsibility                                                      |
-| ------------------ | ------------------------------------------------------------------- |
-| Affected selection | Choose which tasks a change requires, including affected consumers. |
-| Runner filtering   | Narrow work inside a selected task.                                 |
-| Caching            | Reuse results for declared inputs.                                  |
-
-None establishes that the others are correct. Filtering by a changed filename can miss affected consumers, and a cache hit cannot prove that the required task was selected. Audit source dependencies, shared configuration, environment inputs, toolchains, and generated prerequisites before trusting reused evidence. Record selected, executed, and reused tasks separately.
-
-Keep a trustworthy fresh full-run fallback that bypasses cached results. Validate selection and invalidation with representative changes before relying on them. [Turborepo](/docs/references/technologies/turborepo) can coordinate a task graph when justified; adding it does not establish that the graph or cache inputs are complete.
+Demonstrate the feedback loop on a real operation and expected failure: retrieve the trace, form an explanation, make a bounded change, and compare a fresh run. Keep evidence scoped to the intended project/user, exclude secrets and unnecessary personal data, and apply retention and access policies. A configured exporter alone does not prove useful retrieval. Runtime evidence explains an execution; tests still establish supported guarantees.
 
 ## One command owns the feedback loop
 
-Every Stack project has a root `pnpm check` script. It runs the same named scripts for people, agents, commit hooks, and CI:
+Every maintained Stack project has the same root scripts:
 
-| Script           | Required behavior                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `pnpm format`    | Write consistent formatting directly to source files.                                                                    |
-| `pnpm lint`      | Apply safe automatic fixes, then fail on unresolved type-aware lint violations. Normalize the formatting of those fixes. |
-| `pnpm typecheck` | Run strict compiler checks and any framework or Effect diagnostics required by the project.                              |
-| `pnpm test`      | Run the project’s automated tests and required build or integration prerequisites.                                       |
-| `pnpm check`     | Run format, lint, typecheck, and test in sequence. Stop on failure.                                                      |
+| Script           | Required behavior                                                                 |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `pnpm format`    | Write Oxfmt repairs.                                                              |
+| `pnpm lint`      | Apply safe type-aware fixes, normalize formatting, and fail on unresolved errors. |
+| `pnpm typecheck` | Check every owned tsconfig with the supported TSRS/Effect toolchain.              |
+| `pnpm test`      | Run required behavior, integration, and browser checks with their prerequisites.  |
+| `pnpm check`     | Run the four stages in sequence and stop on failure.                              |
 
 ```json
 {
@@ -84,74 +61,27 @@ Every Stack project has a root `pnpm check` script. It runs the same named scrip
 }
 ```
 
-Formatting writes changes by default. Linting attempts safe repairs before reporting what remains. Do not send an agent a list of formatting warnings it can resolve mechanically. Type errors, unresolved lint violations, and failing tests still return a nonzero exit code. Avoid automatic lint suggestions or dangerous fixes that can change behavior.
+Lefthook runs that gate before commits; CI runs the same gate and rejects unapplied automatic repairs. Preserve partial staging: add repairs only to already-staged paths and stop on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result. Protect the branch with a required CI status where supported.
 
-1. The agent makes a focused change and runs `pnpm check`.
-2. Formatting and safe lint fixes repair mechanical issues.
-3. Remaining failures give the agent concrete feedback to act on.
-4. The agent corrects its work, inspects the resulting diff, and repeats the gate.
-5. Review assesses the behavior and the checks’ coverage.
-
-Run individual scripts during development for a shorter loop. Run the complete gate before a commit or handoff.
-
-### Use the Rust checker in fast mode
-
-Prefer [tsrs](/docs/references/technologies/tsrs) for TypeScript checking and
-Oxlint's type-aware backend. This repository runs `tsrs --noEmit --fast` for
-both the root tooling/test program and the website program. Its lint script uses
-`TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware`,
-with safe fixes and formatting normalization. Keep the standalone checks:
-`--type-check` in lint reports selected-file diagnostics, not complete tsconfig
-coverage. Retain framework-specific checks where a project needs them.
-
-Fast mode preserves configured strictness but can change diagnostics and exit
-status in recursive-type and checking-order cases. Use `--fast false` to
-investigate compiler differences and `TSRS_FAST=0` for the lint backend.
-These comparison runs stay outside the normal fast loop. Measure time and peak
-memory on the project before claiming a gain.
-
-Pin a published mutually supported tsrs/Effect/Oxlint combination. The TSRS
-reference records this repository's approved temporary prerelease/version
-exception and its revisit condition. Correctness errors remain blocking;
-Effect idiom and migration warnings remain advisory.
-
-## Enforce the loop with Lefthook and CI
-
-[Lefthook](/docs/references/technologies/lefthook) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
-
-This website installs Lefthook through `prepare` and stages repairs to already-staged paths after the gate passes. Lefthook temporarily hides unstaged edits in partially staged files and restores them afterward. Unrelated edits remain outside the commit. Conflicts during restoration must stop the commit for review. Formatting may also update other maintained source files; those changes remain unstaged for review.
-
-CI runs the same writing command and fails if it leaves tracked changes, so missing automatic repairs cannot pass silently. It also catches failures when a local hook was not installed or was bypassed. Agents must not bypass hooks, disable rules, weaken tests, or suppress failures to obtain a passing result. Project instructions communicate that rule; local Git hooks alone cannot prevent every bypass. Protect the target branch with a required CI status where the host supports it.
-
-The website’s gate includes Rust-backed type-aware Oxlint with Effect rules,
-full root and website tsrs checks, a production build, static acceptance tests,
-and Playwright browser and accessibility tests. Effect UI renders the static
-site through Vite; the only published client script is the documentation
-Markdown clipboard control.
-
-## Prove the check works
-
-Do not count an installed plugin as enforcement. Introduce a representative violation, confirm that the real command fails, correct it, and confirm that it passes. Keep those fixtures when they protect a meaningful rule.
-
-A check that accepts everything provides false confidence. A rule that rejects valid work too often encourages avoidance. Keep exceptions narrow, explain the reason, and revisit them.
+Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. The reference implementation will own runnable configuration and pins; this website's development commands and selected versions live in its repository README.
 
 ## Enforce supported architectural boundaries
 
-Make checks match the intended public boundaries:
+Reject forbidden imports, including those reached through relative paths, re-exports, and indirect dependencies:
 
-- Contract and testing entries remain safe through their transitive dependency closure, without loading native or platform implementations.
-- Lower capabilities do not import higher workflows or presentation internals.
-- Consumers use supported exports rather than private controllers.
-- Concrete provider selection stays at designated composition roots.
+- Core cannot import hosts, SQLite implementations, or UI internals.
+- Browser-consumed protocol exports cannot load platform code or initialize live providers.
+- Consumers use supported contracts and exports; only designated hosts select concrete providers.
+- Contract and testing entries remain safe independently of provider initialization.
 
-Dependency checks account for re-exports and indirect imports. Check the supported entries of a cohesive capability so contract, live, and testing responsibilities can share a package without exposing provider initialization to consumers.
+Prove both sides: representative forbidden arrangements fail and supported arrangements pass. An installed checker is not evidence that a rule runs. Keep exceptions narrow and justified. Anti-slop remains prescribed; its canonical implementation, provenance, and rule tests belong in the forthcoming `the-stack-mono/tools/anti-slop` rather than a duplicated docs snapshot.
 
-Prove both sides of a rule: a forbidden import fails, and a legitimate supported arrangement passes. Do not use false metadata, blanket exceptions, or label every caller a composition root to satisfy the checker. Platform-specific rules, such as renderer isolation in a desktop application, remain project adaptations.
+## Keep iteration fast without losing coverage
 
-These are application design and enforcement criteria. The website does not distribute an application boundary checker or install these rules in a reader’s project.
+Use focused tasks during development. Distinguish affected-task selection, filtering within a task, and reuse of cached results. Shared contracts, configuration, toolchains, generated prerequisites, and environment inputs affect what must run. Validate selection/invalidation before relying on them and retain a fresh full-run fallback. Direct package scripts are the baseline; add task coordination only for a demonstrated execution or caching need.
 
-## The Stack’s target baseline
+Compare representative changes at equivalent confidence, including diagnosis, corrections, review, and integration evidence. Faster commands, more packages, and passing types alone do not establish an architectural improvement.
 
-Target application projects use strict TypeScript, Effect-aware feedback, compatible type-aware Oxlint, and the generic and Effect-specific anti-slop rule policy. Automatic formatting, safe lint fixes, Lefthook, and the root script convention are required. Use one formatter that covers the maintained source formats; this website uses Oxfmt with Astro support. Optional tools should address a concrete gap.
+## Evaluate probabilistic providers
 
-This website implements its own feedback loop. Packaged application configurations and installers remain deferred. Reading the site does not install enforcement in another project, and passing checks does not remove the need for review.
+When adding model integration, keep versioned evaluation inputs and explicit quality criteria with the capability. Compare model/prompt versions on useful outputs, failures, latency, and relevant resource cost. Schema compatibility alone cannot establish output quality. Real subprocess lifecycle checks and controlled consumer tests remain separate evidence.

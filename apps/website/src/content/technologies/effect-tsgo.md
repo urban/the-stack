@@ -21,23 +21,13 @@ related:
   - tsrs
   - effect
   - oxlint
-  - effect-language-service
 catalog:
   order: 5
   slugs:
     - effect-tsgo
-    - effect-language-service
-  role: Required Effect-aware feedback for TypeScript, with a legacy language-service alternative.
+  role: Effect-aware diagnostics in the editor and type-aware gate through the supported Rust backend.
 ---
 
-Wraps native TypeScript, TSRS and Oxlint with Effect diagnostics, quick fixes and refactors. Every Effect application in The Stack applies this quality baseline in its root gate and editor; use its supported Rust tsrs backend with fast mode.
+**Required:** Effect-aware diagnostics in the editor and root gate. Use the supported Rust TSRS/Oxlint integration, upstream recommended rules, and explicit safety overrides. Keep floating work, lost Promise work, missing requirements, and unsafe error/context handling blocking; keep migration/style advice advisory.
 
-Use recommended rules with deliberate safety overrides. Apply safe repairs automatically and keep unresolved correctness diagnostics blocking. Verify that incorrect examples fail and their corrected forms pass. Resolve compatible compiler and plugin releases before adoption. Use an explicit `--tsrs-lint=<pinned-version>` with `TSRS_FAST=1` so linting retains Effect diagnostics on Rust. The [TSRS reference](/docs/references/technologies/tsrs) records the current prerelease/version exception.
-
-## When to use it
-
-**Start here.** Keep equivalent existing diagnostics only when they enforce the full Stack baseline; prefer its supported Rust tsrs backend with fast mode.
-
-**Adoption trigger.** Required for every Stack project: extend recommended with the bundled safety rules, preserving framework and test coverage.
-
-**Cost to own.** Verify published versions, schema, rule severities and failing exit codes; document scoped exceptions.
+Verify rule names, severities, file coverage, and failing exit codes against the selected release. Prove representative mistakes fail and their corrections pass. Use the [TSRS compatibility policy](/docs/references/technologies/tsrs); the forthcoming reference repository will own the executable configuration and pins.
