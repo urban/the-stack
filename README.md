@@ -41,7 +41,7 @@ on docs pages.
 ```sh
 pnpm format        # write formatting fixes
 pnpm lint          # safe type-aware lint fixes and TypeScript compiler diagnostics
-pnpm typecheck     # strict TypeScript diagnostics for the website
+pnpm typecheck     # Rust fast-mode checks for root tooling/tests and the website
 pnpm test          # build, tooling/static acceptance tests, and browser tests
 pnpm check         # format -> lint -> typecheck -> test
 pnpm build         # static output in apps/website/dist/
@@ -132,9 +132,26 @@ Navigation and page controls are excluded. `/llms.txt` lists the Markdown versio
 of every docs page, including individual technology references. The homepage has
 no Markdown version or copy controls.
 
-Oxlint and oxlint-tsgolint enforce type-aware rules and compiler diagnostics for
-maintained JavaScript and TypeScript. The website's own TypeScript check runs
-`tsc --noEmit` with strict settings. Generated files, dependencies, and separate
+Oxlint uses the Effect-patched Rust tsrs backend for type-aware rules and
+compiler diagnostics. `pnpm lint` selects it explicitly with
+`TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware`.
+The recommended Effect preset and safety overrides enforce floating Effects,
+unsafe error/context casts, lost Promise work, and missing requirements.
+Correctness errors block the gate; Effect idiom/migration warnings stay advisory.
+Existing TypeScript rules retain their error severities.
+
+`pnpm typecheck` runs `tsrs --noEmit --fast` against both root and website
+programs with strict settings. Lint-selected compiler diagnostics do not replace
+these full tsconfig checks. `tests/tsrs.test.ts` verifies rejection and acceptance
+through the configured Rust backend, plus both compiler scopes.
+
+The temporary prerelease/version exception selects `@effect/tsgo` **0.74.2**,
+tsrs **7.1.0-beta.tsrs6**, and Oxlint **1.95.0**, the newest published mutually
+supported combination checked December 8, 2026. The wrapper does not support
+tsrs **7.1.0-rc.2** or Oxlint **1.97.0** yet. Revisit these pins when its published
+support table advances. TypeScript **7.0.2** stays for editor/API tooling;
+the normal gate uses Rust and has no `oxlint-tsgolint` dependency. See the
+[TSRS reference](apps/website/src/content/technologies/tsrs.md). Generated files, dependencies, and separate
 design mockups are excluded from formatting and linting.
 
 ## Publication

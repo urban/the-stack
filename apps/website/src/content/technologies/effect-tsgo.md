@@ -18,6 +18,7 @@ resources:
     description: Understand the quality policy and how to prove that checks catch mistakes.
 related:
   - typescript
+  - tsrs
   - effect
   - oxlint
   - effect-language-service
@@ -29,13 +30,13 @@ catalog:
   role: Required Effect-aware feedback for TypeScript, with a legacy language-service alternative.
 ---
 
-Wraps native TypeScript, TSRS and Oxlint with Effect diagnostics, quick fixes and refactors. Every Effect application in The Stack applies this quality baseline in its root gate and editor; TSRS remains a separate performance evaluation.
+Wraps native TypeScript, TSRS and Oxlint with Effect diagnostics, quick fixes and refactors. Every Effect application in The Stack applies this quality baseline in its root gate and editor; use its supported Rust tsrs backend with fast mode.
 
-Use recommended rules with deliberate safety overrides. Apply safe repairs automatically and keep unresolved correctness diagnostics blocking. Verify that incorrect examples fail and their corrected forms pass. Resolve compatible compiler and plugin releases before adoption.
+Use recommended rules with deliberate safety overrides. Apply safe repairs automatically and keep unresolved correctness diagnostics blocking. Verify that incorrect examples fail and their corrected forms pass. Resolve compatible compiler and plugin releases before adoption. Use an explicit `--tsrs-lint=<pinned-version>` with `TSRS_FAST=1` so linting retains Effect diagnostics on Rust. The [TSRS reference](/docs/references/technologies/tsrs) records the current prerelease/version exception.
 
 ## When to use it
 
-**Start here.** Keep equivalent existing diagnostics only when they enforce the full Stack baseline; TSRS is a separate performance evaluation.
+**Start here.** Keep equivalent existing diagnostics only when they enforce the full Stack baseline; prefer its supported Rust tsrs backend with fast mode.
 
 **Adoption trigger.** Required for every Stack project: extend recommended with the bundled safety rules, preserving framework and test coverage.
 

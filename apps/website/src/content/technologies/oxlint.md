@@ -13,6 +13,7 @@ resources:
     description: Understand the extra type information and setup requirements.
 related:
   - effect-tsgo
+  - tsrs
   - oxfmt
   - anti-slop
   - lefthook
@@ -27,7 +28,16 @@ catalog:
 
 Oxlint provides The Stack’s required type-aware lint gate. `pnpm lint` applies safe fixes first, fails on unresolved diagnostics, and normalizes the formatting of repaired files. `pnpm check` includes it alongside strict compiler checks and tests.
 
-Target Effect applications also require compatible Effect diagnostics. This static website uses Oxlint with oxlint-tsgolint, plus TypeScript and Astro diagnostics. It does not install Effect to lint a site that does not use it. Formatting is repaired automatically; unresolved lint failures block the gate. A packaged application preset remains outside this release.
+Target Effect applications also require compatible Effect diagnostics. This
+website uses the Effect-patched [tsrs backend](/docs/references/technologies/tsrs)
+with `TSRS_FAST=1` and an explicit `--tsrs-lint` version. The recommended Effect
+preset plus safety overrides keep correctness errors blocking while idiom and
+migration warnings remain advisory. Existing TypeScript rules stay at error.
+
+Keep separate `tsrs --noEmit --fast` checks for every owned tsconfig: lint
+selection can omit files even with `--type-check`. Formatting is repaired
+automatically; unresolved errors block the gate. A packaged application preset
+remains outside this release.
 
 ## When to use it
 

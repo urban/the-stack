@@ -94,6 +94,27 @@ Formatting writes changes by default. Linting attempts safe repairs before repor
 
 Run individual scripts during development for a shorter loop. Run the complete gate before a commit or handoff.
 
+### Use the Rust checker in fast mode
+
+Prefer [tsrs](/docs/references/technologies/tsrs) for TypeScript checking and
+Oxlint's type-aware backend. This repository runs `tsrs --noEmit --fast` for
+both the root tooling/test program and the website program. Its lint script uses
+`TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware`,
+with safe fixes and formatting normalization. Keep the standalone checks:
+`--type-check` in lint reports selected-file diagnostics, not complete tsconfig
+coverage. Retain framework-specific checks where a project needs them.
+
+Fast mode preserves configured strictness but can change diagnostics and exit
+status in recursive-type and checking-order cases. Use `--fast false` to
+investigate compiler differences and `TSRS_FAST=0` for the lint backend.
+These comparison runs stay outside the normal fast loop. Measure time and peak
+memory on the project before claiming a gain.
+
+Pin a published mutually supported tsrs/Effect/Oxlint combination. The TSRS
+reference records this repository's approved temporary prerelease/version
+exception and its revisit condition. Correctness errors remain blocking;
+Effect idiom and migration warnings remain advisory.
+
 ## Enforce the loop with Lefthook and CI
 
 [Lefthook](/docs/references/technologies/lefthook) is required in every Stack project. Install its Git hooks during project setup and run `pnpm check` from `pre-commit`. A failed check blocks the commit. Add automatic repairs back only to files already staged; never stage unrelated work just because checks ran.
@@ -102,7 +123,11 @@ This website installs Lefthook through `prepare` and stages repairs to already-s
 
 CI runs the same writing command and fails if it leaves tracked changes, so missing automatic repairs cannot pass silently. It also catches failures when a local hook was not installed or was bypassed. Agents must not bypass hooks, disable rules, weaken tests, or suppress failures to obtain a passing result. Project instructions communicate that rule; local Git hooks alone cannot prevent every bypass. Protect the target branch with a required CI status where the host supports it.
 
-The website’s gate includes type-aware Oxlint, root TypeScript checks, Astro diagnostics, a production build, static acceptance tests, and Playwright browser and accessibility tests. Oxlint does not yet lint Astro templates; Astro diagnostics and browser checks cover framework-specific behavior. The static website does not use Effect, so it does not install Effect diagnostics solely for this gate.
+The website’s gate includes Rust-backed type-aware Oxlint with Effect rules,
+full root and website tsrs checks, a production build, static acceptance tests,
+and Playwright browser and accessibility tests. Effect UI renders the static
+site through Vite; the only published client script is the documentation
+Markdown clipboard control.
 
 ## Prove the check works
 

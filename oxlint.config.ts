@@ -1,9 +1,11 @@
+import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
+  extends: [recommended],
   plugins: ["typescript", "unicorn", "oxc"],
   categories: { correctness: "error" },
-  options: { typeAware: true, typeCheck: true, denyWarnings: true },
+  options: { typeAware: true, typeCheck: true, denyWarnings: false },
   env: { builtin: true, node: true, browser: true },
   ignorePatterns: [
     "**/node_modules/**",
@@ -14,6 +16,21 @@ export default defineConfig({
     "design/**",
   ],
   rules: {
+    "effecttsgo/unsafe-effect-type-assertion": "error",
+    "effecttsgo/any-unknown-in-error-context": "error",
+    "effecttsgo/promise-in-effect-success": "error",
+    "effecttsgo/run-effect-inside-effect": "error",
+    "effecttsgo/floating-effect": "error",
+    "effecttsgo/floating-effect-in-vitest": "error",
+    "effecttsgo/effect-fn-implicit-any": "error",
+    "effecttsgo/missing-effect-context": "error",
+    "effecttsgo/missing-effect-error": "error",
+    "effecttsgo/missing-layer-context": "error",
+    "effecttsgo/effect-try-without-catch": "warn",
+    "effecttsgo/global-json-in-effect": "warn",
+    "effecttsgo/leaking-requirements": "warn",
+    "effecttsgo/strict-effect-provide": "warn",
+
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",

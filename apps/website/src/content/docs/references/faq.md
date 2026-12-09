@@ -19,7 +19,7 @@ No. Strict TypeScript, Effect, workspaces, and the type-aware quality baseline a
 
 ## What should pnpm check do?
 
-Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` in sequence. Formatting writes changes. Linting applies safe automatic fixes and fails on unresolved issues. Lefthook runs the same gate before commits, and CI runs it again. This website implements that convention with TypeScript, Astro diagnostics, Oxlint, Oxfmt, static acceptance tests, and browser tests. See [automated checks and feedback](/docs/concepts/automated-checks).
+Run `pnpm format`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` in sequence. Formatting writes changes. Linting applies safe automatic fixes and fails on unresolved issues. Lefthook runs the same gate before commits, and CI runs it again. This website implements that convention with Rust tsrs fast-mode checks, Effect-aware Oxlint on the Rust backend, Oxfmt, static acceptance tests, and browser tests. See [automated checks and feedback](/docs/concepts/automated-checks).
 
 ## Why Effect?
 

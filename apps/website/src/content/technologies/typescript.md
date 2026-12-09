@@ -21,16 +21,18 @@ resources:
 related:
   - effect
   - effect-tsgo
+  - tsrs
 catalog:
   order: 1
   slugs:
     - typescript
-  role: Strict types describe valid data.
+    - tsrs
+  role: Strict TypeScript describes valid data; TSRS checks it in Rust with fast mode.
 ---
 
 Use discriminated unions and precise function signatures to express valid possibilities before execution. Validate external input with runtime schemas and assert internal invariants. Test the boundary between valid and invalid data; static types alone cannot establish runtime correctness.
 
-TypeScript 7 describes the compiler generation, not a version ceiling. Resolve the latest stable compiler at execution time and investigate diagnostics migrations rather than silently retaining an older major. Transpilation alone is not a type-checking gate.
+TypeScript 7 describes the compiler generation, not a version ceiling. Resolve the latest stable compiler at execution time and investigate diagnostics migrations rather than silently retaining an older major. Transpilation alone is not a type-checking gate. Prefer [tsrs fast mode](/docs/references/technologies/tsrs) for full-program checking, with a supported Effect/Oxlint combination and the documented temporary compatibility exception.
 
 ## When to use it
 

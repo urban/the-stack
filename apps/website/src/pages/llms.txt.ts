@@ -47,6 +47,8 @@ Give people and agents access to the same local evidence through human-readable 
 
 Wait for explicit readiness or progress signals before advancing controlled time; a clock change does not prove I/O reached a milestone. Test late results after a target change, accepted writes with lost acknowledgments, and acknowledged cleanup before exclusive-resource replacement. Scope runtime evidence and retrieval to the intended project, user, and operation; exclude credentials and unnecessary personal content and respect host access and retention policies.
 
+Prefer tsrs --noEmit --fast for every owned tsconfig and the Effect-patched Rust backend for type-aware linting, with TSRS_FAST=1 and an explicit supported --tsrs-lint version. Pin a published mutually supported toolchain and record any prerelease/version exception. Lint-selected type checking does not replace full-program checks.
+
 Use focused checks during iteration, then pass the complete pnpm check before commits or handoffs. It runs pnpm format, pnpm lint, pnpm typecheck, and pnpm test in sequence. Formatting writes repairs; linting applies safe fixes and fails on unresolved issues. Review automatic edits, correct failures, and rerun the gate. Lefthook and CI run the same gate. Never bypass hooks, weaken checks, or suppress failures to obtain a passing result. Keep a trustworthy fresh full-run fallback when using task selection or caching.
 
 Review independent understanding, actual reuse, bounded provider replacement, and time to trustworthy confidence. Passing types alone does not prove behavioral compatibility. More interfaces, packages, passing tests, or cache hits do not establish architectural success.

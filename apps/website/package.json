@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "tsc --noEmit"
+    "check": "tsrs --noEmit --fast -p tsconfig.json"
   },
   "dependencies": {
     "effect": "4.2.1",
