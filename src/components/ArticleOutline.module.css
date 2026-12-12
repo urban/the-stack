@@ -26,11 +26,38 @@
 @supports selector(a:target-current) {
   .article-outline[data-variant="rail"] a:target-current {
     color: var(--accent);
-    border-left: 2px solid var(--accent);
-    margin-left: -1px;
-    padding-left: 14px;
-    font-weight: 600;
-    background: var(--accent-soft);
+    box-shadow: -1px 0 var(--accent);
+  }
+
+  @supports (top: anchor(top)) and (height: anchor-size(height)) {
+    .article-outline[data-variant="rail"] ul {
+      position: relative;
+    }
+
+    .article-outline[data-variant="rail"] a:target-current {
+      anchor-name: --outline-current;
+      box-shadow: none;
+    }
+
+    .article-outline[data-variant="rail"] ul::after {
+      content: "";
+      position: absolute;
+      position-anchor: --outline-current;
+      top: anchor(top, 0px);
+      height: anchor-size(height, 0px);
+      left: -1px;
+      width: 2px;
+      background: var(--accent);
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .article-outline[data-variant="rail"] ul::after {
+        transition:
+          top 200ms ease-out,
+          height 200ms ease-out;
+      }
+    }
   }
 }
 

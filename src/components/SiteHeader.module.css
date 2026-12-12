@@ -26,13 +26,14 @@
   display: flex;
   position: relative;
   gap: 24px;
+  padding-inline-start: 24px;
   font-size: 13px;
 }
 
 .primary-nav::before {
   content: "";
   position: absolute;
-  left: -24px;
+  left: -1px;
   top: 50%;
   transform: translateY(-50%);
   height: 22px;
@@ -84,6 +85,7 @@
   }
 
   .primary-nav {
+    padding-inline-start: 0;
     font-size: 12px;
   }
 

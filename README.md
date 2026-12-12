@@ -1,20 +1,39 @@
 # The Stack
 
 An Effect-first blueprint for building local-first applications with agents.
-This repository owns the documentation website: architectural policy, rationale,
-technology roles, and the agent-readable overview at `/llms.txt`.
+This repository builds the public documentation site. It explains the
+architecture, technology choices, and development practices, and publishes
+Markdown versions of the docs and an agent-readable index at `/llms.txt`.
 
-The separate **`the-stack-mono` reference implementation is forthcoming**. It owns
-working code, dependency pins, setup, configuration, canonical `tools/anti-slop`,
-and verification. Its standard layout uses `apps/web`, `apps/server`, `apps/cli`,
-`packages/core`, and `packages/db-sqlite`. Do not describe it as runnable until a
-clean checkout can install, pass its gate, run the notes application, and expose
-useful runtime evidence. There is no public implementation link yet.
+## Reference implementation
 
-## Development
+The runnable notes example lives in the private `the-stack-mono` pnpm workspace.
+The Effect UI browser app (`apps/web`) calls a local Node RPC server
+(`apps/server`). The server and Effect CLI (`apps/cli`) use the same domain
+operations (`packages/core`) and can share a SQLite database (`packages/db-sqlite`).
+The example demonstrates typed revision conflicts, preserved drafts, and local
+tracing with Effect's OTLP exporter. See [the reference repository](https://github.com/urban/the-stack-mono).
 
-Use Node **26.13.0** from `.node-version` and pnpm **12.18.0** from `packageManager`.
-These are the selected build tools, not a claim that they are the latest releases.
+The reference repository holds the application code, setup, exact dependency
+pins, and verification. In that checkout, follow its README to install
+dependencies and Chromium, then use `pnpm dev` to open the notes app, `pnpm notes`
+for CLI commands, and `pnpm check` to verify the workspace. Its tests cover
+shared operations, real SQLite and RPC/CLI integration, telemetry, and browser
+behavior.
+
+The reference's type-aware Oxlint config extends `@cloudflare/oxlint-config`
+and the recommended Effect preset. Cloudflare and the Vite team maintain the
+shared preset, which replaced the reference's vendored `tools/anti-slop` plugin.
+See the [shared preset](https://github.com/cloudflare/oxlint-config) and the
+[upstream anti-slop guidance](https://github.com/dmmulroy/anti-slop#readme).
+
+The migration is in local commit `80f9a70` of `the-stack-mono`. The linked GitHub
+`main` branch still contains the original lint setup.
+
+## Website development
+
+Use Node **26.13.0** from [`.node-version`](.node-version) and pnpm **12.18.0**
+from [`package.json`](package.json).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -26,8 +45,7 @@ Open the local URL printed by Vite, normally `http://localhost:4321`.
 
 ### Inspect the Markdown copy action
 
-1. In Chromium 159 (the version installed by the repository’s Playwright command),
-   open `http://localhost:4321/docs/introduction` and click
+1. In Chromium, open `http://localhost:4321/docs/introduction` and click
    **Copy as Markdown**.
 2. Click **Open the Effect UI inspector** in the lower-right corner. Under
    **Messages**, select `Pressed` and look at **Model** for the change from
@@ -67,8 +85,8 @@ to obtain a passing result. The CI workflow runs the same gate and rejects any
 tracked changes left by automatic fixes. Configure its status as required in the
 Git host's branch protection to enforce it remotely.
 
-Browser acceptance checks use Playwright and axe. To run just that suite after
-installing Chromium, use:
+Browser acceptance checks use Playwright and axe. To build the site and run the
+browser suite after installing Chromium, use:
 
 ```sh
 pnpm test:browser
@@ -84,12 +102,13 @@ retain browser traces. Open the report with `pnpm exec playwright show-report`.
 Generated reports and artifacts stay in ignored `playwright-report/` and
 `test-results/` directories.
 
-`pnpm test` runs the generated-file tests in `tests/website.test.ts` with Vitest.
-These check metadata, every internal link and fragment, documentation navigation,
-and rendered Markdown directives and catalog content without launching a browser. The client-script
-check permits only the docs Markdown clipboard control and rejects scripts on
-other pages. Both website suites discover pages from the production build through
-`tests/site.ts`. The browser suite also captures screenshots for manual review.
+`pnpm test` builds the site, runs the Vitest checks with `pnpm test:static`, and
+runs the Playwright suite. The generated-file tests in `tests/website.test.ts`
+check metadata, internal links and fragments, documentation navigation, and
+rendered Markdown directives and catalog content without launching a browser.
+The client-script check permits only the docs Markdown clipboard control and
+rejects scripts on other pages. Both suites discover pages from the production
+build through `tests/site.ts`.
 
 ## Authoring
 
@@ -144,27 +163,25 @@ HTML aliases are script-free redirects and Markdown aliases reuse the canonical
 rendering. Aliases stay out of navigation and the agent overview. Preserve and
 verify these mappings when consolidating content.
 
-Oxlint uses the Effect-patched Rust tsrs backend for type-aware rules and
-compiler diagnostics. `pnpm lint` selects it explicitly with
-`TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware`.
-The recommended Effect preset and safety overrides enforce floating Effects,
-unsafe error/context casts, lost Promise work, and missing requirements.
-Correctness errors block the gate; Effect idiom/migration warnings stay advisory.
-Existing TypeScript rules retain their error severities.
+## Website linting and type checking
+
+The website's [Oxlint config](oxlint.config.ts) extends the recommended Effect
+preset and sets its own TypeScript and Effect safety rules. `pnpm lint` uses the
+Effect-patched Rust tsrs backend for type-aware rules and compiler diagnostics.
+Errors such as floating Effects, unsafe error or context casts, and missing
+requirements block the gate. Effect idiom and migration warnings are advisory.
 
 `pnpm typecheck` runs `tsrs --noEmit --fast` against the root `tsconfig.json`,
 which covers the website, tests, and tooling with strict settings.
 `tests/tsrs.test.ts` verifies that the configured Rust backend rejects mistakes,
 accepts corrections, and covers website and test files outside a lint selection.
 
-The temporary prerelease/version exception selects `@effect/tsgo` **0.74.2**,
-tsrs **7.1.0-beta.tsrs6**, and Oxlint **1.95.0**, the newest published mutually
-supported combination checked December 8, 2026. The wrapper does not support
-tsrs **7.1.0-rc.2** or Oxlint **1.97.0** yet. Revisit these pins when its published
-support table advances. TypeScript **7.0.2** stays for editor/API tooling;
-the normal gate uses Rust and has no `oxlint-tsgolint` dependency. See the
-[TSRS reference](src/content/technologies/tsrs.md). Generated files, dependencies, and separate
-design mockups are excluded from formatting and linting.
+The versions pinned in [`package.json`](package.json) are `@effect/tsgo`
+**0.74.2**, tsrs **7.1.0-beta.tsrs6**, and Oxlint **1.95.0**. The tsrs prerelease
+matches the Effect wrapper's compatibility requirements. Keep those pins in
+sync when upgrading. TypeScript **7.0.2** supports editor and API tooling. See the
+[TSRS reference](src/content/technologies/tsrs.md). Generated files, dependencies,
+and separate design mockups are excluded from formatting and linting.
 
 ## Publication
 
@@ -179,5 +196,3 @@ includes a script-free HTML redirect at `docs.html` for `/docs`, which also work
 on static hosts without redirect rules.
 
 The public source is [urban/the-stack](https://github.com/urban/the-stack).
-The application conventions described in the docs are distinct from this
-website's publishing dependencies.

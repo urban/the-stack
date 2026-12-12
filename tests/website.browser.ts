@@ -142,17 +142,33 @@ test("the homepage puts its principles beside or below the hero", async ({ page 
 
 test("shared header and article pagination keep their reading paths", async ({ page }) => {
   await page.goto("/");
-  const docs = page
-    .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("link", { name: "Docs", exact: true });
+  const mainNav = page.getByRole("navigation", { name: "Main navigation", exact: true });
+  const dividerPosition = () =>
+    mainNav.evaluate(
+      (nav) =>
+        nav.getBoundingClientRect().left +
+        Number.parseFloat(getComputedStyle(nav, "::before").left),
+    );
+  const docs = mainNav.getByRole("link", { name: "Docs", exact: true });
   const homePosition = await docs.boundingBox();
+  const homeDivider = await dividerPosition();
   await docs.click();
   await expect(page).toHaveURL("/docs/introduction");
   const docsPosition = await docs.boundingBox();
   expect(docsPosition!.x).toBeCloseTo(homePosition!.x, 0);
-  const agentsGuide = page
-    .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("link", { name: "Agents guide", exact: true });
+  const docsDivider = await dividerPosition();
+  expect(docsDivider).toBeCloseTo(homeDivider, 0);
+  const sidebar = page.getByRole("complementary", { name: "Docs navigation", exact: true });
+  if (await sidebar.isVisible()) {
+    const sidebarDivider = await sidebar.evaluate(
+      (rail) =>
+        rail.getBoundingClientRect().right -
+        Number.parseFloat(getComputedStyle(rail).borderRightWidth),
+    );
+    expect(docsDivider).toBeCloseTo(sidebarDivider, 0);
+    expect(docsPosition!.x).toBeGreaterThan(sidebarDivider);
+  }
+  const agentsGuide = mainNav.getByRole("link", { name: "Agents guide", exact: true });
   await expect(agentsGuide).toBeVisible();
   await expect(agentsGuide).toHaveAttribute("href", "/llms.txt");
   await expect(
@@ -178,25 +194,92 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   const first = outline.getByRole("link", { name: "The problem it addresses", exact: true });
   const last = outline.getByRole("link", { name: "What this release provides", exact: true });
   const supportsHighlight = await page.evaluate(() => CSS.supports("scroll-target-group: auto"));
-  if (supportsHighlight) await expect(first).toHaveCSS("font-weight", "600");
+  const active = outline.locator("a:target-current");
+  if (supportsHighlight) {
+    await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+    await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(active).toHaveCSS("color", "rgb(42, 104, 166)");
+  }
   await last.click();
   const sidebar = page.getByRole("complementary", { name: "Docs navigation", exact: true });
   await expect(page.getByRole("banner")).toBeInViewport();
   await expect(sidebar.locator(":scope > div")).toBeInViewport();
   await expect(outline).toBeInViewport();
-  if (supportsHighlight) await expect(last).toHaveCSS("font-weight", "600");
+  if (supportsHighlight)
+    await expect(active).toHaveAttribute("href", "#what-this-release-provides");
   await first.click();
-  if (supportsHighlight) await expect(first).toHaveCSS("font-weight", "600");
+  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
   // Scrolling must update the outline even when the fragment remains on the first section.
   await page.mouse.wheel(0, 2000);
   await expect(page).toHaveURL(/#the-problem-it-addresses$/);
-  if (supportsHighlight) await expect(last).toHaveCSS("font-weight", "600");
+  if (supportsHighlight)
+    await expect(active).toHaveAttribute("href", "#what-this-release-provides");
   const docsLink = page
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("link", { name: "Docs", exact: true });
-  const sidebarPosition = await sidebar.boundingBox();
-  const link = await docsLink.boundingBox();
-  expect(link!.x).toBeCloseTo(sidebarPosition!.x + sidebarPosition!.width, 0);
+  await expect(docsLink).toBeInViewport();
+});
+
+test("the outline marker slides to the current section as you scroll", async ({ page }, info) => {
+  test.skip(info.project.use.viewport!.width !== 1440, "Right outline is shown on wide screens.");
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs/introduction");
+  await page.evaluate(() => document.fonts.ready);
+  const supportsMarker = await page.evaluate(
+    () =>
+      CSS.supports("scroll-target-group: auto") &&
+      CSS.supports("top: anchor(top)") &&
+      CSS.supports("height: anchor-size(height)"),
+  );
+  test.skip(
+    !supportsMarker,
+    "Sliding outline markers require scroll markers and anchor positioning.",
+  );
+
+  const outline = page.getByRole("navigation", { name: "On this page", exact: true });
+  const rail = outline.getByRole("list");
+  const active = outline.locator("a:target-current");
+  await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+  await rail.evaluate((list) => {
+    let slides = 0;
+    list.setAttribute("data-slide-count", String(slides));
+    list.addEventListener("transitionrun", (event) => {
+      if (
+        event instanceof TransitionEvent &&
+        event.pseudoElement === "::after" &&
+        event.propertyName === "top"
+      ) {
+        list.setAttribute("data-slide-count", String(++slides));
+      }
+    });
+  });
+  const slideCount = async () => Number(await rail.getAttribute("data-slide-count"));
+  const markerOffset = () =>
+    rail.evaluate((list) => {
+      const item = list.querySelector("a:target-current");
+      if (!item) return Number.NaN;
+      const markerTop = Number.parseFloat(getComputedStyle(list, "::after").top);
+      return markerTop - (item.getBoundingClientRect().top - list.getBoundingClientRect().top);
+    });
+
+  await page.mouse.move(700, 300);
+  await page.mouse.wheel(0, 4000);
+  await expect(active).toHaveAttribute("href", "#what-this-release-provides");
+  await expect.poll(slideCount).toBeGreaterThan(0);
+  await expect.poll(markerOffset).toBeCloseTo(0, 0);
+  const slidesDown = await slideCount();
+
+  await page.mouse.wheel(0, -4000);
+  await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+  await expect.poll(slideCount).toBeGreaterThan(slidesDown);
+  await expect.poll(markerOffset).toBeCloseTo(0, 0);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const markerDuration = await rail.evaluate(
+    (list) => getComputedStyle(list, "::after").transitionDuration,
+  );
+  expect(markerDuration).toBe("0s");
 });
 
 test("Markdown can be viewed and copied with the keyboard", async ({ page, context }) => {
