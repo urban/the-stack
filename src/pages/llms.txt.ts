@@ -33,6 +33,8 @@ export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
 
 Identify existing contracts, callers, authority, host wiring, and required evidence before a change. Preserve behavior and data through runnable slices. A contract change requires affected-consumer checks.
 
+Use the Effect UI workbench to reproduce and review UI changes. Share the case URL, steps, expected behavior, and verification evidence. [Notes workbench example](/docs/concepts/effect-ui-integration#set-up-a-workbench) · [Handoff and verification](/docs/concepts/effect-ui-integration#hand-off-and-verify-workbench-changes)
+
 Use Vitest and Effect-aware helpers. Use Story for transitions, Scene for rendered interactions, Play for composed runtime behavior, and Playwright-backed browser checks for browser guarantees. Keep real SQLite and process evidence alongside controlled consumer tests. Use schema-derived Arbitrary for useful invariant checks. Evaluate probabilistic providers against explicit quality cases.
 
 Instrument named operations and failures with Effect spans, logs, and metrics. Export OTLP to Maple Local; give people and agents access to the same evidence through its dashboard and structured queries. Scope access and retention, exclude secrets, and verify retrieval on a real operation and expected failure.
@@ -51,6 +53,6 @@ ${sections.join("\n\n")}
 
 - [Public repository](https://github.com/urban/the-stack)
 
-Documentation links are relative to this website’s root and point to the Markdown version of every documentation page, including individual technology references. Append .md to a documentation page URL to read its Markdown. Each documentation page also offers View as Markdown and Copy as Markdown.
+The reading path links to each page's Markdown version, including individual technology references. Append .md to a documentation page URL to read its Markdown. Each documentation page also offers View as Markdown and Copy as Markdown.
 `;
 };
