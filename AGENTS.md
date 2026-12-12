@@ -8,4 +8,4 @@
 
 ## Publishing
 
-Effect UI renders the site to static HTML at build time. Preserve the no-client-script publishing contract, with one exception: documentation pages may load the small script used only to copy their Markdown to the clipboard and report copy success or failure. This exception does not authorize any other client-side behavior or scripts. Source documentation lives under `apps/website/src/content`; technology metadata lives in each technology Markdown file's frontmatter.
+Effect UI renders the site to static HTML at build time. Preserve the no-client-script publishing contract, with one exception: documentation pages may load the small script used only to copy their Markdown to the clipboard and report copy success or failure. This exception does not authorize any other client-side behavior or scripts. Source documentation lives under `src/content`; technology metadata lives in each technology Markdown file's frontmatter.

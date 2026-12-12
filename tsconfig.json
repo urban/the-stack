@@ -5,15 +5,20 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
+    "allowJs": true,
+    "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": ["node"]
+    "types": ["node", "vite/client"],
+    "verbatimModuleSyntax": true
   },
   "include": [
     "oxfmt.config.ts",
     "oxlint.config.ts",
     "playwright.config.ts",
+    "vite.config.ts",
     "vitest.config.ts",
+    "src/**/*",
     "tests/**/*.ts"
   ],
-  "exclude": ["apps/website", "tools/anti-slop", "**/node_modules", "**/dist", ".dotai"]
+  "exclude": ["node_modules", "dist"]
 }

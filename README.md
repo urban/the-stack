@@ -45,10 +45,10 @@ on docs pages.
 ```sh
 pnpm format        # write formatting fixes
 pnpm lint          # safe type-aware lint fixes and TypeScript compiler diagnostics
-pnpm typecheck     # Rust fast-mode checks for root tooling/tests and the website
+pnpm typecheck     # Rust fast-mode checks for the website, tests, and tooling
 pnpm test          # build, tooling/static acceptance tests, and browser tests
 pnpm check         # format -> lint -> typecheck -> test
-pnpm build         # static output in apps/website/dist/
+pnpm build         # static output in dist/
 pnpm preview       # preview the production build
 ```
 
@@ -93,14 +93,15 @@ other pages. Both website suites discover pages from the production build throug
 
 ## Authoring
 
-The website lives in `apps/website`. Effect UI renders its pages to static HTML,
-and Vite compiles the external styles and serves the local development site.
+The website is a single package at the repository root. Effect UI renders its pages to
+static HTML, and Vite compiles the external styles and serves the local development site.
 
-- `apps/website/src/content/docs/` holds documentation in Markdown.
-- `apps/website/src/content/technologies/` holds tool metadata in frontmatter and narratives in Markdown.
-- `apps/website/src/data/` loads and validates the content and builds the documentation navigation.
-- `apps/website/src/layouts/` and `apps/website/src/components/` contain the Effect UI views.
-- `apps/website/src/site.ts` defines the website's generated files, including the Markdown routes and agent overview.
+- `src/content/docs/` holds documentation in Markdown.
+- `src/content/technologies/` holds tool metadata in frontmatter and narratives in Markdown.
+- `src/data/` loads and validates the content and builds the documentation navigation.
+- `src/layouts/` and `src/components/` contain the Effect UI views.
+- `src/site.ts` defines the website's generated files, including the Markdown routes and agent overview.
+- `public/` holds assets that Vite copies into the build output.
 
 Each document supplies frontmatter:
 
@@ -151,10 +152,10 @@ unsafe error/context casts, lost Promise work, and missing requirements.
 Correctness errors block the gate; Effect idiom/migration warnings stay advisory.
 Existing TypeScript rules retain their error severities.
 
-`pnpm typecheck` runs `tsrs --noEmit --fast` against both root and website
-programs with strict settings. Lint-selected compiler diagnostics do not replace
-these full tsconfig checks. `tests/tsrs.test.ts` verifies rejection and acceptance
-through the configured Rust backend, plus both compiler scopes.
+`pnpm typecheck` runs `tsrs --noEmit --fast` against the root `tsconfig.json`,
+which covers the website, tests, and tooling with strict settings.
+`tests/tsrs.test.ts` verifies that the configured Rust backend rejects mistakes,
+accepts corrections, and covers website and test files outside a lint selection.
 
 The temporary prerelease/version exception selects `@effect/tsgo` **0.74.2**,
 tsrs **7.1.0-beta.tsrs6**, and Oxlint **1.95.0**, the newest published mutually
@@ -162,12 +163,14 @@ supported combination checked December 8, 2026. The wrapper does not support
 tsrs **7.1.0-rc.2** or Oxlint **1.97.0** yet. Revisit these pins when its published
 support table advances. TypeScript **7.0.2** stays for editor/API tooling;
 the normal gate uses Rust and has no `oxlint-tsgolint` dependency. See the
-[TSRS reference](apps/website/src/content/technologies/tsrs.md). Generated files, dependencies, and separate
+[TSRS reference](src/content/technologies/tsrs.md). Generated files, dependencies, and separate
 design mockups are excluded from formatting and linting.
 
 ## Publication
 
-Deploy `apps/website/dist/` on a static host with clean URL support: `/docs/introduction`
+Vercel builds from the repository root and serves `dist/`, using the rules in
+`vercel.json`. On another static host, deploy `dist/` with clean URL support. For
+example, `/docs/introduction`
 serves `docs/introduction.html`. Redirect trailing slashes to the same path without
 the slash (preserving query strings), except for the root `/`. Serve `.md` files
 as `text/markdown; charset=utf-8` and configure not-found handling to use `404.html`.

@@ -19,7 +19,7 @@ function run(args: string[]) {
 }
 
 test("Rust type-aware and Effect rules reject mistakes and accept corrections", () => {
-  const directory = mkdtempSync(join(root, "apps/website/src/tsrs-verification-"));
+  const directory = mkdtempSync(join(root, "src/tsrs-verification-"));
   const file = join(directory, "program.ts");
   const args = [
     "exec",
@@ -135,16 +135,11 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
   }
 }, 30_000);
 
-test("full tsconfig checks reject errors even when lint does not select the file", () => {
-  // A lint run selecting only its own config cannot replace these complete programs.
-  const cases = [
-    { base: "tests", config: "tsconfig.json" },
-    { base: "apps/website/src", config: "apps/website/tsconfig.json" },
-  ];
-  for (const { base, config } of cases) {
+test("the typecheck covers website and test files even when lint does not select them", () => {
+  for (const base of ["tests", "src"]) {
     const directory = mkdtempSync(join(root, base, "tsrs-coverage-"));
     const file = join(directory, "program.ts");
-    const args = ["exec", "tsrs", "--noEmit", "--fast", "-p", config];
+    const args = ["run", "typecheck"];
     try {
       writeFileSync(file, 'export const value: number = "invalid";');
       const selectedLint = run([

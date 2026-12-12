@@ -2,11 +2,11 @@ import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
-import { technologySchema, technologyHref } from "../apps/website/src/data/technologies";
-import { documentationRedirects } from "../apps/website/src/data/redirects";
+import { technologySchema, technologyHref } from "../src/data/technologies";
+import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
-const technologyDirectory = new URL("../apps/website/src/content/technologies/", import.meta.url);
+const technologyDirectory = new URL("../src/content/technologies/", import.meta.url);
 const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {

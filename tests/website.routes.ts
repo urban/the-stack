@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { routes } from "./site";
-import { documentationRedirects } from "../apps/website/src/data/redirects";
+import { documentationRedirects } from "../src/data/redirects";
 
 test("retired documentation URLs reach their canonical articles", async ({ page, request }) => {
   for (const [previous, destination] of Object.entries(documentationRedirects)) {

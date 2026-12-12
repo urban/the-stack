@@ -1,4 +1,4 @@
-packages:
-  - apps/*
+# The root website is the only package. This file configures pnpm's build policy.
+packages: []
 allowBuilds:
   lefthook: true

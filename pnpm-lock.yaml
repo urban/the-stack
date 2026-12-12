@@ -165,45 +165,6 @@ settings:
 importers:
 
   .:
-    devDependencies:
-      '@axe-core/playwright':
-        specifier: 4.14.0
-        version: 4.14.0(playwright-core@1.65.1)
-      '@effect/tsgo':
-        specifier: 0.74.2
-        version: 0.74.2
-      '@playwright/test':
-        specifier: 1.65.1
-        version: 1.65.1
-      '@types/node':
-        specifier: 26.6.6
-        version: 26.6.6
-      cheerio:
-        specifier: 1.2.0
-        version: 1.2.0
-      lefthook:
-        specifier: 2.2.2
-        version: 2.2.2
-      oxfmt:
-        specifier: 0.79.0
-        version: 0.79.0
-      oxlint:
-        specifier: 1.95.0
-        version: 1.95.0
-      tsrs:
-        specifier: 7.1.0-beta.tsrs6
-        version: 7.1.0-beta.tsrs6
-      typescript:
-        specifier: 7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: 5.1.0
-        version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(yaml@2.9.1))
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
-
-  apps/website:
     dependencies:
       effect:
         specifier: 4.2.1
@@ -221,21 +182,51 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
+      '@axe-core/playwright':
+        specifier: 4.14.0
+        version: 4.14.0(playwright-core@1.65.1)
+      '@effect/tsgo':
+        specifier: 0.74.2
+        version: 0.74.2
       '@effect/ui-devtools':
         specifier: 4.2.1
         version: 4.2.1(effect@4.2.1)
+      '@playwright/test':
+        specifier: 1.65.1
+        version: 1.65.1
+      '@types/node':
+        specifier: 26.6.6
+        version: 26.6.6
       '@types/turndown':
         specifier: 5.0.6
         version: 5.0.6
       cheerio:
         specifier: 1.2.0
         version: 1.2.0
+      lefthook:
+        specifier: 2.2.2
+        version: 2.2.2
+      oxfmt:
+        specifier: 0.79.0
+        version: 0.79.0
+      oxlint:
+        specifier: 1.95.0
+        version: 1.95.0
+      tsrs:
+        specifier: 7.1.0-beta.tsrs6
+        version: 7.1.0-beta.tsrs6
       turndown:
         specifier: 7.2.5
         version: 7.2.5
+      typescript:
+        specifier: 7.0.2
+        version: 7.0.2
       vite:
         specifier: 8.3.7
         version: 8.3.7(@types/node@26.6.6)(yaml@2.9.1)
+      vitest:
+        specifier: 5.1.0
+        version: 5.1.0(@types/node@26.6.6)(vite@8.3.7(@types/node@26.6.6)(yaml@2.9.1))
 
 packages:
 

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const output = fileURLToPath(new URL("../apps/website/dist/", import.meta.url));
+const output = fileURLToPath(new URL("../dist/", import.meta.url));
 export const read = (path: string) => readFileSync(join(output, path), "utf8");
 export const files = readdirSync(output, { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
