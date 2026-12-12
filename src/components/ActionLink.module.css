@@ -9,13 +9,13 @@
 .action-link[data-variant="button"] {
   padding: 12px 18px;
   background: var(--accent);
-  color: white;
+  color: var(--action-ink, white);
   border: 1px solid var(--accent);
   border-radius: 2px;
   line-height: 1.5;
 }
 .action-link[data-variant="button"]:hover {
-  background: #225788;
+  background: var(--action-hover, #225788);
 }
 .action-link[data-variant="text"] {
   gap: 18px;

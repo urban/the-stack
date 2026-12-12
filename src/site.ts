@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import clipboardSource from "./components/copy-markdown.js?raw";
-import { Home } from "./components/Home";
+import { Home, homeTitle } from "./components/Home";
 import { prepareMarkdownArticle } from "./components/MarkdownArticle";
 import { technologyCatalogBlocks } from "./components/TechnologyCatalog";
 import { prepareTechnologyReference } from "./components/TechnologyReference";
@@ -18,9 +18,10 @@ import "./styles/global.css";
 const landing = () =>
   renderPage(
     {
-      title: "Build reliable applications with agents",
+      title: homeTitle,
       description:
-        "A principled blueprint for people and agents: explicit contracts, composable capabilities, and a consistent path to software that stays safe to change.",
+        "An architecture guide for local-first TypeScript apps built with Effect and coding agents. Compose independent parts, model valid states, and verify changes quickly.",
+      landing: true,
     },
     Home,
   );

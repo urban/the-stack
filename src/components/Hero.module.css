@@ -10,6 +10,11 @@
   margin-block: 22px 27px;
 }
 
+.home-hero h1:first-child {
+  margin-top: 0;
+  text-wrap: balance;
+}
+
 @media (max-width: 760px) {
   .home-hero {
     padding-block: 45px;

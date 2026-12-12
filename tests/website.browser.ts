@@ -51,7 +51,10 @@ for (const route of selected) {
 
 test("homepage, documentation, and technology links navigate correctly", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Read the introduction", exact: true }).click();
+  await page.getByRole("link", { name: "Values and principles", exact: true }).click();
+  await expect(page).toHaveURL("/docs/concepts/values-and-principles");
+  await page.getByRole("link", { name: "The Stack home" }).click();
+  await page.getByRole("link", { name: "Read the guide", exact: true }).click();
   await expect(page).toHaveURL("/docs/introduction");
   const navigation = page.getByRole("navigation", { name: "Documentation", exact: true });
   if (!(await navigation.isVisible())) {
@@ -66,6 +69,60 @@ test("homepage, documentation, and technology links navigate correctly", async (
   await expect(page).toHaveURL("/docs/concepts/values-and-principles#valid-states");
   await page.getByRole("link", { name: "The Stack home" }).click();
   await expect(page).toHaveURL("/");
+});
+
+test("the homepage follows system appearance and supports footer overrides", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const appearance = footer.getByRole("group", { name: "Appearance" });
+  await expect(footer.getByRole("link", { name: "Urban Faubion" })).toHaveAttribute(
+    "href",
+    "https://urban.faubion.com",
+  );
+  await expect(appearance.getByRole("radio", { name: "System" })).toBeChecked();
+  const body = page.locator("body");
+  const darkBackground = await body.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await appearance.getByText("Light", { exact: true }).click();
+  await expect(body).toHaveCSS("color-scheme", "light");
+  await expect(body).not.toHaveCSS("background-color", darkBackground);
+  const lightBackground = await body.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await appearance.getByRole("radio", { name: "Light" }).press("ArrowRight");
+  await expect(appearance.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await expect(body).toHaveCSS("background-color", darkBackground);
+  await appearance.getByText("System", { exact: true }).click();
+  await expect(body).toHaveCSS("background-color", lightBackground);
+});
+
+test("the homepage puts its principles beside or below the hero", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const hero = page.getByRole("region", { name: "Build local-first apps that embrace change." });
+  const principles = page.getByRole("region", { name: "How it works" });
+  const heroBox = (await hero.boundingBox())!;
+  const principlesBox = (await principles.boundingBox())!;
+
+  if (page.viewportSize()!.width >= 1024) {
+    expect(principlesBox.x).toBeGreaterThan(heroBox.x + heroBox.width);
+    expect(principlesBox.y).toBeCloseTo(heroBox.y, 0);
+  } else {
+    expect(principlesBox.x).toBeCloseTo(heroBox.x, 0);
+    expect(principlesBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
+  }
+
+  const first = (await principles.getByRole("heading", { level: 3 }).first().boundingBox())!;
+  const last = (await principles.getByRole("heading", { level: 3 }).last().boundingBox())!;
+  expect(last.x).toBeCloseTo(first.x, 0);
+  expect(last.y).toBeGreaterThan(first.y);
 });
 
 test("shared header and article pagination keep their reading paths", async ({ page }) => {
