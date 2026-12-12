@@ -25,30 +25,7 @@ const principles = [
   },
 ];
 
-const homeFooter = (h: Html.H<never>) =>
-  h.footer.class(styles.footer).children(
-    Container(h, "div", { class: styles["footer-inner"] }, [
-      h.p("© 2026 ", h.a.attr("href", "https://urban.faubion.com").children("Urban Faubion")),
-      h.fieldset.class(styles.appearance).children(
-        h.legend("Appearance"),
-        h.div.class(styles["appearance-choices"]).children(
-          ["System", "Light", "Dark"].map((label) =>
-            h.label.children(
-              h.input.attrs({
-                type: "radio",
-                name: "appearance",
-                value: label.toLowerCase(),
-                checked: label === "System" ? "" : undefined,
-              }),
-              h.span(label),
-            ),
-          ),
-        ),
-      ),
-    ]),
-  );
-
-export const Home = (h: Html.H<never>) => [
+export const Home = (h: Html.H<never>) =>
   h.main.attrs({ id: "main", tabindex: "-1" }).children(
     Container(h, "div", { class: styles["home-layout"] }, [
       h.div
@@ -89,6 +66,4 @@ export const Home = (h: Html.H<never>) => [
             ),
         ),
     ]),
-  ),
-  homeFooter(h),
-];
+  );

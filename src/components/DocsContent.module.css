@@ -77,7 +77,7 @@
 }
 
 .doc-content :global(tr:nth-child(even)) {
-  background: #f7f8f6;
+  background: light-dark(#f7f8f6, #1b2531);
 }
 
 .doc-content :global(table a) {

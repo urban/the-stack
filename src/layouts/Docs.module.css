@@ -2,12 +2,12 @@
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) 170px;
   gap: 46px;
-  min-height: calc(100svh - 164px);
+  flex: 1;
 }
 
 .docs-sidebar {
   padding: 39px 25px 40px 0;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--navigation-divider);
 }
 
 .docs-sidebar-content,
@@ -57,7 +57,7 @@
 
 .doc-summary {
   font-size: 18px;
-  color: #505652;
+  color: light-dark(#505652, var(--muted));
   line-height: 1.6;
   max-width: 440px;
   font-style: italic;

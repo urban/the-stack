@@ -12,18 +12,32 @@
   transform: none;
 }
 
-.landing-page {
+.page {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
 
-.landing-page > :global(main) {
+.page > :global(main) {
   flex: 1;
 }
 
-.landing-page[data-page="home"] {
+.page[data-page] {
   color-scheme: light dark;
+  --paper: light-dark(#f7f7f3, #19222d);
+  --panel: light-dark(#fff, #141b24);
+  --ink: light-dark(#202020, #f1f0ed);
+  --muted: light-dark(#5d625f, #bdc8d5);
+  --accent: light-dark(#2a68a6, #a8cdf0);
+  --accent-soft: light-dark(#ebf2f9, #24384d);
+  --line: light-dark(#cbd0ca, #394554);
+}
+
+.page[data-page="docs"] {
+  --navigation-divider: light-dark(#b9c2c9, #506173);
+}
+
+.page[data-page="home"] {
   --paper: light-dark(#f1f3f6, #19222d);
   --panel: light-dark(#fbfcff, #141b24);
   --ink: light-dark(#25282d, #f1f0ed);
@@ -43,20 +57,20 @@
   );
 }
 
-.landing-page[data-page="home"]:has(input[name="appearance"][value="light"]:checked) {
+.page[data-page]:has(input[name="appearance"][value="light"]:checked) {
   color-scheme: light;
 }
 
-.landing-page[data-page="home"]:has(input[name="appearance"][value="dark"]:checked) {
+.page[data-page]:has(input[name="appearance"][value="dark"]:checked) {
   color-scheme: dark;
 }
 
-.landing-page[data-page="home"] > :global(header) {
+.page[data-page="home"] > :global(header) {
   background-image: var(--chrome-dots);
   background-size: 16px 16px;
 }
 
-.landing-page[data-page="home"] ::selection {
+.page[data-page] ::selection {
   background: light-dark(#d5e6f5, #395474);
   color: var(--ink);
 }

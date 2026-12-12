@@ -1,6 +1,7 @@
 import { Effect, Schema } from "effect";
 import { Head, type View } from "effect/ui";
 import { Html, HtmlHead, HtmlServer } from "effect/ui/html";
+import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import styles from "./Page.module.css";
 
@@ -15,6 +16,7 @@ export type PageMetadata = typeof Metadata.Type;
 export type PageContent = (h: Html.H<never>) => View.Input<never>;
 
 export const renderPage = (metadata: PageMetadata, content?: PageContent) => {
+  const page = metadata.docs ? "docs" : metadata.landing ? "home" : undefined;
   const Page = Html.component({
     name: "Page",
     props: Metadata,
@@ -23,11 +25,11 @@ export const renderPage = (metadata: PageMetadata, content?: PageContent) => {
   }).make({
     init: () => undefined,
     update: ({ model }) => model,
-    head: ({ props: { title, description, landing } }) => [
+    head: ({ props: { title, description } }) => [
       Head.title(`${title} — The Stack`),
       HtmlHead.meta({ name: "viewport", content: "width=device-width, initial-scale=1" }),
       HtmlHead.meta({ name: "description", content: description }),
-      landing
+      page
         ? HtmlHead.meta({ name: "color-scheme", content: "light dark" })
         : HtmlHead.meta({ name: "theme-color", content: "#f7f7f3" }),
       HtmlHead.meta({ property: "og:title", content: `${title} — The Stack` }),
@@ -39,13 +41,14 @@ export const renderPage = (metadata: PageMetadata, content?: PageContent) => {
       h
         .el("body")
         .attrs({
-          class: h.props.docs ? undefined : styles["landing-page"],
-          "data-page": h.props.landing ? "home" : undefined,
+          class: styles.page,
+          "data-page": page,
         })
         .children(
           h.a.class(styles["skip-link"]).attr("href", "#main").children("Skip to content"),
           SiteHeader(h, h.props.docs ?? false),
           content?.(h),
+          page ? SiteFooter(h) : undefined,
         ),
   });
 
