@@ -1,22 +1,26 @@
 .home-layout {
-  --columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  --gutter: clamp(32px, 4.5vw, 64px);
+  padding-bottom: clamp(40px, 4vw, 56px);
+}
+
+.intro {
   position: relative;
   isolation: isolate;
-  padding-bottom: clamp(40px, 6vw, 64px);
+  padding-block: clamp(44px, 4vw, 60px) clamp(32px, 2.5vw, 40px);
 }
 
-.home-layout > section:first-of-type {
+.intro > section {
   width: 100%;
+  padding: 0;
 }
 
-.grid-guides {
+.intro::before {
+  content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
-  display: grid;
   border-inline: 1px dotted var(--grid-guide);
   background:
+    linear-gradient(var(--grid-guide), var(--grid-guide)) 0 24px / 100% 1px no-repeat,
     radial-gradient(circle, var(--grid-guide) 0.8px, transparent 1px) -12px -12px / 24px 24px,
     linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 96px 96px,
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 96px 96px;
@@ -24,27 +28,16 @@
   pointer-events: none;
 }
 
-.grid-guides::before,
-.grid-guides::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  border-top: 1px solid var(--grid-guide);
+.intro h1 span {
+  white-space: nowrap;
 }
 
-.grid-guides::before {
-  top: 24px;
-}
-.grid-guides::after {
-  bottom: 24px;
-}
-
-.home-layout h1 em {
+.intro h1 em {
   color: var(--accent);
 }
 
 .home-copy {
-  max-width: 625px;
+  max-width: 660px;
   color: var(--muted);
   font-size: clamp(16px, 1.45vw, 19px);
   line-height: 1.7;
@@ -74,62 +67,199 @@
   text-decoration: underline;
 }
 
-.principles {
-  padding: clamp(20px, 2.2vw, 31px);
+.prompt {
+  padding: 18px clamp(18px, 2vw, 28px);
+  background: var(--principles-surface);
   border: 1px solid var(--line);
   border-top: 2px solid var(--accent);
-  background: var(--principles-surface);
 }
 
-.principles h2 {
-  margin-bottom: 18px;
+.prompt h2 {
+  color: var(--accent);
+  font: var(--label-font);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.prompt code {
+  display: block;
+  font: 400 14px/1.7 var(--mono);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+@media (pointer: fine) and (min-width: 900px) {
+  .prompt code {
+    position: relative;
+    padding-right: 150px;
+  }
+
+  .prompt code::after {
+    content: "Click text to select";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font: 12px/1.5 var(--sans);
+  }
+}
+
+.principles,
+.concepts {
+  margin-top: clamp(36px, 3.2vw, 48px);
+}
+
+.principles h2,
+.concepts h2 {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: clamp(20px, 2vw, 24px);
   font-size: clamp(30px, 3vw, 38px);
 }
 
-.principles-list {
-  display: grid;
-  gap: 16px;
-}
-
-.principles-list > div {
-  padding-top: 12px;
+.principles h2::after,
+.concepts h2::after {
+  content: "";
+  flex: 1;
   border-top: 1px solid var(--line);
 }
 
-.principles-list h3 {
-  margin-bottom: 7px;
-  font-size: 23px;
+.principles-list,
+.concepts-list {
+  display: grid;
 }
 
-.principles-list p {
+.principles-list {
+  gap: 24px clamp(24px, 4vw, 60px);
+}
+
+.principles-list span {
+  display: block;
+  margin-bottom: 10px;
+  font: 500 13px/1.5 var(--mono);
+  color: var(--orange);
+}
+
+.principles-list h3,
+.concepts-list h3 {
+  margin-bottom: 10px;
+  font-size: 24px;
+  text-wrap: balance;
+}
+
+.principles-list p,
+.concepts-list p {
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 15px;
+  text-wrap: pretty;
 }
 
-@media (min-width: 1024px) {
-  .home-layout,
-  .grid-guides {
-    grid-template-columns: var(--columns);
-    gap: var(--gutter);
+.concepts-list {
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.concepts-list a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(20px, 1.75vw, 24px);
+  background: var(--principles-surface);
+  text-decoration: none;
+}
+
+.concepts-list a:hover,
+.concepts-list a:focus-visible {
+  background: var(--accent-soft);
+}
+
+.concepts-list svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.concepts-list h3 {
+  color: var(--ink);
+  font-size: 22px;
+}
+
+.concepts-list a > span {
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.concepts-list a:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 420px) {
+  .intro h1 {
+    font-size: min(11.6vw, 45px);
   }
 
-  .home-layout {
+  .home-actions {
+    gap: 10px;
+  }
+
+  .home-actions a[data-variant] {
+    flex: auto;
+    justify-content: space-between;
+    padding-inline: 10px;
+    gap: 8px;
+  }
+}
+
+@media (min-width: 600px) {
+  .concepts-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .intro {
     display: grid;
-    align-items: start;
-    padding-top: 73px;
+    grid-template-columns: 60% 40%;
+    align-items: center;
   }
 
-  .home-layout > section:first-of-type {
-    padding-block: 0;
+  .intro h1 {
+    font-size: clamp(50px, 5.65vw, 78px);
   }
 
-  .home-layout h1 {
-    font-size: clamp(54px, 5.52vw, 78px);
+  .intro::after {
+    content: "";
+    background: url("/stack.svg") center / contain no-repeat;
+    aspect-ratio: 450 / 390;
+    width: min(100%, 450px);
+    justify-self: end;
   }
 
-  .column-guide {
-    grid-column: 2;
-    border-left: 1px dashed var(--grid-guide);
+  .principles-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .concepts-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .concepts-list h3 {
+    font-size: clamp(19.5px, 1.68vw, 22px);
   }
 }

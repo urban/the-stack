@@ -118,26 +118,79 @@ for (const route of ["/", "/docs/introduction"]) {
   });
 }
 
-test("the homepage puts its principles beside or below the hero", async ({ page }) => {
+test("the homepage leads from the hero to the agent prompt, principles, and concepts", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const hero = page.getByRole("region", { name: "Build local-first apps that embrace change." });
+  const prompt = page.getByRole("region", { name: "Ask your agent" });
   const principles = page.getByRole("region", { name: "How it works" });
+  const concepts = page.getByRole("navigation", { name: "Core concepts" });
   const heroBox = (await hero.boundingBox())!;
+  const promptBox = (await prompt.boundingBox())!;
   const principlesBox = (await principles.boundingBox())!;
-
-  if (page.viewportSize()!.width >= 1024) {
-    expect(principlesBox.x).toBeGreaterThan(heroBox.x + heroBox.width);
-    expect(principlesBox.y).toBeCloseTo(heroBox.y, 0);
-  } else {
-    expect(principlesBox.x).toBeCloseTo(heroBox.x, 0);
-    expect(principlesBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
+  const conceptsBox = (await concepts.boundingBox())!;
+  expect(promptBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
+  expect(principlesBox.y).toBeGreaterThanOrEqual(promptBox.y + promptBox.height);
+  expect(conceptsBox.y).toBeGreaterThanOrEqual(principlesBox.y + principlesBox.height);
+  for (const box of [promptBox, principlesBox, conceptsBox]) {
+    expect(box.x).toBeCloseTo(heroBox.x, 0);
+    expect(box.width).toBeCloseTo(promptBox.width, 0);
   }
 
-  const first = (await principles.getByRole("heading", { level: 3 }).first().boundingBox())!;
-  const last = (await principles.getByRole("heading", { level: 3 }).last().boundingBox())!;
-  expect(last.x).toBeCloseTo(first.x, 0);
-  expect(last.y).toBeGreaterThan(first.y);
+  const headings = principles.getByRole("heading", { level: 3 });
+  await expect(headings).toHaveCount(3);
+  const links = concepts.getByRole("link");
+  await expect(links).toHaveCount(4);
+  const gridSize = (nodes: Element[]) => {
+    const boxes = nodes.map((node) => node.getBoundingClientRect());
+    return {
+      columns: new Set(boxes.map((box) => box.x)).size,
+      rows: new Set(boxes.map((box) => box.y)).size,
+    };
+  };
+  const width = page.viewportSize()!.width;
+  expect(await headings.evaluateAll(gridSize)).toEqual(
+    width >= 900 ? { columns: 3, rows: 1 } : { columns: 1, rows: 3 },
+  );
+  const columns = width >= 1120 ? 4 : width >= 600 ? 2 : 1;
+  expect(await links.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
+});
+
+test("the homepage agent prompt selects as a whole and links to the published guide", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const prompt = page.getByRole("region", { name: "Ask your agent" });
+  const guide = "https://the-stack.urbanfaubion.com/llms.txt";
+  await expect(prompt.getByRole("link", { name: guide })).toHaveAttribute("href", guide);
+  const text = prompt.locator("code");
+  await text.click({ position: { x: 5, y: 10 } });
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+    await text.textContent(),
+  );
+});
+
+test("core concepts link directly to their documentation", async ({ page }) => {
+  await page.goto("/");
+  const concepts = page.getByRole("navigation", { name: "Core concepts" });
+  for (const [title, slug] of [
+    ["Application composition", "application-composition"],
+    ["A local-first application", "local-first-application"],
+    ["Effect UI integration", "effect-ui-integration"],
+    ["Checks and feedback", "automated-checks"],
+  ]) {
+    const link = concepts.getByRole("link").filter({
+      has: page.getByRole("heading", { name: title, exact: true }),
+    });
+    await expect(link).toHaveAccessibleName(
+      `${title} ${await link.locator("p").innerText()} Learn more`,
+    );
+    await expect(link).toHaveAttribute("href", `/docs/concepts/${slug}`);
+  }
+  await concepts.getByRole("link", { name: "A local-first application" }).click();
+  await expect(page).toHaveURL("/docs/concepts/local-first-application");
 });
 
 test("shared header and article pagination keep their reading paths", async ({ page }) => {
