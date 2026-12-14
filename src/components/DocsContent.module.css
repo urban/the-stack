@@ -53,11 +53,12 @@
 
 .doc-content :global(th) {
   padding: 10px 13px;
-  color: white;
-  background: var(--charcoal);
-  font-weight: 500;
+  color: var(--ink);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--navigation-divider);
+  font-size: 13px;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .doc-content :global(td) {

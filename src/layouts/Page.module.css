@@ -57,14 +57,6 @@
   );
 }
 
-.page[data-page]:has(input[name="appearance"][value="light"]:checked) {
-  color-scheme: light;
-}
-
-.page[data-page]:has(input[name="appearance"][value="dark"]:checked) {
-  color-scheme: dark;
-}
-
 .page[data-page="home"] > :global(header) {
   background-image: var(--chrome-dots);
   background-size: 16px 16px;

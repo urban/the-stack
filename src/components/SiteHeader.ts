@@ -18,13 +18,5 @@ export const SiteHeader = (h: Html.H<never>, docs: boolean) =>
             .children("Docs"),
           h.a.attr("href", "/llms.txt").children("Agents guide"),
         ),
-      h.nav
-        .class(styles["project-links"])
-        .attr("aria-label", "Project links")
-        .children(
-          h.a
-            .attr("href", "https://github.com/urban/the-stack")
-            .children("GitHub ", h.span.attr("aria-hidden", "true").children("↗")),
-        ),
     ]),
   );

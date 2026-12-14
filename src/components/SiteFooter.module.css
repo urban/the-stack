@@ -7,10 +7,8 @@
 
 .footer-inner {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 8px 12px;
+  justify-content: space-between;
   min-height: 72px;
   padding-block: 12px;
   color: var(--muted);
@@ -26,56 +24,19 @@
   color: var(--accent);
 }
 
-.appearance {
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.appearance label {
-  position: relative;
+.github {
   display: grid;
-  width: 40px;
-  height: 44px;
   place-items: center;
-  border-radius: 4px;
+  width: 40px;
+  height: 36px;
 }
 
-.appearance label:hover {
-  background: light-dark(#e5eaf0, #243142);
-  color: var(--ink);
-}
-
-.appearance label:has(input:checked) {
-  background: light-dark(#e5eaf0, #263547);
-  color: var(--accent);
-}
-
-.appearance label:has(input:focus-visible) {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.appearance input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.appearance svg {
-  display: block;
-  width: 18px;
-  height: 18px;
+.github svg {
+  width: 20px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.65;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

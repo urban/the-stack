@@ -72,20 +72,24 @@ test("homepage, documentation, and technology links navigate correctly", async (
 });
 
 for (const route of ["/", "/docs/introduction"]) {
-  test(`${route}: the shared footer follows system appearance and supports overrides`, async ({
-    page,
-  }) => {
+  test(`${route}: the page follows system appearance without manual controls`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto(route);
     const footer = page.getByRole("contentinfo");
-    const appearance = footer.getByRole("group", { name: "Appearance" });
     const author = footer.getByRole("link", { name: "Urban Faubion" });
-    const light = appearance.getByRole("radio", { name: "Light" });
-    const dark = appearance.getByRole("radio", { name: "Dark" });
-    const system = appearance.getByRole("radio", { name: "System" });
     await expect(author).toHaveAttribute("href", "https://urban.faubion.com");
     await expect(author).toHaveCSS("text-decoration-line", "none");
-    await expect(system).toBeChecked();
+    await expect(footer.getByRole("radio")).toHaveCount(0);
+    await expect(footer.getByRole("group", { name: "Appearance" })).toHaveCount(0);
+    const github = footer.getByRole("link", { name: "GitHub", exact: true });
+    await expect(page.getByRole("banner").getByRole("link", { name: "GitHub" })).toHaveCount(0);
+    await expect(github).toHaveAttribute("href", "https://github.com/urban/the-stack");
+    const iconBox = (await github.boundingBox())!;
+    const authorBox = (await footer.locator("p").boundingBox())!;
+    expect(iconBox.x).toBeGreaterThan(authorBox.x + authorBox.width);
+    expect(iconBox.y + iconBox.height / 2).toBeCloseTo(authorBox.y + authorBox.height / 2, 0);
+    await expect(github.locator("svg")).toBeVisible();
+    await expect(github).toHaveText("");
 
     const sidebar = page.getByRole("complementary", { name: "Docs navigation", exact: true });
     if (await sidebar.isVisible()) {
@@ -102,19 +106,10 @@ for (const route of ["/", "/docs/introduction"]) {
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
 
-    await light.click();
-    await expect(body).toHaveCSS("color-scheme", "light");
-    await expect(body).not.toHaveCSS("background-color", darkBackground);
-    const lightBackground = await body.evaluate(
-      (element) => getComputedStyle(element).backgroundColor,
-    );
-
     await page.emulateMedia({ colorScheme: "light" });
-    await light.press("ArrowRight");
-    await expect(dark).toBeChecked();
+    await expect(body).not.toHaveCSS("background-color", darkBackground);
+    await page.emulateMedia({ colorScheme: "dark" });
     await expect(body).toHaveCSS("background-color", darkBackground);
-    await system.click();
-    await expect(body).toHaveCSS("background-color", lightBackground);
   });
 }
 
@@ -224,11 +219,6 @@ test("shared header and article pagination keep their reading paths", async ({ p
   const agentsGuide = mainNav.getByRole("link", { name: "Agents guide", exact: true });
   await expect(agentsGuide).toBeVisible();
   await expect(agentsGuide).toHaveAttribute("href", "/llms.txt");
-  await expect(
-    page
-      .getByRole("navigation", { name: "Project links", exact: true })
-      .getByRole("link", { name: "GitHub", exact: true }),
-  ).toHaveAttribute("href", "https://github.com/urban/the-stack");
   const pagination = page.getByRole("navigation", { name: "Previous and next pages" });
   await pagination.getByRole("link", { name: "Next page → Values and principles" }).click();
   await expect(page).toHaveURL("/docs/concepts/values-and-principles");
