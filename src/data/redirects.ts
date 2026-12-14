@@ -3,7 +3,7 @@
 export const documentationRedirects = {
   "/docs/getting-started": "/docs/introduction",
   "/docs/concepts/language-choices": "/docs/references/technologies/typescript",
-  "/docs/concepts/agent-skills": "/docs/introduction#work-with-an-agent",
+  "/docs/concepts/agent-skills": "/docs/skills",
   "/docs/references/faq": "/docs/introduction",
   "/docs/concepts/capability-design": "/docs/concepts/local-first-application",
   "/docs/concepts/transcription-monorepo": "/docs/concepts/local-first-application",

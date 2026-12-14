@@ -1,0 +1,5 @@
+interface:
+  display_name: "Stack Update"
+  short_description: "Review and upgrade dependencies in a Stack project"
+policy:
+  allow_implicit_invocation: false

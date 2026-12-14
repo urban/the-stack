@@ -1,0 +1,5 @@
+interface:
+  display_name: "Stack Adopt"
+  short_description: "Assess and migrate an existing project to The Stack"
+policy:
+  allow_implicit_invocation: false

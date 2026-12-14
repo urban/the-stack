@@ -1,0 +1,9 @@
+import { SqliteClient } from "@effect/sql-sqlite-node";
+import { Effect } from "effect";
+import { SqlClient } from "effect/sql";
+
+export const status = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql`SELECT 1 AS ready`;
+  return rows.length === 1 ? "Ready" : "Unavailable";
+}).pipe(Effect.provide(SqliteClient.layer({ filename: ":memory:" })));

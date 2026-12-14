@@ -1,0 +1,7 @@
+import { Effect } from "effect";
+import { expect, test } from "vitest";
+import { status } from "./status.ts";
+
+test("the application starts ready", async () => {
+  expect(await Effect.runPromise(status)).toBe("Ready");
+});

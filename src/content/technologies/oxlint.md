@@ -23,9 +23,9 @@ catalog:
     - oxlint
     - oxfmt
     - anti-slop
-  role: Required type-aware linting and anti-slop rules, with automatic source formatting.
+  role: Type-aware linting with the Cloudflare preset and Effect diagnostics, alongside automatic source formatting.
 ---
 
 **Required:** type-aware Oxlint through the supported Effect-patched Rust backend. Run safe fixes first, normalize their formatting, then fail on unresolved errors. Keep separate full-tsconfig checks and behavior tests.
 
-Use recommended Effect diagnostics plus explicit safety rules and the canonical [anti-slop policy](/docs/references/technologies/anti-slop). Verify meaningful rejecting and accepting fixtures through the real command. Keep source/test coverage complete and exceptions narrow. See [Checks and feedback](/docs/concepts/automated-checks) for the gate; the reference repository owns runnable configuration.
+Extend `@cloudflare/oxlint-config` and the recommended Effect preset. Apply explicit safety rules as described in the [lint policy](/docs/references/technologies/anti-slop). Verify meaningful rejecting and accepting fixtures through the real command. Keep source/test coverage complete and exceptions narrow. See [Checks and feedback](/docs/concepts/automated-checks) for the gate; the reference repository owns runnable configuration.

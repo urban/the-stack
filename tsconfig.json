@@ -18,6 +18,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "src/**/*",
+    "skills/**/*.mjs",
     "tests/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

@@ -18,6 +18,14 @@ export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
 
 > One Effect-first path to understandable, verifiable local-first applications.
 
+## Project skills
+
+Load the complete folder for the requested task. Read its SKILL.md and the target repository instructions. Assessment and preview are read-only. Apply changes only within the user's authorization. For ordinary feature development, follow the architecture and checks below.
+
+- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) previews and creates a new CLI or web workspace in an empty directory.
+- [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) assesses an existing project and migrates approved steps while preserving behavior and data.
+- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) audits named dependencies or a whole workspace and verifies approved upgrades.
+
 ## Architecture
 
 - Define what each capability does, guarantees, and owns. Keep deterministic decisions pure; use Effect services for coherent operational dependencies and Schema for boundary decoding.
@@ -39,13 +47,13 @@ Use Vitest and Effect-aware helpers. Use Story for transitions, Scene for render
 
 Instrument named operations and failures with Effect spans, logs, and metrics. Export OTLP to Maple Local; give people and agents access to the same evidence through its dashboard and structured queries. Scope access and retention, exclude secrets, and verify retrieval on a real operation and expected failure.
 
-Run focused checks during iteration and the full pnpm check before commits/handoffs. It runs format, lint, typecheck, and test in sequence. Use Oxfmt, type-aware Oxlint with supported TSRS/Effect diagnostics, canonical anti-slop rules, and Lefthook/CI. Review automatic repairs, correct failures, and never bypass gates or weaken checks. Preserve full-tsconfig coverage and a fresh full-run fallback.
+Run focused checks during iteration and the full pnpm check before commits/handoffs. It runs format, lint, typecheck, and test in sequence. Use Oxfmt, type-aware Oxlint with supported TSRS/Effect diagnostics, the Cloudflare Oxlint preset and explicit safety rules, and Lefthook/CI. Review automatic repairs, correct failures, and never bypass gates or weaken checks. Preserve full-tsconfig coverage and a fresh full-run fallback.
 
 ## Documentation and reference status
 
-This site owns policy and rationale. The separate the-stack-mono reference is forthcoming and will own runnable code, configuration, dependency pins, setup, canonical tools/anti-slop, and verification. Follow its readiness criteria before claiming it works. Current public scope does not include an installed starter or automatic project setup.
+This site owns policy and rationale. The separate the-stack-mono notes reference owns its runnable code, configuration, dependency pins, and verification. Public access is pending. The skills work without a checkout of that repository.
 
-The six main pages below provide the reading path. Technology entries specify assigned roles; verify exact peer/runtime compatibility and module stability when adopting them. Keep the supported TSRS prerelease/version exception explicit while needed. Public HTTP, MCP, Python models, synchronization, cloud execution, durable jobs, and generalized worker pools are reference extensions.
+The pages below provide the reading path. Technology entries specify assigned roles; verify exact peer/runtime compatibility and module stability when adopting them. Keep the supported TSRS prerelease/version exception explicit while needed. Public HTTP, MCP, Python models, synchronization, cloud execution, durable jobs, and generalized worker pools are reference extensions.
 
 ${sections.join("\n\n")}
 

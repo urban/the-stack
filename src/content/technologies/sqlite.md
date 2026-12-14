@@ -31,4 +31,4 @@ catalog:
 
 The host chooses the path, scopes the client, and completes migrations before accepting operations. Keep transactions short and blocking database work out of the browser event loop. Verify migration failure, rollback, reopen persistence, contention, and cleanup with temporary file-backed databases.
 
-Local storage alone does not establish cross-device synchronization. SQL modules carry upstream unstable designations; verify the selected adapter's APIs, peers, and runtime requirements. Runnable examples and pins belong in the forthcoming [reference implementation](/docs/concepts/local-first-application#reference-readiness).
+Local storage alone does not establish cross-device synchronization. SQL modules carry upstream unstable designations; verify the selected adapter's APIs, peers, and runtime requirements. Runnable examples and pins belong in the [reference implementation](/docs/concepts/local-first-application#reference-readiness).

@@ -7,7 +7,7 @@ order: 2
 
 Use one notes application to understand the Stack: an Effect UI browser app communicates with a local Node server over internal RPC, while a CLI invokes the same core operations. SQLite persists the data. Separate web and server workspaces can form one local application with one browser-facing origin.
 
-**`the-stack-mono` is the forthcoming runnable reference.** The structure and examples below specify its intended architecture. This site owns policy; the reference repository will own executable implementations, exact dependency pins, setup, and verification.
+The `the-stack-mono` notes example illustrates this layout. The website explains the design. The reference workspace owns its code, configuration, dependency pins, and tests.
 
 ## Use the standard layout
 
@@ -19,8 +19,8 @@ the-stack-mono/
 │   └── cli/                  # Terminal interface and command runtime
 ├── packages/
 │   ├── core/                 # Rules, operations, contracts, safe protocols
-│   └── db-sqlite/            # Effect SQL implementation and migrations
-├── tools/anti-slop/          # Canonical rules, provenance, and rule tests
+│   ├── db-sqlite/            # Effect SQL implementation and migrations
+│   └── host/                 # Local service assembly for the CLI and server
 ├── tests/                    # Cross-boundary acceptance checks
 ├── oxlint.config.ts
 ├── oxfmt.config.ts
@@ -40,7 +40,7 @@ Apps contain things you run; packages contain reusable code those applications u
 | `apps/cli`           | Arguments, output, exit status, and command runtime assembly.                                                                                 |
 | `packages/core`      | Domain rules, shared operations, service contracts, failures, controlled testing implementations, and safely exported transport declarations. |
 | `packages/db-sqlite` | Migrations, queries, row decoding, transactions, and database integration tests.                                                              |
-| `tools/anti-slop`    | Canonical lint implementation, supporting configuration, provenance, and rule tests.                                                          |
+| `packages/host`      | Shared service assembly for the Node server and CLI.                                                                                          |
 
 ## Compose one capability across interfaces
 
@@ -149,13 +149,13 @@ Start with cohesive modules in core. Extract a named capability or transport pac
 
 ## Reference readiness
 
-The reference repository will live at `the-stack-mono`; its publication link will be added when available. It owns working code and setup instead of duplicating implementation files in this documentation repository. Before calling it runnable, verify a clean checkout can:
+The reference repository is not yet publicly accessible. Before relying on a release, verify that a clean checkout can:
 
 - Install the pinned toolchain and start web, server, and CLI through documented root commands.
 - Create, list, and rename the same persisted notes through UI and CLI, including a revision conflict.
 - Pass pure-rule, controlled-service, Story/Scene/Play, real SQLite, boundary, and cross-host acceptance checks.
 - Retrieve an operation and expected failure through Effect/OTLP telemetry and Maple Local.
-- Enforce the canonical anti-slop rules through the same root gate.
+- Reject representative type and Effect errors through the root lint command and accept their corrected forms.
 
 Public HTTP, MCP, Python model integration, synchronization, cloud deployment, durable jobs, and generalized worker pools are extensions. A Python model provider would own subprocess messages and cleanup independently of persistence. A durable workflow additionally needs persisted progress and restart/reconciliation ownership.
 

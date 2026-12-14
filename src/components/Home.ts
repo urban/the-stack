@@ -11,21 +11,34 @@ export const homeTitle = `${titleOpening} apps that ${titleEmphasis}`;
 
 const agentGuide = "https://the-stack.urbanfaubion.com/llms.txt";
 
-const principles = [
+const workflowSteps = (h: Html.H<never>) => [
   {
-    title: "Compose predictable parts.",
-    description:
-      "Keep decisions in pure functions. Use Effect Layers to assemble services so you can test each part independently.",
+    title: "Point your agent at The Stack.",
+    description: h.p(
+      "Give your coding agent the ",
+      h.a.attr("href", "/llms.txt").children("Agents guide"),
+      " so it understands the architecture, tools, and conventions.",
+    ),
   },
   {
-    title: "Change a rule in one place.",
-    description:
-      "Put the rules for renaming a note in one shared operation. A single fix then covers both the web app and the CLI.",
+    title: "Set up your project.",
+    description: h.p(
+      "Use the ",
+      h.a.attr("href", "/docs/skills#set-up-a-new-project").children("setup skill"),
+      " to start a new project or the ",
+      h.a.attr("href", "/docs/skills#adopt-the-stack").children("adoption skill"),
+      " to migrate an existing one.",
+    ),
   },
   {
-    title: "Get feedback while you work.",
-    description:
-      "Check types and run deterministic tests as you edit. Use Effect UI DevTools and OpenTelemetry to see what ran.",
+    title: "Build and iterate.",
+    description: h.p(
+      "Build features with your agent, check its work against the ",
+      h.a.attr("href", "/docs/concepts/local-first-application").children("reference design"),
+      ", and keep dependencies current with the ",
+      h.a.attr("href", "/docs/skills#update-dependencies").children("update skill"),
+      ".",
+    ),
   },
 ];
 
@@ -101,11 +114,11 @@ export const Home = (h: Html.H<never>) =>
           h.div
             .class(styles["principles-list"])
             .children(
-              principles.map(({ title, description }, index) =>
+              workflowSteps(h).map(({ title, description }, index) =>
                 h.div.children(
                   h.span.attr("aria-hidden", "true").children(`0${index + 1}`),
                   h.h3(title),
-                  h.p(description),
+                  description,
                 ),
               ),
             ),

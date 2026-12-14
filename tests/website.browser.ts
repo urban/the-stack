@@ -5,6 +5,7 @@ import { routes } from "./site";
 const selected = [
   "/",
   "/docs/introduction",
+  "/docs/skills",
   "/docs/concepts/application-composition",
   "/docs/concepts/local-first-application",
   "/docs/references/technologies",
@@ -220,8 +221,12 @@ test("shared header and article pagination keep their reading paths", async ({ p
   await expect(agentsGuide).toBeVisible();
   await expect(agentsGuide).toHaveAttribute("href", "/llms.txt");
   const pagination = page.getByRole("navigation", { name: "Previous and next pages" });
+  await pagination.getByRole("link", { name: "Next page → Using the skills" }).click();
+  await expect(page).toHaveURL("/docs/skills");
   await pagination.getByRole("link", { name: "Next page → Values and principles" }).click();
   await expect(page).toHaveURL("/docs/concepts/values-and-principles");
+  await pagination.getByRole("link", { name: "← Previous page Using the skills" }).click();
+  await expect(page).toHaveURL("/docs/skills");
   await pagination.getByRole("link", { name: "← Previous page Introduction" }).click();
   await expect(page).toHaveURL("/docs/introduction");
 });

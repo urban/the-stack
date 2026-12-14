@@ -17,16 +17,16 @@ An agent can produce working code with hidden dependencies, competing state mode
 
 ## The prescribed stack
 
-| Responsibility              | Choice                                                                       |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| Domain rules and contracts  | Strict TypeScript, pure functions, and Effect Schema.                        |
-| Operations and dependencies | Effect services, Layers, scopes, and typed failures.                         |
-| Frontend                    | Effect UI, its headless kit, and internal Effect RPC.                        |
-| Local data                  | SQLite through Effect SQL.                                                   |
-| Coordinated lifecycles      | Explicit state transitions; Effect executes the requested work.              |
-| Verification                | Vitest, Effect-aware helpers, Story/Scene/Play, and real-browser checks.     |
-| Runtime feedback            | Effect instrumentation, OTLP export, and Maple Local.                        |
-| Development gate            | pnpm, Oxfmt, type-aware Oxlint, Effect diagnostics, anti-slop, and Lefthook. |
+| Responsibility              | Choice                                                                   |
+| --------------------------- | ------------------------------------------------------------------------ |
+| Domain rules and contracts  | Strict TypeScript, pure functions, and Effect Schema.                    |
+| Operations and dependencies | Effect services, Layers, scopes, and typed failures.                     |
+| Frontend                    | Effect UI, its headless kit, and internal Effect RPC.                    |
+| Local data                  | SQLite through Effect SQL.                                               |
+| Coordinated lifecycles      | Explicit state transitions; Effect executes the requested work.          |
+| Verification                | Vitest, Effect-aware helpers, Story/Scene/Play, and real-browser checks. |
+| Runtime feedback            | Effect instrumentation, OTLP export, and Maple Local.                    |
+| Development gate            | pnpm, Oxfmt, type-aware Oxlint, Effect diagnostics, and Lefthook.        |
 
 Conditions determine whether a responsibility exists: a CLI needs no frontend, and a pure tool may need no database. The prescribed approach stays consistent when those responsibilities appear. Public HTTP is a versioned external surface; internal RPC can expose richer application capabilities.
 
@@ -42,10 +42,10 @@ Conditions determine whether a responsibility exists: a CLI needs no frontend, a
 
 Supply the [agent overview](/llms.txt), the product outcome, and repository instructions. Have the agent identify the existing contract, callers, state authority, host wiring, and relevant checks. Expand the investigation when a change crosses those boundaries. Preserve behavior and data during migration, then remove the displaced path.
 
-Keep reusable task instructions focused on context, supported commands, outcomes, and verification. Link to maintained policy instead of copying it into every skill. Repository configuration supplies enforcement.
+For a new workspace, a staged migration, or a dependency upgrade, [choose a skill](/docs/skills). For everyday changes, start with the guide and the checks already in your repository.
 
 ## What this release provides
 
-This site owns architectural policy and rationale. The separate **`the-stack-mono` reference implementation is forthcoming**; it will own runnable code, dependency pins, configuration, anti-slop rules, setup, and verification. Its acceptance bar is a clean checkout that installs, passes its gate, runs the notes application, and exposes useful runtime evidence. See the [reference design](/docs/concepts/local-first-application#reference-readiness).
+This site owns architectural policy and rationale. The separate `the-stack-mono` notes example contains application code, pinned dependencies, configuration, and tests. Public access is pending. Its acceptance bar is a clean checkout that installs, passes its gate, runs the notes application, and exposes useful runtime evidence. See the [reference design](/docs/concepts/local-first-application#reference-readiness).
 
 Continue through the reading path: [Principles](/docs/concepts/values-and-principles), [Architecture](/docs/concepts/application-composition), [Local-first application](/docs/concepts/local-first-application), [Effect UI](/docs/concepts/effect-ui-integration), then [Checks and feedback](/docs/concepts/automated-checks). Use the [technology catalog](/docs/references/technologies) and [glossary](/docs/references/glossary) as references.

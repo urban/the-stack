@@ -1,0 +1,31 @@
+---
+name: stack-adopt
+description: Assess an existing project for adoption of The Stack. Use when comparing its architecture and tooling with the guide, planning a migration, or applying approved migration steps.
+---
+
+# Adopt The Stack
+
+An assessment is a complete outcome. A request to assess, compare or plan does not authorize edits. Limit migrations to the requested scope. A dependency refresh alone does not require migration.
+
+## Inspect without changing the target
+
+Read project instructions and the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Follow its architecture, technology and checks links relative to the site, or read the same pages from a local build. Use existing tests and documented interfaces to establish expected behavior. Flag anything that needs a runtime check after approval. If required guidance is missing, report the gap before proposing dependent changes.
+
+Inspect Git status, local customizations, workspaces, manifests, lockfiles, runtime and compiler pins, scripts, CI, hooks and tests. Do not install, move files, run fixers or run a check that writes during inspection. Trace a representative user action through the source from each affected entry point to persistence or output. Identify public contracts, permissions, existing data formats and failure cases. Use schemas and migrations to understand data formats. Leave unrelated files and live records unread.
+
+Classify differences as required changes, deliberate exceptions or optional improvements. Use strict TypeScript, Effect, pnpm workspaces and the documented checks as the baseline. Select additional tools by responsibility. Preserve unrelated applications, websites and published interfaces. A missing web host, database or extra package alone is not a defect. Explain how each proposed change addresses a requirement or observed gap. Keep optional improvements separate.
+
+## Propose the smallest useful migration
+
+For each step, state the user-visible behavior to preserve, affected files and consumers, required tool changes, risks, verification and rollback. Include only dependency changes needed for that step. Check actual package peers, engines, migration guidance and compiler support. Surface prereleases and local rule conflicts. Keep existing checks until replacements demonstrate the same relevant coverage.
+
+For example, record the behavior of a CLI reading a seeded database. Move one operation behind a typed contract, keep the existing command and storage format, and run it against the same fixture. Separate storage migrations from code moves. For data changes specify backup, restore, and recovery from interruption before executing.
+
+Present the plan and stop unless the user has authorized concrete changes. Reuse approval within scope. If the project already meets the requested baseline, report that outcome without proposing unrelated changes.
+
+## Apply and verify
+
+1. Record the existing baseline after approval. Protect uncommitted work and use disposable data for migration checks. Never reset the user's checkout.
+2. Apply one approved step at a time. Keep affected entry points runnable. Merge configuration and preserve local rules, hooks and exclusions. Replace displaced paths only after verifying callers. Do not turn migration into a general upgrade or feature rewrite.
+3. Check affected contracts, data, error behavior and runtime wiring. For tool changes verify a frozen install, actual compiler coverage, one rejected mistake and its valid correction. Run the target's full check for shared changes and before handoff. Inspect automatic edits and stop on unexplained regressions.
+4. Report changes, evidence, unresolved gaps, exceptions and the next viable step. Distinguish pre-existing failures from untested behavior. Never claim full alignment after a partial migration.

@@ -9,14 +9,14 @@ Make the architecture observable and enforceable. Contracts explain supported be
 
 ## Choose the check that matches the failure
 
-| Check                                    | Useful for                                                                                      |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Strict TypeScript and Effect diagnostics | Incompatible contracts, missing requirements, floating work, and unsafe error/context handling. |
-| Type-aware linting and anti-slop         | Recurring source mistakes and supported architectural rules.                                    |
-| Pure and property tests                  | Domain rules, invariants, and transition properties.                                            |
-| Controlled service tests                 | Failure handling, ordering, deadlines, cancellation, and cleanup obligations.                   |
-| Story, Scene, and Play                   | UI transitions, rendered interactions, and composed runtime behavior.                           |
-| Real integration/browser tests           | Persistence, actual process release, navigation, focus, and accessibility.                      |
+| Check                                     | Useful for                                                                                      |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Strict TypeScript and Effect diagnostics  | Incompatible contracts, missing requirements, floating work, and unsafe error/context handling. |
+| Type-aware linting and Effect diagnostics | Recurring source mistakes and supported architectural rules.                                    |
+| Pure and property tests                   | Domain rules, invariants, and transition properties.                                            |
+| Controlled service tests                  | Failure handling, ordering, deadlines, cancellation, and cleanup obligations.                   |
+| Story, Scene, and Play                    | UI transitions, rendered interactions, and composed runtime behavior.                           |
+| Real integration/browser tests            | Persistence, actual process release, navigation, focus, and accessibility.                      |
 
 Use Vitest and Effect-aware helpers as the shared application test path. Use Effect UI's test modalities for their assigned responsibilities and Playwright through Vitest Browser Mode for browser guarantees. Use Effect's schema-derived Arbitrary for generated cases where invariants benefit from them. Avoid module mocks that conceal dependencies; supply controlled service implementations through production contracts.
 
@@ -74,7 +74,7 @@ Reject forbidden imports, including those reached through relative paths, re-exp
 - Consumers use supported contracts and exports; only designated hosts select concrete providers.
 - Contract and testing entries remain safe independently of provider initialization.
 
-Prove both sides: representative forbidden arrangements fail and supported arrangements pass. An installed checker is not evidence that a rule runs. Keep exceptions narrow and justified. Anti-slop remains prescribed; its canonical implementation, provenance, and rule tests belong in the forthcoming `the-stack-mono/tools/anti-slop` rather than a duplicated docs snapshot.
+Prove both sides: representative forbidden arrangements fail and supported arrangements pass. An installed checker is not evidence that a rule runs. Keep exceptions narrow and justified. The reference extends the Cloudflare Oxlint configuration and recommended Effect preset with explicit error rules. Check the [lint policy](/docs/references/technologies/anti-slop) before replacing any local rules.
 
 ## Keep iteration fast without losing coverage
 

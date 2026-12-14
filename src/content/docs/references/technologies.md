@@ -11,7 +11,7 @@ Use the Effect ecosystem first. The catalog maps tools to the [architecture's ow
 
 ## Implementation and compatibility
 
-This site owns the choices and rationale. The **forthcoming `the-stack-mono` reference** owns runnable code, configuration, exact dependency pins, setup, rule provenance, and verification. Its starting layout uses `apps/web`, `apps/server`, `apps/cli`, `packages/core`, `packages/db-sqlite`, and `tools/anti-slop`. See [reference readiness](/docs/concepts/local-first-application#reference-readiness) before treating it as available.
+This site owns the choices and rationale. The `the-stack-mono` reference owns its runnable code, configuration, exact dependency pins, setup, and verification. Its starting layout uses `apps/web`, `apps/server`, `apps/cli`, `packages/core`, `packages/db-sqlite`, and `packages/host`. See [reference readiness](/docs/concepts/local-first-application#reference-readiness) before treating it as available.
 
 Use current stable releases unless an explicit compatibility exception is required. Resolve peers and runtime requirements together, and inspect module stability separately from package release status. Effect UI and some SQL/testing APIs have experimental or unstable designations. An upgrade must preserve the guarantees the application uses.
 

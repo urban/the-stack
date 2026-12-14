@@ -5,6 +5,18 @@ This repository builds the public documentation site. It explains the
 architecture, technology choices, and development practices, and publishes
 Markdown versions of the docs and an agent-readable index at `/llms.txt`.
 
+## Project skills
+
+Follow [Using the skills](src/content/docs/skills.md#load-a-skill) to check out a specific commit and load a skill in Codex, or give your agent the absolute path to one of these entrypoints in a trusted checkout.
+
+- [stack-setup](skills/stack-setup/SKILL.md) creates a new CLI or web workspace.
+- [stack-adopt](skills/stack-adopt/SKILL.md) assesses an existing project and migrates approved steps.
+- [stack-update](skills/stack-update/SKILL.md) audits dependencies and verifies approved upgrades.
+
+Keep the selected folder intact outside the target project. For an agent with a skills directory, copy the complete folder there. Each workflow uses the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) independently.
+
+To preview setup from an empty directory, run `node /path/to/the-stack/skills/stack-setup/scripts/setup.mjs --name demo --host cli`. Review the destination and pins before adding `--apply`. The skill includes its own assets. No website installation is needed.
+
 ## Reference implementation
 
 The runnable notes example lives in the private `the-stack-mono` pnpm workspace.
@@ -12,7 +24,7 @@ The Effect UI browser app (`apps/web`) calls a local Node RPC server
 (`apps/server`). The server and Effect CLI (`apps/cli`) use the same domain
 operations (`packages/core`) and can share a SQLite database (`packages/db-sqlite`).
 The example demonstrates typed revision conflicts, preserved drafts, and local
-tracing with Effect's OTLP exporter. See [the reference repository](https://github.com/urban/the-stack-mono).
+tracing with Effect's OTLP exporter.
 
 The reference repository holds the application code, setup, exact dependency
 pins, and verification. In that checkout, follow its README to install
@@ -26,9 +38,6 @@ and the recommended Effect preset. Cloudflare and the Vite team maintain the
 shared preset, which replaced the reference's vendored `tools/anti-slop` plugin.
 See the [shared preset](https://github.com/cloudflare/oxlint-config) and the
 [upstream anti-slop guidance](https://github.com/dmmulroy/anti-slop#readme).
-
-The migration is in local commit `80f9a70` of `the-stack-mono`. The linked GitHub
-`main` branch still contains the original lint setup.
 
 ## Website development
 
