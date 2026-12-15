@@ -212,3 +212,5 @@ The public source is [urban/the-stack](https://github.com/urban/the-stack).
 The [bundled snapshot](skills/stack-setup/assets/defaults/versions.json) makes setup independent of access to The Stack Mono. Mono owns the defaults. Keep TypeScript sources as plain text in the skill to avoid loading their tooling dependencies in the site.
 
 From a clean, reviewed Mono revision, run `pnpm test:defaults`, then `pnpm export:defaults ../stack-defaults` to a new directory. Review the six exported files, revision and compatibility changes together. In that export compute `cat LICENSE oxfmt.ts oxlint.ts tsconfig.json versions.json vitest.ts | shasum -a 256`. Replace the skill's snapshot from the export, appending `.txt` to TypeScript filenames only. Update the digest in `tests/skills.test.ts` from that independent export and run `pnpm check` here. Never edit policy in the snapshot.
+
+See [the setup evaluations](evals/stack-setup/README.md) to compare independent application builds against the same requirements.
