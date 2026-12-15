@@ -50,5 +50,14 @@
       "/docs/concepts/local-first-application": "730d5b8b9a9281f652cfd2b439f5071026b8c543a967d3044358bd6bc3bb73b0",
       "/llms.txt": "9f67e052716f94af28e08ec019b1fe1acd837d130abda1a8370036d786928958"
     }
+  },
+  {
+    "id": "186badab95e18ea5",
+    "changes": {
+      "/docs/references/technologies/pnpm": "a0372561783bd824bd7cc03c6b59ee8928b8e37499e6cae05597bf894875e1f9",
+      "/docs/references/technologies/tsrs": "3e7f66c3440f4b2b39cd972127f2bdd046ff41c1b0c4fca8050ff1e623a59e85",
+      "/docs/skills": "8de04a56e86cad4673580532f26a19ddf79b8936e7058c0af8cdc9231a6b18e5",
+      "/llms.txt": "b54c6b227d9f18f10be3c54f5c7e11371ae98ca5d4ca413f758d5d26966adf3c"
+    }
   }
 ]

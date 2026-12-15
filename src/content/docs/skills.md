@@ -44,7 +44,7 @@ Expect a plan connecting each requirement to code and checks. Your agent asks be
 
 Ask for **a plan only** to leave the directory untouched. Ask for **a scaffold only** to set up runnable entrypoints and tooling without product features.
 
-The reference uses Node 26.13.0, pnpm 12.18.0, a POSIX shell and a [TSRS prerelease](/docs/references/technologies/tsrs). Review the chosen pins, lockfile and automatic fixes. Every new workspace includes a [pnpm catalog](/docs/references/technologies/pnpm) and [Changesets](/docs/references/technologies/changesets) for package versions. Setup leaves releases to you. Existing [SQLite histories](/docs/references/technologies/sqlite#run-ordered-migrations) need a separate migration plan, approval, backup and restore test. Hook installation requires authorization and a conflict check at the project’s Git root.
+The bundled Mono reference uses Node 26.13.0, pnpm 12.29.0, a POSIX shell and a [TSRS prerelease](/docs/references/technologies/tsrs). Select the newest eligible stable manager and dependencies with dated registry evidence. Review exceptions, the frozen lockfile and automatic fixes. Every new workspace includes a [pnpm catalog](/docs/references/technologies/pnpm) and [Changesets](/docs/references/technologies/changesets) for package versions. Setup leaves releases to you. Existing [SQLite histories](/docs/references/technologies/sqlite#run-ordered-migrations) need a separate migration plan, approval, backup and restore test. Hook installation requires authorization and a conflict check at the project’s Git root.
 
 ## Adopt The Stack
 

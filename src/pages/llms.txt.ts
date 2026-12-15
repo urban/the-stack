@@ -51,6 +51,8 @@ Start from the product requirements. Follow [the workspace decisions](/docs/conc
 
 Identify existing contracts, callers, authority, host wiring, and required evidence before a change. Preserve behavior and data through runnable slices. A contract change requires affected-consumer checks.
 
+For setup and in-scope upgrades, use the [pnpm selection and ownership rules](/docs/references/technologies/pnpm). Choose the newest eligible stable pnpm and direct dependencies from dated registry evidence. Enforce release age without exclusions, engines, peers and Effect backend support. Document any required TSRS exception. Verify the exact manager and frozen lockfile. Mono supplies a tested baseline. Match its shared notes dependency map for equivalent requirements.
+
 All Stack applications use the default pnpm catalog for exact external pins, catalog: in consuming manifests and workspace:* for internal links. Declare runtime dependencies where imported, local tools, tests and needed peers where consumed, and shared tools at root. Include @changesets/cli in root devDependencies and configure Changesets for private SemVer and package changelogs. Keep releases separate from setup and the Stack standards changelog.
 
 Use the Effect UI workbench to reproduce and review UI changes. Share the case URL, steps, expected behavior, and verification evidence. [Notes workbench example](/docs/concepts/effect-ui-integration#set-up-a-workbench) · [Handoff and verification](/docs/concepts/effect-ui-integration#hand-off-and-verify-workbench-changes)

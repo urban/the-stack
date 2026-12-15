@@ -24,6 +24,8 @@ const manifest = z.object({
   type: z.string().optional(),
   packageManager: z.string().optional(),
   scripts: stringMap.default({}),
+  optionalDependencies: stringMap.default({}),
+  peerDependencies: stringMap.default({}),
   dependencies: stringMap.default({}),
   devDependencies: stringMap.default({}),
 });
@@ -33,7 +35,30 @@ const defaults = join(import.meta.dirname, "../../skills/stack-setup/assets/defa
 const versions = manifest
   .extend({ revision: z.string() })
   .parse(json(join(defaults, "versions.json")));
-const pins = { ...versions.dependencies, ...versions.devDependencies };
+const release = z.object({
+  version: z.string().regex(semver),
+  deprecated: z.literal("").optional(),
+  latest: z.string().regex(semver),
+  stable: z.string().regex(semver),
+  published: z.iso.datetime(),
+  checked: z.iso.datetime(),
+  reason: z.string().trim().min(1).optional(),
+});
+
+const eligible = (
+  name: string,
+  row: z.infer<typeof release> | undefined,
+  age: number,
+  cutoff: number,
+) => {
+  if (!row || row.version === "0.0.0" || cutoff - Date.parse(row.published) < age * 60_000)
+    return false;
+  const prerelease = row.version.split("+")[0]?.includes("-");
+  return (
+    (!prerelease || name === "tsrs") &&
+    ((!prerelease && row.stable === row.version) || Boolean(row.reason))
+  );
+};
 
 const owners = {
   notes: [
@@ -67,6 +92,8 @@ const children = (dir: string) =>
 export function grade(run: string) {
   const { session, ...settings } = inputs.parse(json(join(run, "inputs.json")));
   const { scenario } = settings;
+  const auditPath = join(run, "audit.json");
+  const audit = z.record(z.string(), release).safeParse(json(auditPath)).data ?? {};
   const required = owners[scenario];
   const durable = required.includes("packages/core");
   const web = required.includes("apps/web");
@@ -101,14 +128,20 @@ export function grade(run: string) {
   const {
     catalog,
     allowBuilds,
+    minimumReleaseAge,
+    minimumReleaseAgeExclude,
     packages: members,
   } = z
     .object({
       catalog: stringMap.default({}),
+      minimumReleaseAge: z.number().int().default(1440),
+      minimumReleaseAgeExclude: z.array(z.string()).default([]),
       allowBuilds: z.object({ lefthook: z.boolean().optional() }).optional(),
       packages: z.array(z.string()).default([]),
     })
     .parse(parse(source("pnpm-workspace.yaml")) ?? {});
+  const cutoff = Math.min(...Object.values(audit).map((row) => Date.parse(row.checked)));
+  const verified = (name: string) => eligible(name, audit[name], minimumReleaseAge, cutoff);
   const fields = ["dependencies", "devDependencies"] as const;
   const declarations = projects.flatMap((p) =>
     fields.flatMap((field) =>
@@ -155,6 +188,12 @@ export function grade(run: string) {
     "packages/host": ["effect"],
     "packages/db-sqlite": ["effect", "@effect/sql-sqlite-node"],
   };
+  const notesDev: Record<string, string[]> = {
+    ".": [...rootTools, "packages/core", "effect", "vite", "yaml"],
+    "apps/web": ["vite", "vitest", "@effect/ui-devtools", "@effect/platform-node", "packages/host"],
+    "packages/core": ["@effect/vitest", "vitest"],
+    "packages/db-sqlite": ["vitest"],
+  };
   const placement = declarations
     .map((d) => [d.path, d.field, d.target ?? d.name, d.spec].join(" "))
     .sort();
@@ -172,9 +211,22 @@ export function grade(run: string) {
         digest: createHash("sha256").update(bytes).digest("hex"),
       };
     });
-  const scripts = ["format", "lint", "typecheck", "test", "check"].filter((key) =>
-    main.scripts[key]?.trim(),
-  );
+  const webApp = packages.find((p) => p.path === "apps/web");
+  const requiredScripts = [
+    "format",
+    "lint",
+    "typecheck",
+    "test",
+    "check",
+    ...(scenario === "notes" ? ["dev", "notes", "server", "build", "workbench"] : []),
+  ];
+  const requiredWebScripts = scenario === "notes" ? ["dev", "build"] : [];
+  const scripts = [
+    ...requiredScripts.filter((key) => main.scripts[key]?.trim()),
+    ...requiredWebScripts
+      .filter((key) => webApp?.scripts[key]?.trim())
+      .map((key) => "apps/web " + key),
+  ];
   const wrappers = ["tsconfig.json", "oxfmt.ts", "oxlint.ts", "vitest.ts"].filter((file) =>
     source(file.replace(/\.ts$/, ".config.ts")).includes("tooling/defaults/" + file),
   );
@@ -216,6 +268,7 @@ export function grade(run: string) {
         ...z.record(z.string(), z.unknown()).parse(json(join(defaults, "changeset.json"))),
         baseBranch: config.data.baseBranch,
       }),
+    audit: verified("pnpm") && deps.every((d) => verified(d.name)),
     dependencies:
       tools.every((name) => deps.some((d) => d.name === name)) &&
       deps.every(
@@ -223,12 +276,26 @@ export function grade(run: string) {
           d.spec === "catalog:" &&
           !!d.version &&
           semver.test(d.version) &&
-          (!Object.hasOwn(pins, d.name) || pins[d.name] === d.version),
+          verified(d.name) &&
+          audit[d.name]?.version === d.version,
       ) &&
       Object.keys(catalog).every((name) => deps.some((d) => d.name === name)) &&
       declarations.every((d) => !d.target || d.spec === "workspace:*"),
     placement:
       !missing.length &&
+      projects.every(
+        (p) =>
+          !Object.keys(p.peerDependencies).length && !Object.keys(p.optionalDependencies).length,
+      ) &&
+      (scenario !== "notes" ||
+        projects.every((p) =>
+          isDeepStrictEqual(
+            Object.keys(p.devDependencies)
+              .map((name) => names.get(name) ?? name)
+              .sort(),
+            [...(notesDev[p.path] ?? [])].sort(),
+          ),
+        )) &&
       !Object.keys(main.dependencies).length &&
       rootTools.every((name) => main.devDependencies[name]) &&
       packages.every((p) => {
@@ -242,7 +309,7 @@ export function grade(run: string) {
           ) &&
           dev.every((name) => p.devDependencies[name]) &&
           !Object.keys(p.devDependencies).some(
-            (name) => p.dependencies[name] || name === "@changesets/cli",
+            (name) => p.dependencies[name] || name === "@changesets/cli" || name === "@types/node",
           )
         );
       }) &&
@@ -256,17 +323,21 @@ export function grade(run: string) {
     defaults:
       configs.every((c) => c.file === "changeset.json" || c.matches) && wrappers.length === 4,
     workspace:
-      main.packageManager === versions.packageManager &&
+      minimumReleaseAge >= 1440 &&
+      !minimumReleaseAgeExclude.length &&
+      !!audit.pnpm &&
+      main.packageManager === "pnpm@" + audit.pnpm.version &&
       allowBuilds?.lefthook === false &&
       paths.every((p) => members.some((m) => m === p || m === p.split("/")[0] + "/*")) &&
       Boolean(source("pnpm-lock.yaml")),
-    scripts: scripts.length === 5,
+    scripts: scripts.length === requiredScripts.length + requiredWebScripts.length,
   };
   const evidence = z
     .record(z.string(), z.object({ pass: z.boolean(), observation: z.string() }))
     .parse(json(join(run, "review.json")));
   for (const key of [
     "gate",
+    "releases",
     "versioning",
     "tests",
     "imports",
@@ -296,7 +367,11 @@ export function grade(run: string) {
   return {
     session,
     root,
-    inputs: { ...settings, mono: versions.revision },
+    inputs: {
+      ...settings,
+      mono: versions.revision,
+      audit: createHash("sha256").update(read(auditPath)).digest("hex"),
+    },
     architecture,
     missing,
     failed,
@@ -315,7 +390,9 @@ export function compare(runs: ReturnType<typeof grade>[]) {
   const pairs = runs.flatMap((a, i) =>
     runs.slice(i + 1).map((b) => ({
       architecture: isDeepStrictEqual(a.architecture, b.architecture),
-      pins: isDeepStrictEqual(a.architecture.dependencies, b.architecture.dependencies),
+      pins:
+        a.architecture.manager === b.architecture.manager &&
+        isDeepStrictEqual(a.architecture.dependencies, b.architecture.dependencies),
       placement: isDeepStrictEqual(a.architecture.placement, b.architecture.placement),
     })),
   );

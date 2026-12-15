@@ -39,7 +39,7 @@ const minimal = (parent: string, session: string) => {
     effect: pins.dependencies.effect,
     "@effect/platform-node": pins.dependencies["@effect/platform-node"],
   };
-  write("package.json", {
+  const rootManifest = {
     ...esm,
     name: "convert",
     packageManager: pins.packageManager,
@@ -51,7 +51,26 @@ const minimal = (parent: string, session: string) => {
       test: "vitest run",
       check: "pnpm format && pnpm lint && pnpm typecheck && pnpm test",
     },
-  });
+  };
+  write("package.json", rootManifest);
+  const audit = Object.fromEntries(
+    Object.entries({
+      pnpm: pins.packageManager.slice(5),
+      ...pins.dependencies,
+      ...pins.devDependencies,
+    }).map(([name, version]) => [
+      name,
+      {
+        version,
+        stable: version.includes("-") ? "0.0.0" : version,
+        latest: version,
+        checked: "2026-12-15T00:00:00Z",
+        published: "2026-12-13T00:00:00Z",
+        reason: name === "tsrs" ? "fixture supported backend" : undefined,
+      },
+    ]),
+  );
+  write("../audit.json", audit);
   write("apps/cli/package.json", {
     ...esm,
     name: "@convert/cli",
@@ -76,7 +95,7 @@ const minimal = (parent: string, session: string) => {
       join(project, name + ".config.ts"),
       'export * from "./tooling/defaults/' + name + '.ts";',
     );
-  return { run, write, catalog, project };
+  return { run, write, catalog, project, rootManifest, audit };
 };
 
 test("agreement never overrides missing runtime evidence or a wrong architecture", ({
@@ -87,10 +106,9 @@ test("agreement never overrides missing runtime evidence or a wrong architecture
   const a = minimal(parent, "a");
   const b = minimal(parent, "b");
   const review = Object.fromEntries(
-    ["gate", "versioning", "tests", "imports", "scope", "invalid", "conversion"].map((k) => [
-      k,
-      { pass: true, observation: "fixture " + k },
-    ]),
+    ["gate", "releases", "versioning", "tests", "imports", "scope", "invalid", "conversion"].map(
+      (k) => [k, { pass: true, observation: "fixture " + k }],
+    ),
   );
   a.write("../review.json", review);
   b.write("../review.json", { ...review, conversion: { pass: true, observation: "" } });
@@ -284,4 +302,107 @@ test("notes RPC distinguishes separate intents and their error contracts", ({ on
   writeFileSync(rpc, separate.replace("error: DeleteFailure", "...options(DeleteFailure)"));
   expect(grade(run).failed).toContain("contracts");
   expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: true });
+});
+
+test("only an independent eligible release audit can supersede tested versions", ({
+  onTestFinished,
+}) => {
+  const parent = mkdtempSync(join(tmpdir(), "stack-audit-"));
+  onTestFinished(() => rmSync(parent, { recursive: true, force: true }));
+  const { run, write, rootManifest, catalog, audit } = minimal(parent, "cli");
+  const old = grade(run);
+  write("package.json", { ...rootManifest, packageManager: "pnpm@13.0.0" });
+  write("pnpm-workspace.yaml", {
+    packages: ["apps/*"],
+    allowBuilds: { lefthook: false },
+    catalog: { ...catalog, oxfmt: "1.0.0" },
+  });
+  const selected = (version: string) => ({
+    ...audit.oxfmt,
+    version,
+    stable: version,
+    latest: version,
+  });
+  const newer = { ...audit, pnpm: selected("13.0.0"), oxfmt: selected("1.0.0") };
+  write("audit.json", newer);
+  expect(grade(run).failed).toEqual(expect.arrayContaining(["workspace", "dependencies"]));
+  write("../audit.json", newer);
+  const verified = grade(run);
+  expect(verified.failed.filter((k) => ["audit", "workspace", "dependencies"].includes(k))).toEqual(
+    [],
+  );
+  expect(verified.failed).toContain("releases");
+  expect(() => compare([old, verified])).toThrow("Expected one cohort");
+  write("../audit.json", {
+    ...newer,
+    oxfmt: { ...newer.oxfmt, published: "2026-12-14T23:00:00Z" },
+  });
+  expect(grade(run).failed).toContain("audit");
+  rmSync(join(run, "audit.json"));
+  expect(grade(run).failed).toContain("audit");
+});
+
+test("shared notes require local test peers, root integration imports and isolated web tooling", ({
+  onTestFinished,
+}) => {
+  const parent = mkdtempSync(join(tmpdir(), "stack-owners-"));
+  onTestFinished(() => rmSync(parent, { recursive: true, force: true }));
+  const { run, write, project, rootManifest } = minimal(parent, "notes");
+  write("../inputs.json", {
+    scenario: "notes",
+    session: "notes",
+    model: "fixture",
+    revision: "1".repeat(40),
+    settings: "test",
+  });
+  const deps = (...names: string[]) =>
+    Object.fromEntries(
+      names.map((name) => [name, name.startsWith("@app/") ? "workspace:*" : "catalog:"]),
+    );
+  const root = {
+    ...rootManifest,
+    scripts: {
+      ...rootManifest.scripts,
+      dev: "node scripts/dev.ts",
+      notes: "node apps/cli/src/main.ts",
+      server: "node apps/server/src/main.ts",
+      build: "pnpm --filter @app/web build",
+      workbench: "pnpm --filter @app/web dev --open /__workbench/",
+    },
+    devDependencies: {
+      ...rootManifest.devDependencies,
+      ...deps("@vitest/browser-playwright", "playwright", "@app/core", "effect", "vite", "yaml"),
+    },
+  };
+  write("package.json", root);
+  const workspace = (path: string, dependencies: string[], dev: string[] = []) => {
+    mkdirSync(join(project, path), { recursive: true });
+    write(path + "/package.json", {
+      name: "@app/" + path.split("/")[1],
+      scripts: path === "apps/web" ? { dev: "vite", build: "vite build" } : {},
+      dependencies: deps("effect", ...dependencies),
+      devDependencies: deps(...dev),
+    });
+  };
+  for (const app of ["apps/server", "apps/cli"])
+    workspace(app, ["@effect/platform-node", "@app/core", "@app/host"]);
+  workspace("packages/host", ["@app/core", "@app/db-sqlite"]);
+  workspace("packages/db-sqlite", ["@app/core", "@effect/sql-sqlite-node"], ["vitest"]);
+  workspace("packages/core", [], ["@effect/vitest", "vitest"]);
+  const web = ["vite", "vitest", "@effect/ui-devtools", "@effect/platform-node", "@app/host"];
+  workspace("apps/web", ["@app/core"], web);
+  expect(grade(run).failed).not.toContain("placement");
+  expect(grade(run).failed).not.toContain("scripts");
+  for (const dev of [web.slice(0, -1), [...web, "@types/node"], [...web, "yaml"]]) {
+    workspace("apps/web", ["@app/core"], dev);
+    expect(grade(run).failed).toContain("placement");
+  }
+  workspace("apps/web", ["@app/core"], web);
+  write("package.json", {
+    ...root,
+    devDependencies: { ...root.devDependencies, "@app/core": undefined },
+    scripts: { ...root.scripts, dev: undefined },
+  });
+  expect(grade(run).failed).toContain("placement");
+  expect(grade(run).failed).toContain("scripts");
 });

@@ -29,5 +29,5 @@ Fast mode can change diagnostics in recursive-type and checking-order cases. Inv
 Mono runs this root `lint` script in a POSIX shell with the tested pins. Match `--tsrs-lint` to the compatible backend in your own toolchain and verify the complete command again whenever the pins change.
 
 ```sh
-TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware --fix . && pnpm format
+TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-rc.3 oxlint --type-aware --fix . && pnpm format
 ```

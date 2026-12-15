@@ -94,6 +94,6 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
   const hash = createHash("sha256");
   for (const file of files) hash.update(readFileSync(join(root, file)));
   expect(hash.digest("hex")).toBe(
-    "7a3db08d13c606644c54706d5ba63cffbe7e10cb7edfc2b2b92e6461c5bb1fa6",
+    "c8701d1878150de372bcb3a86a92a1a1bdb1aabf91d2aa34deaf8c4863bf1aa9",
   );
 });
