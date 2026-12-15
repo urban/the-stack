@@ -100,8 +100,11 @@ try {
   console.log("Seeded upgrade and reopen preserved data, history and ledger through deletion");
   // A ledger constraint error means "locked" to Effect. Fail the pending DDL itself.
   sql(blocked, seed + `CREATE INDEX "${index.replaceAll('"', '""')}" ON note_events (title);`);
+  const priorLedger = ledger(blocked);
+  const priorEvents = rows(blocked, "SELECT * FROM note_events ORDER BY rowid");
   invoke(blocked, false, "list");
-  assert.equal(ledger(blocked).length, 1);
+  assert.deepEqual(ledger(blocked), priorLedger);
+  assert.deepEqual(rows(blocked, "SELECT * FROM note_events ORDER BY rowid"), priorEvents);
   assert.deepEqual(active(blocked), prior);
   console.log("Migration failure prevented list on readable v1");
 
