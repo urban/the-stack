@@ -173,30 +173,56 @@ const usesOperation = (file: File, core: string, name: string) =>
     });
   });
 
-// Distinct expressions catch shared catch-all schemas. Review resolves aliases,
-// checks exact failure sets and confirms that the handlers are actually mounted.
+// Empty string means an explicit object lacks an error schema. Leave opaque
+// options to the mandatory contracts review. Never evaluate a candidate helper.
+const rpcError = (file: File, options: ESTree.Node | undefined): string | undefined => {
+  if (!options) return "";
+  if (options.type !== "ObjectExpression") return undefined;
+  for (const p of options.properties.toReversed()) {
+    if (p.type === "SpreadElement") {
+      const source = p.argument;
+      if (source.type !== "Identifier") return undefined;
+      const local = file.program.body
+        .flatMap((statement) =>
+          statement.type === "VariableDeclaration" && statement.kind === "const"
+            ? statement.declarations
+            : [],
+        )
+        .find((d) => d.id.type === "Identifier" && d.id.name === source.name);
+      if (
+        local?.init?.type !== "ObjectExpression" ||
+        local.init.properties.some((item) => item.type === "SpreadElement")
+      )
+        return undefined;
+      const inherited = rpcError(file, local.init);
+      if (inherited !== "") return inherited;
+    } else if (p.computed) return undefined;
+    else if (
+      (p.key.type === "Identifier" && p.key.name === "error") ||
+      (p.key.type === "Literal" && p.key.value === "error")
+    ) {
+      return file.source.slice(p.value.start, p.value.end).replace(/\s+/g, "");
+    }
+  }
+  return "";
+};
+
 const rpcStructure = (core: File[]) => {
-  const schemas = new Map<string, string>();
+  const schemas = new Map<string, string | undefined>();
   for (const file of core) {
     for (const node of nodes(file.program)) {
       if (node.type !== "CallExpression" || !method(node, "Rpc", "make")) continue;
       const [tag, options] = node.arguments;
       if (tag?.type !== "Literal" || typeof tag.value !== "string") continue;
       const verb = tag.value.toLowerCase().replace(/notes?$/, "");
-      let schema = "";
-      if (options?.type === "ObjectExpression") {
-        for (const p of options.properties) {
-          if (p.type === "Property" && p.key.type === "Identifier" && p.key.name === "error")
-            schema = file.source.slice(p.value.start, p.value.end).replace(/\s+/g, "");
-        }
-      }
-      schemas.set(verb, schema);
+      schemas.set(verb, rpcError(file, options));
     }
   }
-  const errors = ["list", "create", "rename", "delete"].map((verb) => schemas.get(verb));
+  const verbs = ["list", "create", "rename", "delete"];
+  const errors = verbs.map((verb) => schemas.get(verb)).filter((schema) => schema !== undefined);
   return {
-    rpcOperations: errors.every((error) => error !== undefined) && !schemas.has("change"),
-    rpcErrors: errors.every(Boolean) && new Set(errors).size === errors.length,
+    rpcOperations: verbs.every((verb) => schemas.has(verb)) && !schemas.has("change"),
+    rpcErrors: !errors.includes("") && new Set(errors).size === errors.length,
   };
 };
 

@@ -273,11 +273,15 @@ test("notes RPC distinguishes separate intents and their error contracts", ({ on
     const dispatch = (c: Change) => c._tag === "create" ? createNote() : renameNote();
     Rpc.make("ListNotes", {error: Storage});
     Rpc.make("createNote", {error: Schema.Union([Storage, InvalidTitle])});
-    Rpc.make("Rename", {error: RenameFailure});
+    const rename = {error: RenameFailure};
+    Rpc.make("Rename", {...rename});
     Rpc.make("Delete", {error: DeleteFailure});
   `;
   writeFileSync(rpc, separate.replace("DeleteFailure", "RenameFailure"));
   expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: false });
   writeFileSync(rpc, separate);
+  expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: true });
+  writeFileSync(rpc, separate.replace("error: DeleteFailure", "...options(DeleteFailure)"));
+  expect(grade(run).failed).toContain("contracts");
   expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: true });
 });
