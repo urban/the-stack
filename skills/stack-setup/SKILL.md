@@ -1,35 +1,39 @@
 ---
 name: stack-setup
-description: Create and verify a new TypeScript and Effect workspace. Use when starting a CLI or web app with The Stack in an empty directory or previewing its setup.
+description: Use when starting a new TypeScript and Effect application with The Stack in an empty directory. Build and verify the requested product, or limit work to a plan or scaffold on request.
 ---
 
 # Set up a project
 
-For a preview, leave the target unchanged. Resolve bundled files relative to this SKILL.md. Keep this folder outside the destination.
+The user defines the product. The Stack supplies the architecture. By default, deliver the requested working behavior across all requested interfaces. Keep this complete skill folder outside the target and resolve bundled paths relative to this file.
 
-## Choose the starting point
+## Establish the scope
 
-1. Read the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) and the linked technology and verification guidance. Resolve site-relative paths against the website. A local build of the same guide and articles is fine. If required guidance is unavailable or conflicts with the bundled baseline, limit work to a preview and identify what must be resolved.
-2. Read the destination's instructions and inspect its real path, hidden entries and Git state. Preserve existing agent metadata. If it contains a project, stop before writes or installs and recommend an adoption assessment. Never delete files to pass this check.
-3. Identify the application name, first interface and storage requirements. Choose a CLI, a CLI with a SQLite connection check, or a browser app. For a combined app, choose the first host from the requirements. After setup, continue any authorized feature, server, RPC or storage work using the local-first example. Treat a passing scaffold as evidence for the baseline only.
-4. Use a POSIX shell with Node 26.13.0 or newer and pnpm capable of running the pinned release. Use the preview to inspect [the baseline](assets/baseline.json). The pins describe a tested combination, not a claim about the latest releases. Call out the TSRS prerelease and unstable Effect APIs. Check the target's constraints before installing. Do not silently change versions or apply another project's exceptions.
+- Read the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Follow its links to Application composition, A local-first application, Checks and feedback, the relevant technology pages and Effect UI for browser work. Resolve relative links against the site. A matching local build or pinned copy of these pages works too. If required policy is unavailable or materially conflicts with the toolchain, stay read-only and identify the gap. The Stack Mono is a reference when available. No sibling checkout or other skill is required.
+- Read the target's instructions, inspect hidden entries, Git root, tracked files and working state. In the intended directory run `node /absolute/path/to/stack-setup/scripts/inspect.mjs` using the bundled [read-only check](scripts/inspect.mjs). Compare the printed real path with the intended target. For a missing directory, inspect its parents and intended location first. Reject ambiguous links, an existing project (including tracked files missing from disk), or a nested pnpm workspace. Recommend adoption for existing code. Never clear a directory to qualify.
+- Recover the name, user actions, interfaces, data lifetime, sharing, failure behavior and acceptance examples from the request and available context. Ask only about unresolved choices that materially change the product. For example, should edits survive closing the app or appear in another interface? Infer routine details and state assumptions.
 
-## Preview and apply
+## Plan and honor authorization
 
-From the intended project directory, set `SETUP` to the absolute path of the bundled [setup script](scripts/setup.mjs). Run one preview, substituting the requested lowercase project name.
+Map each requested behavior to its owners and checks using the site's local-first layout. Include shared operations, boundaries, live providers, lifecycle, tests and runtime evidence. Omit unused responsibilities. A CLI with persistent records needs a file and migrations. A browser sharing those records also needs a Node RPC server. A browser-only calculator needs neither.
 
-```sh
-node "$SETUP" --name notes --host cli
-node "$SETUP" --name notes --host cli --sqlite
-node "$SETUP" --name notes --host web
-```
+Give a concise plan with the destination, layout, dependencies, commands, side effects and observable acceptance criteria. Review the [tested pins](assets/baseline.json), Node and pnpm compatibility, TSRS prerelease exception and unstable Effect APIs. Use the matching Effect release for its adapters and `@effect/vitest`. For browser tests plan compatible versions of `@vitest/browser-playwright`, Vitest, Playwright and Chromium. Verify peer ranges and supported exports before relying on them.
 
-Report the destination, files, selected dependencies, TSRS exception and verification commands. With authorization for that setup, repeat the selected command with `--apply`. This creates files, installs dependencies, checks the frozen lockfile, runs the root checks and smoke-tests the CLI or builds the web app. Review automatic edits. Do not approve optional dependency-provided skills.
+- **Plan or preview only** means stop here without creating files, installing anything or changing Git state.
+- **Scaffold only** means produce and verify runnable entrypoints, wiring and tools in the agreed scope. Identify deferred product behavior.
+- **Implementation** includes the requested capabilities and verification.
 
-If setup stops, inspect the partial output and report the failed phase. Resolve the cause and resume the failed command and remaining checks in place. Never rerun generation over partial work, delete an existing directory, or report partial success as verified.
+For both scaffold and implementation, if the user has explicitly authorized writes for this destination and scope, proceed. Otherwise ask for explicit approval before creating the directory, writing or installing. Ask again only for consequential changes outside that authorization.
 
-## Hand off
+## Build in place
 
-- Confirm `pnpm dev` prints Ready or serves a page displaying Ready. The optional SQLite check runs a query in memory. It does not persist application data.
-- Setup leaves Git hooks untouched. Install hooks only when authorized and `git rev-parse --show-toplevel` matches the target's real path. Check `git config --get core.hooksPath` and existing hooks first. If there is no custom path or conflict, run `pnpm exec lefthook install`. Otherwise explain what remains. Use `pnpm check` in the project's CI. Do not replace existing hooks, initialize a remote, or publish.
-- Report the project layout, selected pins, lockfile, commands and results, warnings, remaining integration work and first product behavior to implement. Verify any requested feature separately from the baseline.
+1. Run the read-only check again immediately before first file creation, including in a newly created directory. Stop on failure or a changed target. Preserve instructions and metadata, including during automatic formatting. Use exclusive creation for new files, avoid symlink traversal and stop on collisions. Never regenerate over partial work. After an interruption inspect the diff and resume only confirmed, authorized work in place.
+2. Set up a private ESM pnpm workspace with local `workspace:*` dependencies, explicit package exports, pinned tools, a lockfile and ignored data, secrets, build and dependency outputs. Wire the root scripts and boundary checks from the site. Configure Lefthook to run `pnpm check` with partial staging preserved. Set the `lefthook` entry under `allowBuilds` to `false` in `pnpm-workspace.yaml` and omit automatic hook installation, including prepare scripts. Do not approve optional dependency skills.
+3. Check the active pnpm version against the manifest. Run `pnpm install`, inspect the result and run `pnpm install --frozen-lockfile`. On failure stop dependent steps, fix the cause and retry the failed phase. Keep existing hooks intact. Run `pnpm exec lefthook install` only if authorized, `git rev-parse --show-toplevel` resolves to the target, `git config --get core.hooksPath` shows no custom path and existing hooks do not conflict. Never publish, create a remote or change repository visibility as part of setup.
+4. Implement the behavior through real entrypoints. Share rules and typed failures, wire scoped providers, complete migrations before readiness and handle recovery. Write capability and integration tests alongside each feature. Use controlled external dependencies only for guarantees they preserve. Keep setup guidance, run commands, local configuration and data paths in the project README.
+
+## Prove the result
+
+For web tests install Chromium with `pnpm exec playwright install chromium` if needed. Run focused tests and the complete `pnpm check`, including the production build for web. Review automatic edits, repair failures and rerun. Never bypass checks, hooks or diagnostics. Exercise the actual commands and browser flows on disposable data, including expected failures. For shared storage, write through one interface, read and change through the other, then restart and verify persisted results. Inspect emitted traces for backend operations. Shut down test processes and release resources.
+
+Report commands to run and verify the product, what worked, evidence for each acceptance example, toolchain exceptions, hook status, any deviations and unverified behavior. Distinguish a passing build or smoke check from tested product behavior. Incorporate feedback within scope and rerun affected checks.

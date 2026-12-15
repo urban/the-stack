@@ -31,16 +31,22 @@ the-stack-mono/
 └── README.md
 ```
 
-Apps contain things you run; packages contain reusable code those applications use. All are workspace packages technically. Keep one root development command and one `pnpm check` for the assembled system. Use the reference README for executable setup once it is available.
+Apps contain things you run. Packages contain reusable code. Give each workspace a private ESM manifest, declare the dependencies it uses and link local packages with `workspace:*`. Keep one root lockfile, development command and `pnpm check` for the assembled system.
 
-| Owner                | Responsibility                                                                                                                                |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/web`           | Components, Models, Messages, Commands, queries, and RPC client integration.                                                                  |
-| `apps/server`        | Process startup, caller context, RPC handlers, provider assembly, migration readiness, resource scopes, and shutdown.                         |
-| `apps/cli`           | Arguments, output, exit status, and command runtime assembly.                                                                                 |
-| `packages/core`      | Domain rules, shared operations, service contracts, failures, controlled testing implementations, and safely exported transport declarations. |
-| `packages/db-sqlite` | Migrations, queries, row decoding, transactions, and database integration tests.                                                              |
-| `packages/host`      | Shared service assembly for the Node server and CLI.                                                                                          |
+## Choose workspaces from requirements
+
+For each user action, identify where it starts, who can accept it, which data must survive and how to observe success or failure. Combine the rows that apply. Leave out unused workspaces.
+
+| Requirement                                               | Owner and implementation                                                                                                                                                  | Evidence                                                                                              |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Browser interaction                                       | `apps/web` uses Effect UI and `effect/ui/kit` controls, Model, Messages, pure update/view, Commands and Query for backend reads.                                          | Story, Scene and Play for interactions, a Vite build and a Playwright browser journey.                |
+| Browser access to local Node services                     | `apps/server` runs on loopback with `@effect/platform-node`. Web and server use `effect/rpc` over HTTP with NDJSON at `/rpc`. Proxy from Vite for one browser origin.     | Exercise the real client and server, including a serialized failure, readiness and shutdown.          |
+| Terminal interaction                                      | `apps/cli` parses arguments with `effect/cli` and runs operations directly via the Node runtime.                                                                          | Invoke the command and inspect output, errors and exit status.                                        |
+| Operations shared across interfaces or a storage contract | `packages/core` owns rules, Effect operations, Schema contracts, typed failures and controlled implementations. Add browser-safe RPC declarations for a network boundary. | Exercise the same operation through controlled services and its real callers. Check import direction. |
+| Durable local records                                     | `packages/db-sqlite` implements the core contract with Effect SQL and `@effect/sql-sqlite-node`. Own migrations, row decoding, constraints and transactions here.         | Migrate a temporary file, test rollback, close and reopen it.                                         |
+| Multiple Node hosts sharing configuration and providers   | `packages/host` assembles scoped Layers for the configured database, caller context and Effect OTLP traces. Each process owns its own runtime.                            | Run both hosts against one file, inspect emitted spans and verify cleanup.                            |
+
+A simple command can keep its pure logic in `apps/cli`. Add core and SQLite for durable records, keeping assembly local to the CLI. For a browser using that storage without a CLI, use web, server, core and SQLite with assembly in the server. Combine both interfaces and extract host assembly for the six workspaces above. A browser-only calculator can keep state in its Model without a server, transport or storage. Apply the same decisions to new capabilities before introducing another package.
 
 ## Compose one capability across interfaces
 
@@ -101,17 +107,20 @@ Arrows show supported use. Web and CLI share behavior; each host supplies its ow
 
 Start the demonstration with create, list, and rename. A rename takes note identity, expected revision, and a new title. The operation validates the title and requests an atomic update through its storage contract. Success returns the accepted note and new revision; a stale revision returns a declared conflict. Schema decoding at RPC entry does not replace these domain rules, which also apply to direct CLI calls.
 
-A small illustrative creation operation uses `Effect` and a `Notes` service from core:
+In Mono, both create and rename trim titles and require 1–120 characters. Core requests `NotesStore`. The provider inserts a new note at revision 1 or checks the expected revision before updating. Each write commits its audit event in the same transaction. A `RevisionConflict` carries the current note. The editor keeps the unsaved draft so the user can review and retry. Delete is an extension only when requested.
+
+Mono's core creation operation delegates title validation to `titleValue` and returns the provider's accepted note, including its revision.
 
 ```ts
-const createNote = (id: string, input: string) =>
+export const createNote = (id: string, input: string) =>
   Effect.gen(function* () {
-    const title = input.trim();
-    if (title.length === 0) return yield* Effect.fail(new InvalidTitle());
-    const notes = yield* Notes;
-    yield* notes.create(id, title);
-    return { id, title };
-  });
+    const caller = yield* Caller;
+    yield* Effect.annotateCurrentSpan("caller.source", caller.source);
+    const title = yield* titleValue(input);
+    const store = yield* NotesStore;
+
+    return yield* store.create(id, title);
+  }).pipe(Effect.withSpan("notes.create"));
 ```
 
 The server handler maps the operation's outcomes to RPC. The CLI maps the same outcomes to stdout, stderr, and exit status. Neither implements another copy of note validity or storage logic. Public HTTP, if later needed, exposes selected operations through a separate versioned protocol.
@@ -125,7 +134,7 @@ host assembly ─────────────> db-sqlite (live Layer)
 db-sqlite ─────────────────> core/contract (storage service)
 ```
 
-Expose operations, contracts, protocols, and testing implementations through supported core entries. Limit live-provider imports to designated server and CLI assembly modules. Core never imports SQLite or hosts. Browser imports must not load filesystem access, SQLite, or backend initialization. Check relative paths, re-exports, and indirect imports as well as package names.
+Expose operations, contracts, protocols, and testing implementations through supported core entries. In Mono, the server and CLI use shared assembly in `packages/host`. Only that assembly imports the live database provider. Core never imports SQLite or hosts. Browser imports must not load filesystem access, SQLite, or backend initialization. Check relative paths, re-exports, and indirect imports as well as package names.
 
 ## Own the database lifetime
 
@@ -143,13 +152,15 @@ A conflict returns the editor to a state where the user can inspect the authorit
 
 ## Replace a provider through the same contract
 
-Supply a controlled Notes implementation for consumer tests and a SQLite implementation for production. Both use the same supported agreement. A future provider must establish the required acceptance, ordering, failure, and cleanup behavior; compatible signatures alone are insufficient. If guarantees change, revise the contract with its consumers and plan data migration separately.
+Supply a controlled NotesStore implementation for consumer tests and a SQLite implementation for production. Both use the same supported agreement. A future provider must establish the required acceptance, ordering, failure, and cleanup behavior; compatible signatures alone are insufficient. If guarantees change, revise the contract with its consumers and plan data migration separately.
 
 Start with cohesive modules in core. Extract a named capability or transport package when ownership, dependencies, reuse, or focused verification needs an enforceable boundary. Move through runnable slices and remove obsolete exports and wiring. Package count and code size alone do not justify extraction.
 
 ## Reference readiness
 
-The reference repository is not yet publicly accessible. Before relying on a release, verify that a clean checkout can:
+The reference repository is not yet publicly accessible. For equivalent requirements, test this journey against a disposable file. Set `NOTES_DB` to the same absolute path in both terminals. Start `pnpm dev`, create a note in the browser and edit its title without saving. Run `pnpm notes list`, then `pnpm notes rename <id> <revision> "Changed"` with the returned values. Save the browser draft, check the conflict, review and retry. Restart the server and verify the final title in both interfaces.
+
+Verify release readiness from a clean checkout.
 
 - Install the pinned toolchain and start web, server, and CLI through documented root commands.
 - Create, list, and rename the same persisted notes through UI and CLI, including a revision conflict.

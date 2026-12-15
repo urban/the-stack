@@ -37,21 +37,21 @@ A shared contract change needs affected-consumer checks. A private provider chan
 
 ## Make runtime evidence part of the capability
 
-Instrument meaningful operations with stable product names, spans, outcomes, failures, and timing. Correlate UI Commands, RPC calls, and backend work. The host configures Effect's OTLP export to Maple Local; people use its dashboard and agents retrieve structured evidence from the same local store.
+For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. Mono uses `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. A deterministic integration test can collect real payloads on loopback and verify operation names, failure status and parentage across a successful operation and a conflict.
 
-Demonstrate the feedback loop on a real operation and expected failure: retrieve the trace, form an explanation, make a bounded change, and compare a fresh run. Keep evidence scoped to the intended project/user, exclude secrets and unnecessary personal data, and apply retention and access policies. A configured exporter alone does not prove useful retrieval. Runtime evidence explains an execution; tests still establish supported guarantees.
+Use Maple Local to inspect those traces through the dashboard or structured queries. Verify retrieval separately from export. Scope access and retention to the project and exclude secrets and user content. The browser inspector shows Messages and Commands separately. Mono does not provide browser-to-server trace propagation, exported logs or metrics. Add those only for a concrete diagnostic need. A pure calculation needs no telemetry service.
 
 ## One command owns the feedback loop
 
 Every maintained Stack project has the same root scripts:
 
-| Script           | Required behavior                                                                 |
-| ---------------- | --------------------------------------------------------------------------------- |
-| `pnpm format`    | Write Oxfmt repairs.                                                              |
-| `pnpm lint`      | Apply safe type-aware fixes, normalize formatting, and fail on unresolved errors. |
-| `pnpm typecheck` | Check every owned tsconfig with the supported TSRS/Effect toolchain.              |
-| `pnpm test`      | Run required behavior, integration, and browser checks with their prerequisites.  |
-| `pnpm check`     | Run the four stages in sequence and stop on failure.                              |
+| Script           | Required behavior                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `pnpm format`    | Write Oxfmt repairs.                                                                 |
+| `pnpm lint`      | Apply safe type-aware fixes, normalize formatting, and fail on unresolved errors.    |
+| `pnpm typecheck` | Check every owned tsconfig with the supported TSRS/Effect toolchain.                 |
+| `pnpm test`      | Build web assets when applicable, then run behavior, integration and browser checks. |
+| `pnpm check`     | Run the four stages in sequence and stop on failure.                                 |
 
 ```json
 {
@@ -63,7 +63,7 @@ Every maintained Stack project has the same root scripts:
 
 Lefthook runs that gate before commits; CI runs the same gate and rejects unapplied automatic repairs. Preserve partial staging: add repairs only to already-staged paths and stop on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result. Protect the branch with a required CI status where supported.
 
-Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. The reference implementation will own runnable configuration and pins; this website's development commands and selected versions live in its repository README.
+Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. The reference implementation owns runnable configuration and pins. This website's development commands and selected versions live in its repository README.
 
 ## Enforce supported architectural boundaries
 

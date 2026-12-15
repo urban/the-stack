@@ -9,7 +9,7 @@ Choose the task that matches your project. For everyday feature work, give your 
 
 | What are you trying to do?                         | Skill                                | First result                       |
 | -------------------------------------------------- | ------------------------------------ | ---------------------------------- |
-| Start in an empty directory                        | [stack-setup](#set-up-a-new-project) | Preview the workspace and tools.   |
+| Start in an empty directory                        | [stack-setup](#set-up-a-new-project) | Build and test the requested app.  |
 | Bring an existing project into line with The Stack | [stack-adopt](#adopt-the-stack)      | Review a staged migration plan.    |
 | Upgrade packages or tools                          | [stack-update](#update-dependencies) | Review versions and compatibility. |
 
@@ -36,13 +36,15 @@ For repeated use, copy the entire skill folder, including any scripts and assets
 
 ## Set up a new project
 
-Use [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) in an empty directory. Choose an Effect CLI or an Effect UI web app. A CLI can also include an in-memory SQLite connection check.
+Use [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) in an empty directory. Describe the actions, interfaces and data lifetime. Your agent uses [the standard layout](/docs/concepts/local-first-application) to choose the packages and tools.
 
-> Use stack-setup to preview a notes CLI with SQLite. Show me the files, dependency versions, and checks before creating anything.
+> Use stack-setup to build a notes app here. I want to create, list and rename notes from both the browser and the terminal. Preserve edits across restarts and warn me when another editor changes my note. You may create the project and install its dependencies here. Show me both interfaces working.
 
-Review the target directory and pinned tools, including the [TSRS prerelease](/docs/references/technologies/tsrs). Setup needs Node 26.13.0 or newer, pnpm, and a POSIX shell. After you approve, the script creates a workspace, installs dependencies, verifies the lockfile, and runs `pnpm check`.
+Expect a plan connecting each requirement to code and checks. Your agent asks before writing unless you already authorized that work. It builds the requested features, runs `pnpm check`, exercises them and returns commands and evidence. For this example, look for the same notes after a restart and an intact draft after a conflicting rename.
 
-Run `pnpm dev` to see **Ready** in the terminal or browser. Setup leaves Git hooks untouched. Review the generated README before installing the hook at the root of your own repository. Build the first product behavior next. The SQLite probe checks connectivity only. For persistent data or multiple interfaces, follow [A local-first application](/docs/concepts/local-first-application).
+Ask for **a plan only** to leave the directory untouched. Ask for **a scaffold only** to set up runnable entrypoints and tooling without product features.
+
+The reference uses Node 26.13.0, pnpm 12.18.0, a POSIX shell and a [TSRS prerelease](/docs/references/technologies/tsrs). Review the chosen pins, lockfile and automatic fixes. Hook installation requires authorization and a conflict check at the project’s Git root.
 
 ## Adopt The Stack
 

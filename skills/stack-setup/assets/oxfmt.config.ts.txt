@@ -1,6 +1,0 @@
-import { defineConfig } from "oxfmt";
-
-export default defineConfig({
-  printWidth: 100,
-  ignorePatterns: [".agents/**", ".dotai/**", "AGENTS.md", "**/node_modules/**", "**/dist/**", "pnpm-lock.yaml", ".data/**"],
-});

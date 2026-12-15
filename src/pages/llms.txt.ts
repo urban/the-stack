@@ -22,15 +22,17 @@ export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
 
 Load the complete folder for the requested task. Read its SKILL.md and the target repository instructions. Assessment and preview are read-only. Apply changes only within the user's authorization. For ordinary feature development, follow the architecture and checks below.
 
-- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) previews and creates a new CLI or web workspace in an empty directory.
+- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds and verifies the requested application in an empty directory. Plan-only stays read-only. Scaffold-only defers features.
 - [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) assesses an existing project and migrates approved steps while preserving behavior and data.
 - [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) audits named dependencies or a whole workspace and verifies approved upgrades.
 
 ## Architecture
 
+Start from the product requirements. Follow [the workspace decisions](/docs/concepts/local-first-application#choose-workspaces-from-requirements) for each interface, operation, provider and check. Include only responsibilities the product needs. A pure CLI or browser tool can stay in one app. Durable local records add core and db-sqlite. Browser access to Node services adds server and RPC. When server and CLI share providers, use packages/host for their Node-only configuration, SQLite and telemetry Layers.
+
 - Define what each capability does, guarantees, and owns. Keep deterministic decisions pure; use Effect services for coherent operational dependencies and Schema for boundary decoding.
-- Use apps/web for Effect UI, apps/server for the local Node backend, and apps/cli for the terminal interface. Shared operations, capability contracts, controlled testing implementations, and browser-safe transport exports start in packages/core. SQLite implementations and migrations live in packages/db-sqlite.
-- Web calls internal Effect RPC; server handlers and CLI invoke the same core operations. Core never imports hosts, SQLite implementations, or presentation. Only host assembly selects providers. Keep contract, protocol, and testing imports safe through transitive dependencies.
+- Use apps/web for Effect UI, apps/server for the local Node backend, and apps/cli for Effect CLI. Shared operations, capability contracts, controlled testing implementations, and browser-safe transport exports start in packages/core. SQLite implementations and migrations live in packages/db-sqlite.
+- For backend operations, the browser calls internal Effect RPC. Server handlers and CLI invoke the same core operations. Core never imports hosts, SQLite implementations, or presentation. Only host assembly selects providers. Keep contract, protocol, and testing imports safe through transitive dependencies.
 - Distinguish capability contracts from internal RPC and versioned public HTTP contracts. Adapters establish caller context and map protocols; domain operations enforce authorization, validity, and authoritative acceptance.
 - Hosts supply Layers and own application, workspace/session, invocation, and operation scopes. Complete migrations before accepting work. Borrowers do not close longer-lived services; replacement waits for completed cleanup.
 - Use Effect UI and Effect UI Kit for frontend work. Model/Messages and pure update/view own interaction; Commands execute Effects. Query owns cached backend reads. Keep private controllers encapsulated and carry target/revision identity through asynchronous results.
@@ -45,7 +47,7 @@ Use the Effect UI workbench to reproduce and review UI changes. Share the case U
 
 Use Vitest and Effect-aware helpers. Use Story for transitions, Scene for rendered interactions, Play for composed runtime behavior, and Playwright-backed browser checks for browser guarantees. Keep real SQLite and process evidence alongside controlled consumer tests. Use schema-derived Arbitrary for useful invariant checks. Evaluate probabilistic providers against explicit quality cases.
 
-Instrument named operations and failures with Effect spans, logs, and metrics. Export OTLP to Maple Local; give people and agents access to the same evidence through its dashboard and structured queries. Scope access and retention, exclude secrets, and verify retrieval on a real operation and expected failure.
+Instrument backend operations and failures with Effect spans. Each Node host owns scoped OTLP trace export and shutdown flush. Use Maple Local and give people and agents access to the same evidence through its dashboard and structured queries. Scope access and retention, exclude secrets, and verify retrieval on a real operation and expected failure.
 
 Run focused checks during iteration and the full pnpm check before commits/handoffs. It runs format, lint, typecheck, and test in sequence. Use Oxfmt, type-aware Oxlint with supported TSRS/Effect diagnostics, the Cloudflare Oxlint preset and explicit safety rules, and Lefthook/CI. Review automatic repairs, correct failures, and never bypass gates or weaken checks. Preserve full-tsconfig coverage and a fresh full-run fallback.
 

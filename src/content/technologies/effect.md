@@ -41,4 +41,4 @@ catalog:
 
 Distinguish expected failures, defects, interruption, and uncertain write outcomes. Bound attempts, deadlines, concurrency, queues, and payloads. The workflow model owns recovery after an operation ends; local retries must respect broader budgets.
 
-Use the [composition rules](/docs/concepts/application-composition) for capability/transport contracts and resource ownership. Use Effect's own tracing, logging, metrics, and OTLP export with [Maple Local](/docs/references/technologies/maple). Verify useful retrieval through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).
+Use the [composition rules](/docs/concepts/application-composition) for capability/transport contracts and resource ownership. Use Effect's native backend tracing and OTLP export with [Maple Local](/docs/references/technologies/maple). Verify useful retrieval through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).

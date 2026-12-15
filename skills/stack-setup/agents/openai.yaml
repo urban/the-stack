@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Setup"
-  short_description: "Preview or create a new CLI or web app with The Stack"
+  short_description: "Build and verify a new application with The Stack"
 policy:
   allow_implicit_invocation: false

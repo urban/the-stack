@@ -9,13 +9,13 @@ Markdown versions of the docs and an agent-readable index at `/llms.txt`.
 
 Follow [Using the skills](src/content/docs/skills.md#load-a-skill) to check out a specific commit and load a skill in Codex, or give your agent the absolute path to one of these entrypoints in a trusted checkout.
 
-- [stack-setup](skills/stack-setup/SKILL.md) creates a new CLI or web workspace.
+- [stack-setup](skills/stack-setup/SKILL.md) builds and verifies a new application from your requirements.
 - [stack-adopt](skills/stack-adopt/SKILL.md) assesses an existing project and migrates approved steps.
 - [stack-update](skills/stack-update/SKILL.md) audits dependencies and verifies approved upgrades.
 
 Keep the selected folder intact outside the target project. For an agent with a skills directory, copy the complete folder there. Each workflow uses the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) independently.
 
-To preview setup from an empty directory, run `node /path/to/the-stack/skills/stack-setup/scripts/setup.mjs --name demo --host cli`. Review the destination and pins before adding `--apply`. The skill includes its own assets. No website installation is needed.
+For setup, open an empty target directory and describe what users should be able to do, which interfaces they need and what must survive a restart. For example, ask `$stack-setup` to build a notes app with create, list and rename in both the browser and CLI. Expect working behavior, tests and run commands. Ask for a plan only to keep the directory unchanged, or a scaffold only to defer product behavior. No website installation or Mono checkout is required.
 
 ## Reference implementation
 
@@ -23,6 +23,7 @@ The runnable notes example lives in the private `the-stack-mono` pnpm workspace.
 The Effect UI browser app (`apps/web`) calls a local Node RPC server
 (`apps/server`). The server and Effect CLI (`apps/cli`) use the same domain
 operations (`packages/core`) and can share a SQLite database (`packages/db-sqlite`).
+Both Node hosts use shared runtime assembly in `packages/host`.
 The example demonstrates typed revision conflicts, preserved drafts, and local
 tracing with Effect's OTLP exporter.
 
