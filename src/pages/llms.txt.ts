@@ -40,6 +40,8 @@ Start from the product requirements. Follow [the workspace decisions](/docs/conc
 - For backend operations, the browser calls internal Effect RPC. Server handlers and CLI invoke the same core operations. Core never imports hosts, SQLite implementations, or presentation. Only host assembly selects providers. Keep contract, protocol, and testing imports safe through transitive dependencies.
 - Distinguish capability contracts from internal RPC and versioned public HTTP contracts. Adapters establish caller context and map protocols; domain operations enforce authorization, validity, and authoritative acceptance.
 - Hosts supply Layers and own application, workspace/session, invocation, and operation scopes. Complete migrations before accepting work. Borrowers do not close longer-lived services; replacement waits for completed cleanup.
+- Every SQLite provider uses Effect SQL Migrator.fromRecord with append-only numbered migrations. Await SqliteMigrator.run before exposing the store. Test fresh initialization, seeded upgrade preserving data and events, reopen without replay and failure blocking readiness. Existing data and PRAGMA user_version histories need an explicitly approved migration, verified backup and tested recovery.
+- For equivalent notes requirements follow [the notes contract](/docs/concepts/local-first-application#implement-the-notes-contract). Share named core operations, require 1–120 UTF-16 code units after trimming and allow internal newlines, enforce revisions and commit each write with its note_events row. Test conflict and rollback. Add delete only on request.
 - Use Effect UI and Effect UI Kit for frontend work. Model/Messages and pure update/view own interaction; Commands execute Effects. Query owns cached backend reads. Keep private controllers encapsulated and carry target/revision identity through asynchronous results.
 - Prefer state machines for coordinated backend workflows. Use typed transitions or a reducer first. Effect owns bounded execution; workflow transitions own recovery and broader deadlines. Reconcile uncertain writes before repetition. Persistence and restart ownership are additional requirements for durable work.
 - Evolve core modules into further packages for actual ownership, dependency, reuse, or verification needs. Remove displaced wiring and guidance. Use Effect-native facilities before adding dependencies.
@@ -47,6 +49,8 @@ Start from the product requirements. Follow [the workspace decisions](/docs/conc
 ## Development and evidence
 
 Identify existing contracts, callers, authority, host wiring, and required evidence before a change. Preserve behavior and data through runnable slices. A contract change requires affected-consumer checks.
+
+All Stack applications use the default pnpm catalog for exact external pins, catalog: in consuming manifests and workspace:* for internal links. Declare runtime dependencies where imported, local tools, tests and needed peers where consumed, and shared tools at root. Include @changesets/cli in root devDependencies and configure Changesets for private SemVer and package changelogs. Keep releases separate from setup and the Stack standards changelog.
 
 Use the Effect UI workbench to reproduce and review UI changes. Share the case URL, steps, expected behavior, and verification evidence. [Notes workbench example](/docs/concepts/effect-ui-integration#set-up-a-workbench) · [Handoff and verification](/docs/concepts/effect-ui-integration#hand-off-and-verify-workbench-changes)
 

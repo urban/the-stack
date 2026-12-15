@@ -15,6 +15,14 @@ Inspect Git status, local customizations, workspaces, manifests, lockfiles, runt
 
 Classify differences as required changes, deliberate exceptions or optional improvements. Use strict TypeScript, Effect, pnpm workspaces and the documented checks as the baseline. Select additional tools by responsibility. Preserve unrelated applications, websites and published interfaces. A missing web host, database or extra package alone is not a defect. Explain how each proposed change addresses a requirement or observed gap. Keep optional improvements separate.
 
+## Compare applicable standards
+
+Use the site's pnpm, Changesets, SQLite and local-first references. During assessment inspect code and test coverage only. Run checks for approved steps during verification.
+
+- Check pnpm's default catalog for exact external pins, `catalog:` in consuming manifests and `workspace:*` internally. Verify runtime dependencies by importer, test and build dependencies and needed peers by consumer, and shared tools at root. Check root `@changesets/cli` in `devDependencies`, private SemVer versions, `.changeset/config.json`, integration branch and release instructions. Preserve existing release controls and pending entries. The standards changelog is independent. Do not run versioning or publication as part of this work.
+- For every SQLite schema, trace Effect SQL `Migrator.fromRecord` with append-only numbered migrations through awaited `SqliteMigrator.run` before readiness. Flag custom `PRAGMA user_version` histories. Require explicit migration approval, verified backup and tested recovery before changing existing data. Rehearse reconciliation on disposable copies. Verify fresh initialization, seeded upgrades preserving records and events, reopening without replay and failure blocking readiness.
+- For equivalent notes requirements, compare separate named core operations, trimmed titles of 1–120 UTF-16 code units including internal newlines, atomic revision checks and `note_events(note_id, revision, title)` writes. Check rollback, conflict and draft recovery. Follow the site's delete event rules only for requested deletion support. Preserve earlier events.
+
 ## Propose the smallest useful migration
 
 For each step, state the user-visible behavior to preserve, affected files and consumers, required tool changes, risks, verification and rollback. Include only dependency changes needed for that step. Check actual package peers, engines, migration guidance and compiler support. Surface prereleases and local rule conflicts. Keep existing checks until replacements demonstrate the same relevant coverage.

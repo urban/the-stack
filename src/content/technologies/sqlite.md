@@ -31,4 +31,14 @@ catalog:
 
 The host chooses the path, scopes the client, and completes migrations before accepting operations. Keep transactions short and blocking database work out of the browser event loop. Verify migration failure, rollback, reopen persistence, contention, and cleanup with temporary file-backed databases.
 
+## Run ordered migrations
+
+Use Effect SQL Migrator for every SQLite schema. In `packages/db-sqlite/src/migrations.ts`, use `Migrator` from `effect/sql` and export `migrations` with `Migrator.fromRecord`. Map ordered keys such as `001_notes` and `002_event_history` to schema Effects. Append higher numbered migrations. Never edit, renumber or remove applied entries.
+
+In the provider Layer, use `SqliteMigrator` from `@effect/sql-sqlite-node`. Await `SqliteMigrator.run({ loader: migrations })` on the scoped client before exposing the store to any host. On failure release resources and block CLI operations and server readiness. Let the migrator maintain `effect_sql_migrations`. Do not substitute startup DDL or a custom `PRAGMA user_version` loop.
+
+Test against temporary files. Initialize a fresh database, then separately open an earlier schema with recorded migrations and seeded data. Check that only pending migrations run, existing data and history survive and reopening replays nothing. Force a migration failure and verify the host cannot serve work.
+
+For existing databases, inventory the schema and migration history, including any `PRAGMA user_version` convention. Plan how to reconcile each supported prior state with the numbered migrations. Require explicit approval for the data migration, a verified backup and a tested restore path. Rehearse on a disposable copy before rollout. Stop on an unknown state. Never assume a missing Effect ledger means an empty database.
+
 Local storage alone does not establish cross-device synchronization. SQL modules carry upstream unstable designations; verify the selected adapter's APIs, peers, and runtime requirements. Runnable examples and pins belong in the [reference implementation](/docs/concepts/local-first-application#reference-readiness).

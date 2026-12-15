@@ -83,6 +83,7 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
   const root = "skills/stack-setup/assets/defaults";
   const files = [
     "LICENSE",
+    "changeset.json",
     "oxfmt.ts.txt",
     "oxlint.ts.txt",
     "tsconfig.json",
@@ -93,6 +94,6 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
   const hash = createHash("sha256");
   for (const file of files) hash.update(readFileSync(join(root, file)));
   expect(hash.digest("hex")).toBe(
-    "8d579b31c691a546e548a682ab3e4951fe4520a188c2df84136c776b0d681b5e",
+    "252d98c2caacdf82c6e6cb2760ca13bf62b4835d29e4a7f9b43babcba0e86e98",
   );
 });

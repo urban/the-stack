@@ -34,11 +34,21 @@ For both scaffold and implementation, if the user has explicitly authorized writ
 
 ### Consume the defaults
 
-After the destination check, copy all six bundled files into a new `tooling/defaults/` directory, removing the packaging suffix `.txt` from the three `.ts.txt` files. Preserve their bytes, license and revision. Install only the pins for tools and providers this app uses. Keep project choices in root wrappers.
+Every project, including a single CLI, uses the pnpm and Changesets technology references. After the destination check, consume all seven bundled files.
+
+- Copy [changeset.json](assets/defaults/changeset.json) to `.changeset/config.json`. Match `baseBranch` to the integration branch. Keep private versioning enabled, tagging and automatic commits off. Give the root and every app and package a unique name and private SemVer version such as `0.1.0`. Include `@changesets/cli` in root `devDependencies`. Document `pnpm changeset`, `pnpm changeset status` and the separately authorized `pnpm changeset version` release step. Keep package changelogs separate from the site's standards history. Setup does not release anything.
+- Copy the other six files into a new `tooling/defaults/` directory, removing the packaging suffix `.txt` from the three `.ts.txt` files. Preserve their bytes, license and revision. Keep project choices in root wrappers.
+- Use `versions.json` as a compatibility reference. Put exact external pins for only the dependencies needed in the default `catalog` in `pnpm-workspace.yaml`. Reference each with `"catalog:"` in every consuming manifest. Link internal packages with `"workspace:*"`. Declare runtime imports in each importer's `dependencies`, test and build imports and their required peers in the consumer's `devDependencies`, and shared tools and root tests at root. For example, core tests using `@effect/vitest` also need Vitest there. Web's Vite config owns its DevTools, Node peer and any host port helper it uses. Check imports including tests and configs against local declarations.
 
 - Extend `./tooling/defaults/tsconfig.json` in `tsconfig.json`. Set includes, libs and types for each runtime locally.
 - In `oxfmt.config.ts` and `oxlint.config.ts`, re-export the corresponding default, for example `export { default } from "./tooling/defaults/oxlint.ts";`. For extra generated paths spread the imported config and append to its existing ignore patterns. Install both Cloudflare and Effect presets and use the site's patched type-aware lint command with the pinned TSRS version.
 - Import `testDefaults` from `./tooling/defaults/vitest.ts` in `vitest.config.ts`. Spread it into Node test options. Choose globs, browser projects, providers, proxy and setup locally. Keep scripts, workspace membership and hooks outside the defaults.
+
+### Implement storage when required
+
+For every SQLite schema use Effect SQL `Migrator.fromRecord` in `packages/db-sqlite/src/migrations.ts` with append-only numbered schema Effects. Await `SqliteMigrator.run({ loader: migrations })` in the scoped provider before CLI work or server readiness. Never use a custom `PRAGMA user_version` loop. Test fresh file initialization, upgrade from a seeded prior schema preserving data and events, reopening without replay, and migration failure blocking readiness. For an initial single migration, exercise upgrade with a test-only next migration. Never migrate existing user data as part of new setup.
+
+For equivalent notes requirements, follow the site's notes contract. Expose separate `createNote`, `listNotes` and `renameNote` core operations. Trim surrounding whitespace and reject titles outside 1–120 UTF-16 code units. Preserve internal newlines. Create at revision 1, check expected revisions atomically and append one `note_events(note_id, revision, title)` row per mutation in the same transaction. Test stale writes, draft retention and rollback on event failure. Use Mono's numbered notes and event index migrations. Only if requested, add `deleteNote` and atomically append a delete event with next revision and last title while removing the active note and retaining history.
 
 ## Prove the result
 

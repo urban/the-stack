@@ -24,7 +24,9 @@ Use Vitest and Effect-aware helpers as the shared application test path. Use Eff
 
 Give each capability focused checks for its guarantees. A controlled service should expose the readiness, progress, failures, completion order, and release acknowledgment its consumers need. Shared contract scenarios compare substitutable implementations; real-provider evidence establishes properties a substitute cannot prove.
 
-For the notes application, verify shared title rules through UI/RPC and CLI, revision conflicts, migrations, transaction rollback, and persistence after reopening. Use temporary file-backed SQLite for database evidence. Test lock/busy handling and migration readiness when separate hosts share a file.
+For the notes application, verify shared title rules through UI/RPC and CLI, revision conflicts, migrations, transaction rollback, and persistence after reopening. Exercise trimmed titles at 0, 1, 120 and 121 UTF-16 code units, including internal newlines and supplementary characters. Force an audit insert failure for each mutation and inspect both tables. Verify that a stale write preserves history and the browser draft survives a conflict.
+
+Use temporary file-backed SQLite for [migration evidence](/docs/references/technologies/sqlite#run-ordered-migrations). For notes, verify fresh initialization, upgrade a seeded first migration with notes and events intact, inspect the new index and ledger, reopen without replay and force a failed migration that blocks readiness. Test lock/busy handling and migration readiness when separate hosts share a file.
 
 Exercise difficult boundaries deliberately:
 
@@ -66,6 +68,8 @@ Lefthook runs that gate before commits; CI runs the same gate and rejects unappl
 Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. The reference implementation owns runnable configuration and pins. This website's development commands and selected versions live in its repository README.
 
 ## Enforce supported architectural boundaries
+
+Check the [catalog and dependency declarations](/docs/references/technologies/pnpm#declare-dependencies-where-they-run) against production, test and configuration imports in each workspace. Verify a frozen install, private package versions and [Changesets configuration](/docs/references/technologies/changesets).
 
 Reject forbidden imports, including those reached through relative paths, re-exports, and indirect dependencies:
 

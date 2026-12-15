@@ -22,10 +22,11 @@ An agent can produce working code with hidden dependencies, competing state mode
 | Domain rules and contracts  | Strict TypeScript, pure functions, and Effect Schema.                    |
 | Operations and dependencies | Effect services, Layers, scopes, and typed failures.                     |
 | Frontend                    | Effect UI, its headless kit, and internal Effect RPC.                    |
-| Local data                  | SQLite through Effect SQL.                                               |
+| Local data                  | SQLite through Effect SQL and its Migrator.                              |
 | Coordinated lifecycles      | Explicit state transitions; Effect executes the requested work.          |
 | Verification                | Vitest, Effect-aware helpers, Story/Scene/Play, and real-browser checks. |
 | Runtime feedback            | Effect instrumentation, OTLP export, and Maple Local.                    |
+| Workspace and releases      | pnpm workspaces, a shared catalog and Changesets.                        |
 | Development gate            | pnpm, Oxfmt, type-aware Oxlint, Effect diagnostics, and Lefthook.        |
 
 Conditions determine whether a responsibility exists: a CLI needs no frontend, and a pure tool may need no database. The prescribed approach stays consistent when those responsibilities appear. Public HTTP is a versioned external surface; internal RPC can expose richer application capabilities.

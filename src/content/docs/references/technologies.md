@@ -5,7 +5,7 @@ section: References
 order: 0
 ---
 
-Use the Effect ecosystem first. The catalog maps tools to the [architecture's owners](/docs/concepts/application-composition). Strict TypeScript, Effect, pnpm workspaces, and the quality gate form the baseline. Add the frontend and persistence tools when the product has those responsibilities; use the same prescribed path.
+Use the Effect ecosystem first. The catalog maps tools to the [architecture's owners](/docs/concepts/application-composition). Strict TypeScript, Effect, pnpm workspaces, Changesets, and the quality gate form the baseline. Add the frontend and persistence tools when the product has those responsibilities; use the same prescribed path.
 
 ::TechnologyCatalog
 

@@ -28,5 +28,19 @@
       "/docs/skills": "5ddbbfa46e461932f4b67a6ee0f31102400dd1ac2c73f2257a5694cfa931846d",
       "/llms.txt": "9793c534cd6b328e7fe5307f3db94e1678a9bf83f21ca20c14a67c3876c9bbd2"
     }
+  },
+  {
+    "id": "d78630530a591aee",
+    "changes": {
+      "/docs/concepts/automated-checks": "15beee4a21597102de2f7e11aabd85b8ccfc58b9c7a726b05370a5e41d9d9d75",
+      "/docs/concepts/local-first-application": "53b00c0d42699c142341c1b646b241f3f446f8dd14e9d602cd17bd7f62a2b437",
+      "/docs/introduction": "54c64b183b939e604cc396dbf388229bb11c41445437aefe076eaf16ed1eaf86",
+      "/docs/references/technologies": "50663a6ec9afe8a812dac1b11a24a0b13489e8c662fd91ecb6455ed066fc7219",
+      "/docs/references/technologies/changesets": "aedb7d6508d26ce69338deda8c388093b5fb7898498daf634ce2d1fe45f03171",
+      "/docs/references/technologies/pnpm": "d2d309e793836e8b754d8765a6f043fc029bb3104a21727f49d6b259ef4a8d7d",
+      "/docs/references/technologies/sqlite": "5e31515ecae8d50b85ad8ad25163818f5f53426db329a4f3be14388fa66b85fa",
+      "/docs/skills": "a072596b76649de1031af13af98795dc355ddee9fe8a922d8a86274bfa5423e6",
+      "/llms.txt": "00760245ed7c9d1c3f5176d2627eb0cf96402a54490a24caf6a26380eb5604b1"
+    }
   }
 ]

@@ -22,6 +22,8 @@ the-stack-mono/
 │   ├── db-sqlite/            # Effect SQL implementation and migrations
 │   └── host/                 # Local service assembly for the CLI and server
 ├── tests/                    # Cross-boundary acceptance checks
+├── .changeset/config.json    # Private package versioning
+├── tooling/defaults/         # Portable Mono configuration
 ├── oxlint.config.ts
 ├── oxfmt.config.ts
 ├── lefthook.yml
@@ -31,7 +33,7 @@ the-stack-mono/
 └── README.md
 ```
 
-Apps contain things you run. Packages contain reusable code. Give each workspace a private ESM manifest, declare the dependencies it uses and link local packages with `workspace:*`. Keep one root lockfile, development command and `pnpm check` for the assembled system.
+Apps contain things you run. Packages contain reusable code. Give each workspace a private ESM manifest, declare the dependencies it uses and link local packages with `workspace:*`. Use the [default pnpm catalog](/docs/references/technologies/pnpm) for exact external pins and [Changesets](/docs/references/technologies/changesets) for private package versions and changelogs. Keep one root lockfile, development command and `pnpm check` for the assembled system.
 
 ## Choose workspaces from requirements
 
@@ -107,7 +109,15 @@ Arrows show supported use. Web and CLI share behavior; each host supplies its ow
 
 Start the demonstration with create, list, and rename. A rename takes note identity, expected revision, and a new title. The operation validates the title and requests an atomic update through its storage contract. Success returns the accepted note and new revision; a stale revision returns a declared conflict. Schema decoding at RPC entry does not replace these domain rules, which also apply to direct CLI calls.
 
-In Mono, both create and rename trim titles and require 1–120 characters. Core requests `NotesStore`. The provider inserts a new note at revision 1 or checks the expected revision before updating. Each write commits its audit event in the same transaction. A `RevisionConflict` carries the current note. The editor keeps the unsaved draft so the user can review and retry. Delete is an extension only when requested.
+## Implement the notes contract
+
+Export separate named Effect operations `createNote`, `listNotes` and `renameNote` from core. Both CLI and RPC call these operations. Core requests `NotesStore` through its contract. Keep the following rules for equivalent notes requirements.
+
+- On create and rename, use JavaScript `trim()` and require a resulting `length` of 1–120 UTF-16 code units. Accept internal newlines and preserve internal whitespace. Return `InvalidTitle` before writing on failure. Use browser controls that preserve multiline input.
+- Create at revision 1. Check the expected revision atomically on rename and increment it once. Insert exactly one `note_events(note_id, revision, title)` row with the resulting revision and normalized title in the same transaction as each accepted write. An event insert failure rolls back the note change.
+- A stale write changes neither table. Return `RevisionConflict` with the current note. Retain the unsaved draft for review and retry.
+
+**Only when delete is requested**, extend Mono with `deleteNote` and a deletion event. Check the expected revision, remove the active note and append one event with the same ID, next revision, last normalized title and `kind` of `delete` atomically. Preserve earlier events, including after restart. Add the kind column through a new migration for existing schemas, leaving unknown historical kinds null. Record create and rename kinds on new writes. Apply the same conflict and rollback guarantees.
 
 Mono's core creation operation delegates title validation to `titleValue` and returns the provider's accepted note, including its revision.
 
@@ -138,7 +148,7 @@ Expose operations, contracts, protocols, and testing implementations through sup
 
 ## Own the database lifetime
 
-The server opens the configured workspace database through Effect SQL, completes committed migrations, then accepts operations. A failed migration blocks readiness. RPC invocations borrow the workspace client. Closing the workspace or server releases it; unmounting a web component does not.
+Use [Effect SQL Migrator](/docs/references/technologies/sqlite#run-ordered-migrations) for every SQLite schema. In Mono, `Migrator.fromRecord` defines `001_notes` for notes and events and `002_event_history` for a nonunique index on `note_events(note_id, revision)`. The provider completes `SqliteMigrator.run({ loader: migrations })` before supplying the store to the CLI or server. A failed migration blocks readiness. RPC invocations borrow the workspace client. Closing the workspace or server releases it; unmounting a web component does not.
 
 The CLI acquires its services for the command and disposes them before exit. When CLI and server open the same file, verify migration serialization and lock/busy handling. Keep transactions short and external waits outside them. A process boundary keeps Node's blocking SQLite work out of the browser event loop; add workers for further isolation only when measured execution needs warrant them.
 
