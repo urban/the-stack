@@ -113,6 +113,17 @@ Start the demonstration with create, list, and rename. A rename takes note ident
 
 Export separate named Effect operations `createNote`, `listNotes` and `renameNote` from core. Both CLI and RPC call these operations. Core requests `NotesStore` through its contract. Keep the following rules for equivalent notes requirements.
 
+Follow [the named operation rule](/docs/concepts/application-composition#name-each-domain-operation) through core, separate store methods and internal RPC declarations. Check each CLI command and RPC handler against the same core Effect. Each RPC error schema should describe only the failures that can reach that caller.
+
+| Core operation              | Expected failures in core and RPC                                    |
+| --------------------------- | -------------------------------------------------------------------- |
+| `listNotes`                 | `StorageFailure`                                                     |
+| `createNote`                | `InvalidTitle`, `StorageFailure`                                     |
+| `renameNote`                | `InvalidTitle`, `NoteNotFound`, `RevisionConflict`, `StorageFailure` |
+| `deleteNote` (if requested) | `NoteNotFound`, `RevisionConflict`, `StorageFailure`                 |
+
+Keep validation in core. The store accepts validated titles and has no title validation failure. Compose shared transactional and audit logic behind its methods. Avoid a single `changeNote(Change)` backed by `store.apply(change)` and a generic `Change` RPC. That contract would force delete callers to handle invalid titles.
+
 - On create and rename, use JavaScript `trim()` and require a resulting `length` of 1–120 UTF-16 code units. Accept internal newlines and preserve internal whitespace. Return `InvalidTitle` before writing on failure. Use browser controls that preserve multiline input.
 - Create at revision 1. Check the expected revision atomically on rename and increment it once. Insert exactly one `note_events(note_id, revision, title)` row with the resulting revision and normalized title in the same transaction as each accepted write. An event insert failure rolls back the note change.
 - A stale write changes neither table. Return `RevisionConflict` with the current note. Retain the unsaved draft for review and retry.

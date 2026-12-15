@@ -37,6 +37,12 @@ Use typed transitions or a reducer for coordinated backend lifecycles; add a mod
 
 Effect may retry the same repeat-safe operation within declared failure, delay, attempt, and deadline limits. The workflow model decides subsequent recovery. New invocations must respect broader deadlines and budgets. Reconcile uncertain writes before repetition, and remove displaced control loops when a state model takes ownership.
 
+## Name each domain operation
+
+Give each distinct intent an independently callable, named Effect. Keep its input, success value, typed errors and required services as narrow as the behavior allows. Prefer separate capability methods and internal RPC operations whenever guarantees, requirements or failures differ. A caller listing notes should never need to handle a title validation error. Compose shared validation, auditing and transactions behind those operations.
+
+Use tagged unions for UI messages, state transitions, events and commands that a queue, synchronization protocol or replay log needs to store or transmit. Dispatch commands to the named operations. For example, a replay worker can match a rename command and call `renameNote`. The CLI and server can call that same Effect directly without constructing a command envelope.
+
 ## Separate capability and transport contracts
 
 | Contract            | Owns                                                                                         | Evolution policy                                                             |

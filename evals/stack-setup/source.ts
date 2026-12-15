@@ -131,17 +131,74 @@ const loader = (file: File) =>
       }),
   );
 
-const importsOperation = (file: File, core: string, name: string) =>
+function* nodes(node: ESTree.Node): Generator<ESTree.Node> {
+  yield node;
+  const children: unknown[] = Object.values(node);
+  for (const child of children.flat()) if (isNode(child)) yield* nodes(child);
+}
+
+const operations = ["createNote", "listNotes", "renameNote", "deleteNote"];
+
+const usesOperation = (file: File, core: string, name: string) =>
   file.module.staticImports.some(({ moduleRequest, entries }) => {
     if (moduleRequest.value !== core && !moduleRequest.value.startsWith(core + "/")) return false;
-    return entries.some(
-      (e) =>
-        !e.isType &&
-        (e.importName.name === name ||
-          (e.importName.kind === "NamespaceObject" &&
-            file.source.includes(e.localName.value + "." + name))),
-    );
+    return entries.some((entry) => {
+      if (entry.isType) return false;
+      const matches = (node: ESTree.Node) =>
+        entry.importName.kind === "NamespaceObject"
+          ? node.type === "MemberExpression" &&
+            node.object.type === "Identifier" &&
+            node.object.name === entry.localName.value &&
+            node.property.type === "Identifier" &&
+            node.property.name === name
+          : entry.importName.name === name &&
+            node.type === "Identifier" &&
+            node.name === entry.localName.value;
+      for (const node of nodes(file.program)) {
+        if (node.type === "CallExpression" && matches(node.callee)) return true;
+        // Mono exports listNotes as an Effect value. It can also be a function.
+        if (name === "listNotes") {
+          if (node.type === "MemberExpression" && matches(node.object)) return true;
+          if (node.type === "ArrowFunctionExpression" && matches(node.body)) return true;
+          if (
+            (node.type === "ReturnStatement" || node.type === "YieldExpression") &&
+            node.argument &&
+            matches(node.argument)
+          )
+            return true;
+          if (node.type === "CallExpression" && node.arguments.some(matches)) return true;
+        }
+      }
+      return false;
+    });
   });
+
+// Distinct expressions catch shared catch-all schemas. Review resolves aliases,
+// checks exact failure sets and confirms that the handlers are actually mounted.
+const rpcStructure = (core: File[]) => {
+  const schemas = new Map<string, string>();
+  for (const file of core) {
+    for (const node of nodes(file.program)) {
+      if (node.type !== "CallExpression" || !method(node, "Rpc", "make")) continue;
+      const [tag, options] = node.arguments;
+      if (tag?.type !== "Literal" || typeof tag.value !== "string") continue;
+      const verb = tag.value.toLowerCase().replace(/notes?$/, "");
+      let schema = "";
+      if (options?.type === "ObjectExpression") {
+        for (const p of options.properties) {
+          if (p.type === "Property" && p.key.type === "Identifier" && p.key.name === "error")
+            schema = file.source.slice(p.value.start, p.value.end).replace(/\s+/g, "");
+        }
+      }
+      schemas.set(verb, schema);
+    }
+  }
+  const errors = ["list", "create", "rename", "delete"].map((verb) => schemas.get(verb));
+  return {
+    rpcOperations: errors.every((error) => error !== undefined) && !schemas.has("change"),
+    rpcErrors: errors.every(Boolean) && new Set(errors).size === errors.length,
+  };
+};
 
 export const notesStructure = (sources: File[], coreName: string | undefined, hosts: string[]) => {
   const db = sources.filter((f) => f.runtime && f.owner === "packages/db-sqlite");
@@ -154,15 +211,14 @@ export const notesStructure = (sources: File[], coreName: string | undefined, ho
   return {
     operations:
       !!coreName &&
-      ["createNote", "listNotes", "renameNote", "deleteNote"].every(
+      operations.every(
         (name) =>
           names.includes(name) &&
           hosts.every((host) =>
-            sources.some(
-              (f) => f.runtime && f.owner === host && importsOperation(f, coreName, name),
-            ),
+            sources.some((f) => f.runtime && f.owner === host && usesOperation(f, coreName, name)),
           ),
       ),
+    ...(hosts.includes("apps/server") ? rpcStructure(core) : {}),
     migrations:
       db.some(loader) &&
       db.some(

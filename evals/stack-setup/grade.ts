@@ -278,6 +278,7 @@ export function grade(run: string) {
           "sqlite",
           "traces",
           "wiring",
+          "contracts",
           "upgrade",
           "noReplay",
           "blocked",

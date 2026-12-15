@@ -217,12 +217,17 @@ test("a durable project needs wired migrations, individual operations and indepe
     ]),
   );
   writeFileSync(
+    join(project, "packages/core/src/notes.ts"),
+    'import {Effect} from "effect"; export const createNote = ()=>Effect.void, renameNote = ()=>Effect.void, listNotes = Effect.succeed([]), deleteNote = ()=>Effect.void',
+  );
+  writeFileSync(
     join(project, "apps/cli/src/main.ts"),
     'import {createNote,listNotes,renameNote,deleteNote} from "@app/core";',
   );
+  expect(grade(run).failed).toContain("operations");
   writeFileSync(
-    join(project, "packages/core/src/notes.ts"),
-    'import {Effect} from "effect"; export const createNote = ()=>Effect.void, renameNote = ()=>Effect.void, listNotes = Effect.succeed([]), deleteNote = ()=>Effect.void',
+    join(project, "apps/cli/src/main.ts"),
+    'import * as notes from "@app/core"; export const cli = [()=>notes.listNotes.pipe(print), ()=>notes.createNote(), ()=>notes.renameNote(), ()=>notes.deleteNote()];',
   );
   writeFileSync(
     join(project, "packages/db-sqlite/src/migrations.ts"),
@@ -240,6 +245,39 @@ test("a durable project needs wired migrations, individual operations and indepe
   expect(result.failed).not.toContain("migrations");
   expect(result.failed).not.toContain("operations");
   expect(result.failed).not.toContain("placement");
+  expect(result.failed).toContain("contracts");
   writeFileSync(join(project, "packages/core/src/notes.test.ts"), 'import { test } from "vitest";');
   expect(grade(run).failed).toContain("placement");
+});
+
+test("notes RPC distinguishes separate intents and their error contracts", ({ onTestFinished }) => {
+  const parent = mkdtempSync(join(tmpdir(), "stack-rpc-"));
+  onTestFinished(() => rmSync(parent, { recursive: true, force: true }));
+  const { run, project, write } = minimal(parent, "notes");
+  write("../inputs.json", {
+    scenario: "notes",
+    session: "notes",
+    model: "fixture",
+    revision: "1".repeat(40),
+    settings: "test",
+  });
+  mkdirSync(join(project, "packages/core/src"), { recursive: true });
+  const rpc = join(project, "packages/core/src/rpc.ts");
+  writeFileSync(
+    rpc,
+    'Rpc.make("List", {error: Storage}); Rpc.make("Change", {payload: Change, error: Failure})',
+  );
+  expect(grade(run).failed).toContain("rpcOperations");
+  const separate = `
+    type Change = { _tag: "create" } | { _tag: "rename" };
+    const dispatch = (c: Change) => c._tag === "create" ? createNote() : renameNote();
+    Rpc.make("ListNotes", {error: Storage});
+    Rpc.make("createNote", {error: Schema.Union([Storage, InvalidTitle])});
+    Rpc.make("Rename", {error: RenameFailure});
+    Rpc.make("Delete", {error: DeleteFailure});
+  `;
+  writeFileSync(rpc, separate.replace("DeleteFailure", "RenameFailure"));
+  expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: false });
+  writeFileSync(rpc, separate);
+  expect(grade(run).architecture).toMatchObject({ rpcOperations: true, rpcErrors: true });
 });

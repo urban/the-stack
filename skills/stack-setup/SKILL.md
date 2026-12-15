@@ -44,6 +44,10 @@ Every project, including a single CLI, uses the pnpm and Changesets technology r
 - In `oxfmt.config.ts` and `oxlint.config.ts`, re-export the corresponding default, for example `export { default } from "./tooling/defaults/oxlint.ts";`. For extra generated paths spread the imported config and append to its existing ignore patterns. Install both Cloudflare and Effect presets and use the site's patched type-aware lint command with the pinned TSRS version.
 - Import `testDefaults` from `./tooling/defaults/vitest.ts` in `vitest.config.ts`. Spread it into Node test options. Choose globs, browser projects, providers, proxy and setup locally. Keep scripts, workspace membership and hooks outside the defaults.
 
+### Define operations
+
+Give each distinct domain intent a named, independently callable Effect with the narrowest accurate input, success, error and service requirements. Prefer separate capability methods and internal RPC operations when guarantees, requirements or failures differ. Compose shared validation, audit and transaction logic. Keep tagged unions for UI messages, state transitions, events and queued, synchronized or replayed commands. Dispatch commands to named operations. For shared behavior, trace each CLI command and RPC handler to the same named core operation. Check that RPC schemas expose only reachable failures. All notes operations can fail on storage. Only create and rename can reject an invalid title. Only rename and requested delete can report a missing note or revision conflict.
+
 ### Implement storage when required
 
 For every SQLite schema use Effect SQL `Migrator.fromRecord` in `packages/db-sqlite/src/migrations.ts` with append-only numbered schema Effects. Await `SqliteMigrator.run({ loader: migrations })` in the scoped provider before CLI work or server readiness. Never use a custom `PRAGMA user_version` loop. Test fresh file initialization, upgrade from a seeded prior schema preserving data and events, reopening without replay, and migration failure blocking readiness. For an initial single migration, exercise upgrade with a test-only next migration. Never migrate existing user data as part of new setup.

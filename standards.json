@@ -42,5 +42,13 @@
       "/docs/skills": "a072596b76649de1031af13af98795dc355ddee9fe8a922d8a86274bfa5423e6",
       "/llms.txt": "00760245ed7c9d1c3f5176d2627eb0cf96402a54490a24caf6a26380eb5604b1"
     }
+  },
+  {
+    "id": "4c4ff43fd2239c6c",
+    "changes": {
+      "/docs/concepts/application-composition": "e5f050475aae235f37c3270c6c9f514f615d54fc9a4513caa5741c41a782ed99",
+      "/docs/concepts/local-first-application": "730d5b8b9a9281f652cfd2b439f5071026b8c543a967d3044358bd6bc3bb73b0",
+      "/llms.txt": "9f67e052716f94af28e08ec019b1fe1acd837d130abda1a8370036d786928958"
+    }
   }
 ]
