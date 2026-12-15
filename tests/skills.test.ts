@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -76,4 +77,22 @@ test("a standalone destination check preserves agent files and rejects links and
   expect(partial.status).toBe(1);
   expect(partial.stderr).toContain("package.json");
   expect(readFileSync(join(target, "package.json"), "utf8")).toBe("{}");
+});
+
+test("the standalone setup snapshot matches the licensed Mono export", () => {
+  const root = "skills/stack-setup/assets/defaults";
+  const files = [
+    "LICENSE",
+    "oxfmt.ts.txt",
+    "oxlint.ts.txt",
+    "tsconfig.json",
+    "versions.json",
+    "vitest.ts.txt",
+  ];
+  expect(readdirSync(root).sort()).toEqual(files);
+  const hash = createHash("sha256");
+  for (const file of files) hash.update(readFileSync(join(root, file)));
+  expect(hash.digest("hex")).toBe(
+    "8d579b31c691a546e548a682ab3e4951fe4520a188c2df84136c776b0d681b5e",
+  );
 });

@@ -17,7 +17,7 @@ The user defines the product. The Stack supplies the architecture. By default, d
 
 Map each requested behavior to its owners and checks using the site's local-first layout. Include shared operations, boundaries, live providers, lifecycle, tests and runtime evidence. Omit unused responsibilities. A CLI with persistent records needs a file and migrations. A browser sharing those records also needs a Node RPC server. A browser-only calculator needs neither.
 
-Give a concise plan with the destination, layout, dependencies, commands, side effects and observable acceptance criteria. Review the [tested pins](assets/baseline.json), Node and pnpm compatibility, TSRS prerelease exception and unstable Effect APIs. Use the matching Effect release for its adapters and `@effect/vitest`. For browser tests plan compatible versions of `@vitest/browser-playwright`, Vitest, Playwright and Chromium. Verify peer ranges and supported exports before relying on them.
+Give a concise plan with the destination, layout, dependencies, commands, side effects and observable acceptance criteria. Review the [tested pins](assets/defaults/versions.json), Node and pnpm compatibility, TSRS prerelease exception and unstable Effect APIs. Use the matching Effect release for its adapters and `@effect/vitest`. For browser tests plan compatible versions of `@vitest/browser-playwright`, Vitest, Playwright and Chromium. Verify peer ranges and supported exports before relying on them.
 
 - **Plan or preview only** means stop here without creating files, installing anything or changing Git state.
 - **Scaffold only** means produce and verify runnable entrypoints, wiring and tools in the agreed scope. Identify deferred product behavior.
@@ -28,9 +28,17 @@ For both scaffold and implementation, if the user has explicitly authorized writ
 ## Build in place
 
 1. Run the read-only check again immediately before first file creation, including in a newly created directory. Stop on failure or a changed target. Preserve instructions and metadata, including during automatic formatting. Use exclusive creation for new files, avoid symlink traversal and stop on collisions. Never regenerate over partial work. After an interruption inspect the diff and resume only confirmed, authorized work in place.
-2. Set up a private ESM pnpm workspace with local `workspace:*` dependencies, explicit package exports, pinned tools, a lockfile and ignored data, secrets, build and dependency outputs. Wire the root scripts and boundary checks from the site. Configure Lefthook to run `pnpm check` with partial staging preserved. Set the `lefthook` entry under `allowBuilds` to `false` in `pnpm-workspace.yaml` and omit automatic hook installation, including prepare scripts. Do not approve optional dependency skills.
+2. Use the [portable Mono defaults](assets/defaults) as described below. Set up a private ESM pnpm workspace with local `workspace:*` dependencies, explicit package exports, pinned tools, a lockfile and ignored data, secrets, build and dependency outputs. Wire the root scripts and boundary checks from the site. Configure Lefthook to run `pnpm check` with partial staging preserved. Set the `lefthook` entry under `allowBuilds` to `false` in `pnpm-workspace.yaml` and omit automatic hook installation, including prepare scripts. Do not approve optional dependency skills.
 3. Check the active pnpm version against the manifest. Run `pnpm install`, inspect the result and run `pnpm install --frozen-lockfile`. On failure stop dependent steps, fix the cause and retry the failed phase. Keep existing hooks intact. Run `pnpm exec lefthook install` only if authorized, `git rev-parse --show-toplevel` resolves to the target, `git config --get core.hooksPath` shows no custom path and existing hooks do not conflict. Never publish, create a remote or change repository visibility as part of setup.
 4. Implement the behavior through real entrypoints. Share rules and typed failures, wire scoped providers, complete migrations before readiness and handle recovery. Write capability and integration tests alongside each feature. Use controlled external dependencies only for guarantees they preserve. Keep setup guidance, run commands, local configuration and data paths in the project README.
+
+### Consume the defaults
+
+After the destination check, copy all six bundled files into a new `tooling/defaults/` directory, removing the packaging suffix `.txt` from the three `.ts.txt` files. Preserve their bytes, license and revision. Install only the pins for tools and providers this app uses. Keep project choices in root wrappers.
+
+- Extend `./tooling/defaults/tsconfig.json` in `tsconfig.json`. Set includes, libs and types for each runtime locally.
+- In `oxfmt.config.ts` and `oxlint.config.ts`, re-export the corresponding default, for example `export { default } from "./tooling/defaults/oxlint.ts";`. For extra generated paths spread the imported config and append to its existing ignore patterns. Install both Cloudflare and Effect presets and use the site's patched type-aware lint command with the pinned TSRS version.
+- Import `testDefaults` from `./tooling/defaults/vitest.ts` in `vitest.config.ts`. Spread it into Node test options. Choose globs, browser projects, providers, proxy and setup locally. Keep scripts, workspace membership and hooks outside the defaults.
 
 ## Prove the result
 
