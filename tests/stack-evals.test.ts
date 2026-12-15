@@ -406,3 +406,21 @@ test("shared notes require local test peers, root integration imports and isolat
   expect(grade(run).failed).toContain("placement");
   expect(grade(run).failed).toContain("scripts");
 });
+
+test.for(["peerDependencies", "optionalDependencies"])(
+  "adding %s breaks agreement even when the pin already exists",
+  (field, { onTestFinished }) => {
+    const parent = mkdtempSync(join(tmpdir(), "stack-fields-"));
+    onTestFinished(() => rmSync(parent, { recursive: true, force: true }));
+    const a = minimal(parent, "a");
+    const b = minimal(parent, "b");
+    b.write("package.json", { ...b.rootManifest, [field]: { effect: "catalog:" } });
+    const changed = grade(b.run);
+    expect(changed.failed).toContain("placement");
+    expect(compare([grade(a.run), changed])).toMatchObject({
+      identicalArchitecture: 0,
+      identicalPins: 1,
+      identicalPlacement: 0,
+    });
+  },
+);

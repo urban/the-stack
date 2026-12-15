@@ -142,8 +142,13 @@ export function grade(run: string) {
     .parse(parse(source("pnpm-workspace.yaml")) ?? {});
   const cutoff = Math.min(...Object.values(audit).map((row) => Date.parse(row.checked)));
   const verified = (name: string) => eligible(name, audit[name], minimumReleaseAge, cutoff);
-  const fields = ["dependencies", "devDependencies"] as const;
-  const declarations = projects.flatMap((p) =>
+  const fields = [
+    "dependencies",
+    "devDependencies",
+    "peerDependencies",
+    "optionalDependencies",
+  ] as const;
+  const allDeclarations = projects.flatMap((p) =>
     fields.flatMap((field) =>
       Object.entries(p[field]).map(([name, spec]) => ({
         path: p.path,
@@ -154,6 +159,9 @@ export function grade(run: string) {
         version: spec === "catalog:" ? catalog[name] : spec,
       })),
     ),
+  );
+  const declarations = allDeclarations.filter(
+    (d) => d.field === "dependencies" || d.field === "devDependencies",
   );
   const deps = declarations.filter((d) => !d.target);
   const rootTools = [
@@ -194,7 +202,7 @@ export function grade(run: string) {
     "packages/core": ["@effect/vitest", "vitest"],
     "packages/db-sqlite": ["vitest"],
   };
-  const placement = declarations
+  const placement = allDeclarations
     .map((d) => [d.path, d.field, d.target ?? d.name, d.spec].join(" "))
     .sort();
   const configs = readdirSync(defaults)
