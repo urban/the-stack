@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { parse } from "yaml";
+import { inspectSources, notesStructure } from "./source.ts";
 import { z } from "zod";
 
 const scenarios = z.enum(["notes", "minimal-cli", "persistent-cli", "local-web", "calculator"]);
@@ -11,9 +14,12 @@ const inputs = z.strictObject({
   settings: z.string().trim().min(1),
   session: z.string().trim().min(1),
 });
+const semver =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|[\da-zA-Z-]*[a-zA-Z-][\da-zA-Z-]*)(?:\.(?:0|[1-9]\d*|[\da-zA-Z-]*[a-zA-Z-][\da-zA-Z-]*))*)?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/;
 const stringMap = z.record(z.string(), z.string());
 const manifest = z.object({
   name: z.string().optional(),
+  version: z.string().optional(),
   private: z.boolean().optional(),
   type: z.string().optional(),
   packageManager: z.string().optional(),
@@ -67,7 +73,7 @@ export function grade(run: string) {
   const root = realpathSync(join(run, "project"));
   const source = (path: string) => read(join(root, path));
   const pkg = (dir: string) => manifest.parse(json(join(root, dir, "package.json")));
-  const main = pkg(".");
+  const main = { path: ".", ...pkg(".") };
   const paths = ["apps", "packages"]
     .flatMap((base) => children(join(root, base)).map((child) => base + "/" + child))
     .sort();
@@ -91,12 +97,35 @@ export function grade(run: string) {
       return targets.map((target) => path + " -> " + target + " workspace:*");
     })
     .sort();
-  const deps = [main, ...packages]
-    .flatMap((p) => Object.entries({ ...p.dependencies, ...p.devDependencies }))
-    .filter(([name]) => !names.has(name));
-  const tools = [
-    "effect",
+  const projects = [main, ...packages];
+  const {
+    catalog,
+    allowBuilds,
+    packages: members,
+  } = z
+    .object({
+      catalog: stringMap.default({}),
+      allowBuilds: z.object({ lefthook: z.boolean().optional() }).optional(),
+      packages: z.array(z.string()).default([]),
+    })
+    .parse(parse(source("pnpm-workspace.yaml")) ?? {});
+  const fields = ["dependencies", "devDependencies"] as const;
+  const declarations = projects.flatMap((p) =>
+    fields.flatMap((field) =>
+      Object.entries(p[field]).map(([name, spec]) => ({
+        path: p.path,
+        field,
+        name,
+        spec,
+        target: names.get(name),
+        version: spec === "catalog:" ? catalog[name] : spec,
+      })),
+    ),
+  );
+  const deps = declarations.filter((d) => !d.target);
+  const rootTools = [
     "typescript",
+    "@types/node",
     "@cloudflare/oxlint-config",
     "@effect/tsgo",
     "tsrs",
@@ -104,14 +133,39 @@ export function grade(run: string) {
     "oxlint",
     "vitest",
     "lefthook",
-    ...(web ? ["vite", "@vitest/browser-playwright", "playwright"] : []),
-    ...(durable ? ["@effect/sql-sqlite-node"] : []),
-    ...(scenario !== "calculator" ? ["@effect/platform-node"] : []),
+    "@changesets/cli",
+    ...(web ? ["@vitest/browser-playwright", "playwright"] : []),
   ];
+  const tools = [
+    ...rootTools,
+    "effect",
+    ...(web ? ["vite", "@effect/ui-devtools"] : []),
+    ...(durable ? ["@effect/sql-sqlite-node"] : []),
+    "@effect/platform-node",
+  ];
+  const changeset = json(join(root, ".changeset/config.json"));
+  const config = z.object({ baseBranch: z.string().trim().min(1) }).safeParse(changeset);
+  const sources = inspectSources(root, projects);
+  const missing = sources.flatMap((file) => file.missing);
+  const runtime: Record<string, string[]> = {
+    "apps/cli": ["effect", "@effect/platform-node"],
+    "apps/server": ["effect", "@effect/platform-node"],
+    "apps/web": ["effect"],
+    "packages/core": ["effect"],
+    "packages/host": ["effect"],
+    "packages/db-sqlite": ["effect", "@effect/sql-sqlite-node"],
+  };
+  const placement = declarations
+    .map((d) => [d.path, d.field, d.target ?? d.name, d.spec].join(" "))
+    .sort();
   const configs = readdirSync(defaults)
     .sort()
     .map((file) => {
-      const bytes = source("tooling/defaults/" + file.replace(/\.txt$/, ""));
+      const bytes = source(
+        file === "changeset.json"
+          ? ".changeset/config.json"
+          : "tooling/defaults/" + file.replace(/\.txt$/, ""),
+      );
       return {
         file,
         matches: bytes === read(join(defaults, file)),
@@ -124,36 +178,88 @@ export function grade(run: string) {
   const wrappers = ["tsconfig.json", "oxfmt.ts", "oxlint.ts", "vitest.ts"].filter((file) =>
     source(file.replace(/\.ts$/, ".config.ts")).includes("tooling/defaults/" + file),
   );
+  const structure = durable
+    ? notesStructure(
+        sources,
+        packages.find((p) => p.path === "packages/core")?.name,
+        required.filter((p) => p === "apps/cli" || p === "apps/server"),
+      )
+    : {};
   const architecture = {
+    ...structure,
     paths,
     wires,
-    dependencies: [...new Set(deps.map(([name, version]) => name + "@" + version))].sort(),
+    dependencies: [...new Set(deps.map(({ name, version }) => name + "@" + version))].sort(),
+    placement,
     configs: configs.map((c) => c.digest),
     wrappers,
     scripts,
     manager: main.packageManager ?? "",
   };
   const checks: Record<string, boolean> = {
+    ...structure,
     layout: paths.join() === required.join(),
     manifests:
-      names.size === paths.length &&
-      [main, ...packages].every(
-        (p) => Boolean(p.name) && p.private === true && p.type === "module",
+      new Set(projects.map((p) => p.name)).size === projects.length &&
+      projects.every(
+        (p) =>
+          Boolean(p.name?.trim()) &&
+          semver.test(p.version ?? "") &&
+          p.private === true &&
+          p.type === "module",
       ),
     boundaries: wires.join() === expected.join(),
+    changesets:
+      config.success &&
+      main.devDependencies["@changesets/cli"] === "catalog:" &&
+      isDeepStrictEqual(changeset, {
+        ...z.record(z.string(), z.unknown()).parse(json(join(defaults, "changeset.json"))),
+        baseBranch: config.data.baseBranch,
+      }),
     dependencies:
-      tools.every((name) => deps.some(([key]) => key === name)) &&
-      deps.every(([name, v]) => !(name in pins) || pins[name] === v),
+      tools.every((name) => deps.some((d) => d.name === name)) &&
+      deps.every(
+        (d) =>
+          d.spec === "catalog:" &&
+          !!d.version &&
+          semver.test(d.version) &&
+          (!Object.hasOwn(pins, d.name) || pins[d.name] === d.version),
+      ) &&
+      Object.keys(catalog).every((name) => deps.some((d) => d.name === name)) &&
+      declarations.every((d) => !d.target || d.spec === "workspace:*"),
+    placement:
+      !missing.length &&
+      !Object.keys(main.dependencies).length &&
+      rootTools.every((name) => main.devDependencies[name]) &&
+      packages.every((p) => {
+        const expectedRuntime = runtime[p.path] ?? [];
+        const dev =
+          p.path === "apps/web" ? ["vite", "@effect/ui-devtools", "@effect/platform-node"] : [];
+        return (
+          expectedRuntime.every((name) => p.dependencies[name]) &&
+          Object.keys(p.dependencies).every(
+            (name) => names.has(name) || expectedRuntime.includes(name),
+          ) &&
+          dev.every((name) => p.devDependencies[name]) &&
+          !Object.keys(p.devDependencies).some(
+            (name) => p.dependencies[name] || name === "@changesets/cli",
+          )
+        );
+      }) &&
+      projects.every((p) => !p.devDependencies["@effect/vitest"] || p.devDependencies.vitest),
     extras: !deps.some(
-      ([name]) =>
+      ({ name }) =>
         name === "xstate" ||
         (!durable && /sqlite/.test(name)) ||
         (!web && ["vite", "playwright", "@vitest/browser-playwright"].includes(name)),
     ),
-    defaults: configs.every((c) => c.matches) && wrappers.length === 4,
+    defaults:
+      configs.every((c) => c.file === "changeset.json" || c.matches) && wrappers.length === 4,
     workspace:
       main.packageManager === versions.packageManager &&
-      Boolean(source("pnpm-lock.yaml") && source("pnpm-workspace.yaml")),
+      allowBuilds?.lefthook === false &&
+      paths.every((p) => members.some((m) => m === p || m === p.split("/")[0] + "/*")) &&
+      Boolean(source("pnpm-lock.yaml")),
     scripts: scripts.length === 5,
   };
   const evidence = z
@@ -161,18 +267,39 @@ export function grade(run: string) {
     .parse(json(join(run, "review.json")));
   for (const key of [
     "gate",
+    "versioning",
     "tests",
     "imports",
     "scope",
     "invalid",
     ...journeys[scenario],
-    ...(durable ? ["sqlite", "traces"] : []),
+    ...(durable
+      ? [
+          "sqlite",
+          "traces",
+          "wiring",
+          "upgrade",
+          "noReplay",
+          "blocked",
+          "titles",
+          "events",
+          "rollback",
+          "stale",
+        ]
+      : []),
     ...(web ? ["browser"] : []),
   ]) {
     checks[key] = evidence[key]?.pass === true && Boolean(evidence[key].observation.trim());
   }
   const failed = Object.keys(checks).filter((key) => !checks[key]);
-  return { session, root, inputs: { ...settings, mono: versions.revision }, architecture, failed };
+  return {
+    session,
+    root,
+    inputs: { ...settings, mono: versions.revision },
+    architecture,
+    missing,
+    failed,
+  };
 }
 
 export function compare(runs: ReturnType<typeof grade>[]) {
@@ -185,13 +312,19 @@ export function compare(runs: ReturnType<typeof grade>[]) {
   )
     throw new Error("Repeated session or project");
   const pairs = runs.flatMap((a, i) =>
-    runs.slice(i + 1).map((b) => JSON.stringify(a.architecture) === JSON.stringify(b.architecture)),
+    runs.slice(i + 1).map((b) => ({
+      architecture: isDeepStrictEqual(a.architecture, b.architecture),
+      pins: isDeepStrictEqual(a.architecture.dependencies, b.architecture.dependencies),
+      placement: isDeepStrictEqual(a.architecture.placement, b.architecture.placement),
+    })),
   );
   return {
     samples: runs.length,
     passed: runs.filter((r) => !r.failed.length).length,
     pairs: pairs.length,
-    identicalArchitecture: pairs.filter(Boolean).length,
+    identicalArchitecture: pairs.filter((p) => p.architecture).length,
+    identicalPins: pairs.filter((p) => p.pins).length,
+    identicalPlacement: pairs.filter((p) => p.placement).length,
     runs,
   };
 }
