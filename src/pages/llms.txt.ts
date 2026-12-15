@@ -7,7 +7,10 @@ interface DocumentationPage {
   readonly section: string;
 }
 
-export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
+export const agentOverview = (
+  entries: ReadonlyArray<DocumentationPage>,
+  revision: string | undefined,
+) => {
   const sections = [...sectionOrder, "Technology references"].map((label) => {
     const links = entries
       .filter(({ section }) => section === label)
@@ -20,11 +23,13 @@ export const agentOverview = (entries: ReadonlyArray<DocumentationPage>) => {
 
 ## Project skills
 
-Load the complete folder for the requested task. Read its SKILL.md and the target repository instructions. Assessment and preview are read-only. Apply changes only within the user's authorization. For ordinary feature development, follow the architecture and checks below.
+Load the complete folder for the requested task. Read its SKILL.md and the target repository instructions. Start read-only. Require explicit approval covering the scope before any edits, installs or checks that write. Reuse existing approval. Assessment, preview and plan-only requests stop before changes. For ordinary feature development, follow the architecture and checks below.
 
 - [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds and verifies the requested application in an empty directory. Plan-only stays read-only. Scaffold-only defers features.
 - [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) assesses an existing project and migrates approved steps while preserving behavior and data.
-- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) audits named dependencies or a whole workspace and verifies approved upgrades.
+- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews standards and dependencies, plans changes and verifies approved steps. Respect narrower requests.
+
+Current standards ID ${revision}. Read the Stack changelog under References below. For updates, compare newer entries and unresolved exceptions with the project. Even with a matching ID, audit current principles, architecture, tooling, checks and dependency compatibility in scope. Without a known ID review all applicable guidance. No local record is required. Cite project evidence, risks, verification and rollback before changes. Leave installed skills alone.
 
 ## Architecture
 

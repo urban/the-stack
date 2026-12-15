@@ -35,8 +35,8 @@ const workflowSteps = (h: Html.H<never>) => [
     description: h.p(
       "Build features with your agent, check its work against the ",
       h.a.attr("href", "/docs/concepts/local-first-application").children("reference design"),
-      ", and keep dependencies current with the ",
-      h.a.attr("href", "/docs/skills#update-dependencies").children("update skill"),
+      ", and review standards and dependencies with the ",
+      h.a.attr("href", "/docs/skills#update-a-stack-project").children("update skill"),
       ".",
     ),
   },

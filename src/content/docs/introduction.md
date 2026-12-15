@@ -42,7 +42,7 @@ Conditions determine whether a responsibility exists: a CLI needs no frontend, a
 
 Supply the [agent overview](/llms.txt), the product outcome, and repository instructions. Have the agent identify the existing contract, callers, state authority, host wiring, and relevant checks. Expand the investigation when a change crosses those boundaries. Preserve behavior and data during migration, then remove the displaced path.
 
-For a new workspace, a staged migration, or a dependency upgrade, [choose a skill](/docs/skills). For everyday changes, start with the guide and the checks already in your repository.
+For a new workspace, a staged migration, or a review of standards and dependencies, [choose a skill](/docs/skills). For everyday changes, start with the guide and the checks already in your repository.
 
 ## What this release provides
 

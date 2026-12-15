@@ -1,31 +1,36 @@
 ---
 name: stack-update
-description: Audit and upgrade dependencies in a project that uses The Stack. Use when checking version compatibility, planning upgrades, or updating selected packages or the entire workspace.
+description: Audit an existing Stack project against current standards and dependencies. Use when reviewing Stack changes, checking alignment, planning upgrades, or applying approved updates.
 ---
 
 # Update a Stack project
 
-Keep installed skill files, unrelated tools and application structure outside a dependency update.
+Start with a read-only audit. A general Stack update covers both standards and dependencies. Respect a narrower request such as a standards review, a named dependency or a compatibility question. Report unrelated risks separately. Leave installed skill files alone.
 
-## Audit first
+Check Git status and local customizations. Read project instructions and the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Resolve relative links against the site. An equivalent local build is fine. Until approval, keep findings in the conversation. Do not write a report, edit files, install, regenerate a lockfile, run fixers or invoke commands that may change the project, including `pnpm check`.
 
-Read project instructions and the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Resolve its technology and checks links against the site or use an equivalent local build. If policy is unavailable, report the gap and limit work to verified inventory. Inspect Git status, root and workspace manifests, catalogs, overrides, lockfiles, runtime pins, CI and actual check commands. During an audit, do not install, regenerate the lockfile, run automatic fixes or invoke a mutating gate.
+## Compare standards with the project
 
-- For named packages, examine required companions and affected consumers. Flag unrelated changes separately.
-- For a full audit, include every workspace and root dependency field, development tools, package manager, engines and transitive constraints. Keep unchanged packages visible in the audit.
-- In either scope, preserve aliases, peer ranges, workspace links, local files, Git references and vendored code. Resolve aliases against their actual registry packages.
-- For each in-scope registry package check stable releases, exact release manifests and official migration notes at execution time. For npm, use read-only queries such as `pnpm view <package> dist-tags --json` and `pnpm view <package>@<version> engines peerDependencies peerDependenciesMeta deprecated --json`. Confirm the channel, including major changes. If evidence is unavailable, mark the candidate unverified.
+1. Read the [Stack changelog](https://the-stack.urbanfaubion.com/docs/references/changelog.md). Identify the latest entry and look for a previously reviewed ID and unresolved exceptions in project documentation or the user's context. Never infer a review from dependency versions, file dates or Git activity.
+2. If the ID is known, review subsequent entries oldest first and revisit deferred work. If it is absent or unrecognized, audit the full applicable baseline. Check the current linked guidance even when the IDs match. A prior review cannot rule out drift. If the log or required guidance is unavailable, report the gap, continue independent read-only checks and withhold affected changes.
+3. Compare the current principles, project structure, host and service boundaries, technology choices and verification requirements with the implementation. Trace a representative operation through its callers, rules, provider wiring and tests. Check actual workspace configuration, scripts, hooks and CI. Use schemas and migrations to understand persistence. Leave live records and unrelated files unread.
+4. For each finding, cite the change ID or current rule, local evidence and consequence. Distinguish verified alignment, required changes, intentional exceptions, optional improvements, inapplicable guidance and unknowns. Treat a reference layout as an example unless the standard requires it. For a named upgrade, limit this review to relevant guidance and consumers.
 
-Compare declared, resolved, latest stable and proposed versions by workspace and package. Include dated evidence and blockers. For an audit, return the comparison and recommendations without making changes.
+## Check dependencies in scope
 
-## Plan compatible groups
+- Inspect root and workspace manifests, lockfiles, catalogs, overrides, runtime pins and CI. List unchanged packages too. Include all dependency fields, development tools and transitive constraints for a full audit. For named packages include required companions. Preserve aliases, peer ranges, workspace links, local files, Git references and vendored code.
+- Resolve registry aliases to their actual packages. Compare declared, resolved, latest stable and proposed versions with dated evidence. Check exact manifests, release channels, engines, peers and official migration guidance. For npm, use read-only queries such as `pnpm view <package> dist-tags --json` and `pnpm view <package>@<version> engines peerDependencies peerDependenciesMeta deprecated --json`.
+- Resolve Effect and affected adapters together. Check compiler, TSRS backend, Effect wrapper, Oxlint and preset compatibility when tooling changes. Revalidate prerelease exceptions. Explain blockers and when to revisit them. Leave unverified groups pending. Never force peers or blanket-override transitive versions.
 
-When affected, resolve Effect and its adapters together. For toolchain changes, check the Effect lint wrapper, Oxlint, shared preset, TypeScript and TSRS backend against each other. Compare actual scripts and configs with supported versions. Revalidate existing prerelease exceptions. For each blocked upgrade explain the constraint, consumer impact and when to revisit it. Do not force peers, blanket-override transitive versions or imply the newest compatible version is latest.
+## Present a plan and obtain approval
 
-Describe API and configuration changes, risks, tests and rollback for each independently applicable group. Preserve local rules and customizations. Separate architectural gaps for an adoption assessment. Obtain authorization covering the proposed changes before writing or installing. Existing approval counts within its scope. Leave unverified groups pending while proceeding with independently verified, authorized groups.
+Report the review range, evidence, open exceptions and any limits on coverage. If no action is warranted, say so and stop. Otherwise separate standards changes from dependency groups, identify prerequisites and order the smallest independently verifiable steps. For each step specify affected files and consumers, behavior and data to preserve, risks, verification and rollback. Include backup and recovery for data changes.
 
-## Apply and verify
+For audit-only or plan-only requests, return the findings and plan without applying changes. Otherwise ask which steps the user approves and wait unless explicit approval already covers those exact changes. Invoking the skill or asking to “update the stack” alone is not approval. Package approval does not authorize restructuring. If the scope, risk or required exceptions change, ask again for the affected work only.
 
-1. Record baseline results and protect local edits. Apply approved groups using the pinned package manager, exact direct installation pins and intentional peer ranges. Regenerate the lockfile with the package manager. Inspect unrelated churn and check aliases, catalogs and runtime pins.
-2. Verify frozen installation and relevant product behavior. For compiler or lint changes, verify the invoked versions, full tsconfig coverage, rejection of representative violations and acceptance of corrected examples. Review changed rules and overrides. Run the project's checks and inspect automatic repairs. Never weaken diagnostics to get a pass.
-3. If a group fails, stop its dependent changes. Preserve user work and give a concrete recovery path for the affected files and lockfile. Report the final declared and resolved versions, checks, deferred groups, conflicts and exceptions. Do not claim completion for skipped or unverified targets.
+## Apply and verify approved steps
+
+1. Recheck the target and plan for intervening changes. Protect local edits and record baseline results. Apply only approved steps. Keep existing entry points working and preserve local rules until replacements prove equivalent coverage.
+2. For package changes, use the pinned manager, exact direct installation pins and intentional peer ranges. Regenerate the lockfile with the pinned manager. Review aliases, catalogs, runtime pins and lockfile churn and verify a frozen install. For compiler and lint changes, check actual versions, full program coverage, rejecting examples and valid corrections.
+3. Exercise affected contracts and behavior with disposable data. Run the project checks, review automatic edits and preserve diagnostics. Stop dependent steps on failure and explain recovery without resetting unrelated work.
+4. Report the reviewed ID, actual changes, final declared and resolved versions, checks, remaining exceptions and deferred groups. Distinguish review from verified implementation. Only write a review record if approved. Keep open items with the ID so the next audit revisits them.

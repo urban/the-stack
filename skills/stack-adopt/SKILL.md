@@ -9,7 +9,7 @@ An assessment is a complete outcome. A request to assess, compare or plan does n
 
 ## Inspect without changing the target
 
-Read project instructions and the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Follow its architecture, technology and checks links relative to the site, or read the same pages from a local build. Use existing tests and documented interfaces to establish expected behavior. Flag anything that needs a runtime check after approval. If required guidance is missing, report the gap before proposing dependent changes.
+Read project instructions and the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt). Read the [Stack changelog](https://the-stack.urbanfaubion.com/docs/references/changelog.md) and revisit open exceptions. Check current guidance even if the project records the latest ID. Follow the guide's principles, architecture, technology and checks links relative to the site, or read the same pages from a local build. Use existing tests and documented interfaces to establish expected behavior. Flag anything that needs a runtime check after approval. If required guidance is missing, report the gap and withhold dependent changes.
 
 Inspect Git status, local customizations, workspaces, manifests, lockfiles, runtime and compiler pins, scripts, CI, hooks and tests. Do not install, move files, run fixers or run a check that writes during inspection. Trace a representative user action through the source from each affected entry point to persistence or output. Identify public contracts, permissions, existing data formats and failure cases. Use schemas and migrations to understand data formats. Leave unrelated files and live records unread.
 
@@ -21,11 +21,11 @@ For each step, state the user-visible behavior to preserve, affected files and c
 
 For example, record the behavior of a CLI reading a seeded database. Move one operation behind a typed contract, keep the existing command and storage format, and run it against the same fixture. Separate storage migrations from code moves. For data changes specify backup, restore, and recovery from interruption before executing.
 
-Present the plan and stop unless the user has authorized concrete changes. Reuse approval within scope. If the project already meets the requested baseline, report that outcome without proposing unrelated changes.
+Keep the plan in the conversation. If the project already meets the requested baseline, report that outcome and stop. For assessment or planning alone, stop after the report. Otherwise ask which steps the user approves and wait before any modification, including saving the plan. Reuse explicit approval for the same steps. Invoking the skill alone grants no approval. Ask again for material changes to scope or risk.
 
 ## Apply and verify
 
 1. Record the existing baseline after approval. Protect uncommitted work and use disposable data for migration checks. Never reset the user's checkout.
 2. Apply one approved step at a time. Keep affected entry points runnable. Merge configuration and preserve local rules, hooks and exclusions. Replace displaced paths only after verifying callers. Do not turn migration into a general upgrade or feature rewrite.
 3. Check affected contracts, data, error behavior and runtime wiring. For tool changes verify a frozen install, actual compiler coverage, one rejected mistake and its valid correction. Run the target's full check for shared changes and before handoff. Inspect automatic edits and stop on unexplained regressions.
-4. Report changes, evidence, unresolved gaps, exceptions and the next viable step. Distinguish pre-existing failures from untested behavior. Never claim full alignment after a partial migration.
+4. Report the reviewed ID, changes, evidence, unresolved gaps, exceptions and the next viable step. Distinguish pre-existing failures from untested behavior. Never claim full alignment after a partial migration.

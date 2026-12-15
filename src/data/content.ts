@@ -22,6 +22,7 @@ const collect = <T extends z.ZodType>(
     try {
       const data: unknown = parse(frontmatter[1]);
       return {
+        source,
         id: path.slice(directory.length, -".md".length),
         body: source.slice(frontmatter[0].length),
         data: schema.parse(data),

@@ -1,17 +1,17 @@
 ---
 title: Using the skills
-description: Choose a skill to start a project, migrate an existing application, or update dependencies with your agent.
+description: Choose a skill to start a project, migrate an existing application, or review standards and dependencies with your agent.
 section: Start here
 order: 1
 ---
 
 Choose the task that matches your project. For everyday feature work, give your agent the [Agents guide](/llms.txt), your repository instructions, and the behavior you want to change.
 
-| What are you trying to do?                         | Skill                                | First result                       |
-| -------------------------------------------------- | ------------------------------------ | ---------------------------------- |
-| Start in an empty directory                        | [stack-setup](#set-up-a-new-project) | Build and test the requested app.  |
-| Bring an existing project into line with The Stack | [stack-adopt](#adopt-the-stack)      | Review a staged migration plan.    |
-| Upgrade packages or tools                          | [stack-update](#update-dependencies) | Review versions and compatibility. |
+| What are you trying to do?                         | Skill                                   | First result                      |
+| -------------------------------------------------- | --------------------------------------- | --------------------------------- |
+| Start in an empty directory                        | [stack-setup](#set-up-a-new-project)    | Build and test the requested app. |
+| Bring an existing project into line with The Stack | [stack-adopt](#adopt-the-stack)         | Review a staged migration plan.   |
+| Review standards or upgrade dependencies           | [stack-update](#update-a-stack-project) | Review drift and compatibility.   |
 
 ## Load a skill
 
@@ -32,7 +32,7 @@ Read /path/to/stack-source/skills/stack-adopt/SKILL.md.
 Assess this project and show me a migration plan. Leave files unchanged.
 ```
 
-For repeated use, copy the entire skill folder, including any scripts and assets, into your agent's skills directory. Invoke it explicitly, for example with `$stack-adopt` in Codex. To refresh a skill, compare its folder with a newer trusted revision and preserve local edits before replacing it. The update skill manages project dependencies only.
+For repeated use, copy the entire skill folder, including any scripts and assets, into your agent's skills directory. Invoke it explicitly, for example with `$stack-adopt` in Codex. To refresh a skill, compare its folder with a newer trusted revision and preserve local edits before replacing it. The update skill leaves installed skills alone. Each skill starts read-only. Approve the scope before edits, installs or checks that write files. Your agent should reuse any explicit approval already covering that work.
 
 ## Set up a new project
 
@@ -54,9 +54,17 @@ Use [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adop
 
 Expect a comparison with The Stack, affected files, risks, checks, and a rollback plan. You can stop there. For each approved step, ask your agent to run the same operation against disposable data and show what changed.
 
-## Update dependencies
+::Anchor{id="update-dependencies"}
 
-Use [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) for a named group of packages or a full workspace audit.
+## Update a Stack project
+
+Use [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) to compare your project with the current principles, architecture, tools, checks and dependency releases.
+
+> Review this workspace with stack-update. Trace a real operation and tell me where our code or configuration has drifted. Show me the risks, verification and rollback for each proposed change. Keep the review read-only.
+
+The [Stack changelog](/docs/references/changelog) identifies changes since your last review. A matching ID still calls for a check against the implementation. Without a known ID, expect a full review of applicable standards. You can keep the ID and outstanding exceptions in existing project notes. No new tracking file is required.
+
+You can also limit the request to standards alone or a specific dependency group.
 
 > Use stack-update to review Effect and its adapters. Show me breaking changes and blocked upgrades before installing anything.
 

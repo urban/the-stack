@@ -1,3 +1,6 @@
+import history from "../standards.json";
+import overviewSource from "./pages/llms.txt.ts?raw";
+import { standardsHistory, standardsMarkdown } from "./data/standards";
 import { Effect } from "effect";
 import clipboardSource from "./components/copy-markdown.js?raw";
 import { Home, homeTitle } from "./components/Home";
@@ -26,6 +29,14 @@ const landing = () =>
     Home,
   );
 
+const changelog = "/docs/references/changelog";
+const standards = standardsHistory(history, {
+  ...Object.fromEntries(docs.map(({ id, source }) => [documentationHref(id), source])),
+  ...Object.fromEntries(technologies.map(({ id, source }) => [technologyHref(id), source])),
+  "/llms.txt": overviewSource,
+});
+export const pendingStandards = standards.length !== history.length;
+
 const articles = [
   ...docs.map(({ id, data, body }) => ({
     href: documentationHref(id),
@@ -34,7 +45,7 @@ const articles = [
     section: data.section,
     prepare: () =>
       prepareMarkdownArticle(
-        body,
+        documentationHref(id) === changelog ? `${body}\n\n${changes}` : body,
         id,
         id === technologyCatalogId ? technologyCatalogBlocks(technologies) : undefined,
       ),
@@ -49,6 +60,10 @@ const articles = [
     parent: technologyCatalogHref,
   })),
 ];
+
+const titles = new Map(articles.map(({ href, title }) => [href, title]));
+titles.set("/llms.txt", "Agents guide");
+const changes = standardsMarkdown(standards, titles);
 
 type SiteAssets = {
   readonly styles: ReadonlyArray<string>;
@@ -76,7 +91,7 @@ fileRoutes.set(
   () =>
     '<!doctype html><title>Redirecting to: /docs/introduction</title><meta http-equiv="refresh" content="0;url=/docs/introduction"><meta name="robots" content="noindex"><link rel="canonical" href="/docs/introduction"><body>\t<a href="/docs/introduction">Redirecting from <code>/docs.html</code> to <code>/docs/introduction</code></a></body>',
 );
-fileRoutes.set("llms.txt", () => agentOverview(articles));
+fileRoutes.set("llms.txt", () => agentOverview(articles, standards.at(-1)?.id));
 
 for (const { href, title, description, parent, prepare } of articles) {
   const file = href.slice(1);

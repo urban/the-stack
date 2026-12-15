@@ -1,0 +1,32 @@
+[
+  {
+    "id": "001d7d11c185f142",
+    "changes": {
+      "/docs/concepts/application-composition": "90dc0a49cc49cf19509a8d70b9c94d710572a3a8d31aefaa851c9a31259483f1",
+      "/docs/concepts/automated-checks": "9076345ea364aa0c9a7f1b8921cc8cd468256ee8c1e3e4bb310e863cc564c616",
+      "/docs/concepts/effect-ui-integration": "5bb3f40dbdf3d5fa7db26df8ce107a1d4c746a2062f38acff7b9859bc1355c59",
+      "/docs/concepts/local-first-application": "c312c8228323e8e0b9976902134a7fab183cb5578f7104eb8ad011a2e50e6fa3",
+      "/docs/concepts/values-and-principles": "67ab0d267ef523ac3ad6bb97c970b58c4bc134e39241a31f08cc04fed3296e37",
+      "/docs/introduction": "5dd63fb26dc370e27b258102d9d78d20496324060421da167f988105348699d8",
+      "/docs/references/changelog": "103b74abf6ab223336b2db7a650047538475ea05a7932cbcc15de7b246a2cef7",
+      "/docs/references/glossary": "76d3257fb66f4572371bfdf53c61f3211ce2a1ff6da77e2bbd41621723a29269",
+      "/docs/references/technologies": "4f6d078d40f8d824e1073915a85308893f7c5ea61995901472b52895ff2677ab",
+      "/docs/references/technologies/anti-slop": "17a7c1fe24a66536093eac636f22ae953d50a14edb6cbe864eb8e3e105da6552",
+      "/docs/references/technologies/effect": "21aabd1b892e15c5920fa69093e0870ab8353aa955d751b36edbc26f26a74004",
+      "/docs/references/technologies/effect-tsgo": "8c4c76357f0c1c7d1b1197f86b03114d37495f80c2692fbf4eb884759b8c972f",
+      "/docs/references/technologies/effect-ui": "fa16893227f625a1ef648473f7d1362bb640abab9160b0b5c6c1229790fc7c5a",
+      "/docs/references/technologies/lefthook": "592052af0664a305829afef35f2b8b82800d4ac2f0b953f6300ac25c34184762",
+      "/docs/references/technologies/maple": "bea8aada1db89ce07608900de2b73f8a5918ec3d2d63e21eed7ff945dc010992",
+      "/docs/references/technologies/oxfmt": "8e525b5d97edfb5d5458b316a822858043b2b4639040fcb14ffe15fd99db144b",
+      "/docs/references/technologies/oxlint": "0f926bedf960f58f750f6aa396a91b21aef11a94573e6b7b98d52c3ce98ae15b",
+      "/docs/references/technologies/pnpm": "bc3838d21023e3a482e3c9cefc58afc525e5f474e7d19be9750fe42684e7b93b",
+      "/docs/references/technologies/sqlite": "cfd5e1c4d9658b6549e259e47c1bc097ad6ba5498d04a71df56ec678e2bc532f",
+      "/docs/references/technologies/state-machines": "7bd57920457ff0454b52b8508bbd69de3072ec1b8f3536aa7cb1bf0812ceb4a1",
+      "/docs/references/technologies/tsrs": "987c605b1c653e9d869515ac55ed141adfc2091212ae002eb9182ae36df5ba27",
+      "/docs/references/technologies/typescript": "ee51a940de8e7bd314aa400955ffd5da4a4cdfbd79497ba6170cd93603f2e43c",
+      "/docs/references/technologies/vitest": "88be70a44ee0f1f8f738f9141574ef594e6301309b52f88e1ac01ebecfee8d4f",
+      "/docs/skills": "5ddbbfa46e461932f4b67a6ee0f31102400dd1ac2c73f2257a5694cfa931846d",
+      "/llms.txt": "9793c534cd6b328e7fe5307f3db94e1678a9bf83f21ca20c14a67c3876c9bbd2"
+    }
+  }
+]

@@ -10,6 +10,7 @@
     "lint": "TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware --format=agent --fix . && pnpm run format",
     "prepare": "lefthook install",
     "preview": "vite preview",
+    "standards:sync": "node src/record-standards.ts",
     "test": "pnpm run build && pnpm run test:static && playwright test",
     "test:browser": "pnpm run build && playwright test",
     "test:static": "vitest run",

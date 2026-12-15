@@ -2,5 +2,9 @@
 pre-commit:
   commands:
     check:
+      priority: 1
       run: pnpm check
       stage_fixed: true
+    standards:
+      priority: 2
+      run: pnpm standards:sync

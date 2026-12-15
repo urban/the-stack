@@ -129,6 +129,9 @@ const staticSite = (): Plugin => ({
         const modulePath = join(directory, "site.mjs");
         await writeFile(modulePath, entry.code);
         const site = (await import(pathToFileURL(modulePath).href)) as Site;
+        if (site.pendingStandards && (process.env.CI || process.env.VERCEL)) {
+          this.error("Stale standards.json. Stage policy sources and run pnpm standards:sync.");
+        }
         for (const file of await site.renderStaticFiles(styles)) {
           this.emitFile({ type: "asset", ...file });
         }

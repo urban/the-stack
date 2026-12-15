@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Update"
-  short_description: "Review and upgrade dependencies in a Stack project"
+  short_description: "Audit Stack standards and plan project updates"
 policy:
   allow_implicit_invocation: false

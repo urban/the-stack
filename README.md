@@ -11,9 +11,9 @@ Follow [Using the skills](src/content/docs/skills.md#load-a-skill) to check out 
 
 - [stack-setup](skills/stack-setup/SKILL.md) builds and verifies a new application from your requirements.
 - [stack-adopt](skills/stack-adopt/SKILL.md) assesses an existing project and migrates approved steps.
-- [stack-update](skills/stack-update/SKILL.md) audits dependencies and verifies approved upgrades.
+- [stack-update](skills/stack-update/SKILL.md) reviews standards and dependencies against the [Stack changelog](https://the-stack.urbanfaubion.com/docs/references/changelog.md) and verifies approved updates.
 
-Keep the selected folder intact outside the target project. For an agent with a skills directory, copy the complete folder there. Each workflow uses the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) independently.
+Keep the selected folder intact outside the target project. For an agent with a skills directory, copy the complete folder there. Start read-only. Before modifications, require explicit approval covering the scope. Reuse approval already given. Each workflow uses the [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) independently.
 
 For setup, open an empty target directory and describe what users should be able to do, which interfaces they need and what must survive a restart. For example, ask `$stack-setup` to build a notes app with create, list and rename in both the browser and CLI. Expect working behavior, tests and run commands. Ask for a plan only to keep the directory unchanged, or a scaffold only to defer product behavior. No website installation or Mono checkout is required.
 
@@ -167,7 +167,7 @@ of every docs page, including individual technology references. The homepage has
 no Markdown version or copy controls.
 
 The main reading path has six pages: introduction, principles, architecture,
-the local notes example, Effect UI, and checks/feedback. The catalog and glossary
+the local notes example, Effect UI, and checks/feedback. The catalog, changelog and glossary
 are references. `src/data/redirects.ts` maps retired pages to their canonical owner;
 HTML aliases are script-free redirects and Markdown aliases reuse the canonical
 rendering. Aliases stay out of navigation and the agent overview. Preserve and
@@ -192,6 +192,33 @@ matches the Effect wrapper's compatibility requirements. Keep those pins in
 sync when upgrading. TypeScript **7.0.2** supports editor and API tooling. See the
 [TSRS reference](src/content/technologies/tsrs.md). Generated files, dependencies,
 and separate design mockups are excluded from formatting and linting.
+
+## Standards history
+
+The [changelog](/src/content/docs/references/changelog.md) appears at
+`/docs/references/changelog` and `/docs/references/changelog.md`. Installed skills
+can follow `/llms.txt` for the latest ID and Markdown link without replacing their
+files. Each entry lists the topics added, changed or removed. Links resolve to
+current guidance. Compare the implementation with that guidance even if the ID
+matches. An older skill restricted to package upgrades may need an explicit
+request to review the standards too.
+
+Lefthook runs `pnpm standards:sync` after checks stage automatic fixes. It reads
+the Git index and stages the generated `standards.json` only when a revision is
+needed. Stage the intended docs and guide changes first. If a rebase or external
+editor misses the hook, preserve the accepted branch's history and run the same
+command with the intended sources staged. Inspect the staged result. To revert
+a rule, revert the source and retain the history so the return gets its own ID.
+Keep published entries intact when resolving conflicts.
+
+Each ID hashes the previous ID and the changed source digests, including Markdown
+frontmatter and the Agents guide source. Wording and formatting edits can count.
+Layout, application code, installed skills and dependency releases outside these
+sources are not tracked. This records source revisions, including intermediate
+commits, without claiming deployment dates or reconstructing past releases.
+Local builds preview pending changes in memory. CI and Vercel builds reject stale
+history. For other static hosts run `CI=true pnpm build` before deploying.
+Builds need neither Git history nor a network service to construct the changelog.
 
 ## Publication
 
