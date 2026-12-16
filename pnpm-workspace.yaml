@@ -1,4 +1,7 @@
-# The root website is the only package. This file configures pnpm's build policy.
-packages: []
+# Include the root explicitly so Changesets discovers the single website package.
+packages:
+  - "."
 allowBuilds:
   lefthook: true
+catalog:
+  "@changesets/cli": 3.2.0

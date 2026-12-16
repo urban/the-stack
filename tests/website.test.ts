@@ -17,6 +17,18 @@ const technologies = readdirSync(technologyDirectory)
   });
 
 describe("public static site", () => {
+  test("the site publishes the project license and preserves the font notices", () => {
+    expect(read("license.txt")).toBe(readFileSync("LICENSE", "utf8"));
+    for (const family of ["ibm-plex-mono", "inter", "source-serif-4"]) {
+      const notice = `fonts/${family}-OFL.txt`;
+      expect(read(notice)).toBe(readFileSync(`public/${notice}`, "utf8"));
+    }
+    for (const { path, $ } of pages) {
+      if (path === "404.html") continue;
+      expect($('footer a[rel="license"]').attr("href"), path).toBe("/license.txt");
+    }
+  });
+
   test("publishes only the Markdown clipboard JavaScript asset", () => {
     expect(files.filter((path) => /\.[cm]?js(?:\.map)?$/.test(path))).toEqual([
       "scripts/copy-markdown.js",

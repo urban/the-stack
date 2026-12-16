@@ -1,4 +1,5 @@
 import history from "../standards.json";
+import license from "../LICENSE?raw";
 import overviewSource from "./pages/llms.txt.ts?raw";
 import { standardsHistory, standardsMarkdown } from "./data/standards";
 import { Effect } from "effect";
@@ -92,6 +93,7 @@ fileRoutes.set(
     '<!doctype html><title>Redirecting to: /docs/introduction</title><meta http-equiv="refresh" content="0;url=/docs/introduction"><meta name="robots" content="noindex"><link rel="canonical" href="/docs/introduction"><body>\t<a href="/docs/introduction">Redirecting from <code>/docs.html</code> to <code>/docs/introduction</code></a></body>',
 );
 fileRoutes.set("llms.txt", () => agentOverview(articles, standards.at(-1)?.id));
+fileRoutes.set("license.txt", () => license);
 
 for (const { href, title, description, parent, prepare } of articles) {
   const file = href.slice(1);

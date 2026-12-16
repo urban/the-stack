@@ -5,7 +5,12 @@ import styles from "./SiteFooter.module.css";
 export const SiteFooter = (h: Html.H<never>) =>
   h.footer.class(styles.footer).children(
     Container(h, "div", { class: styles["footer-inner"] }, [
-      h.p("© 2026 ", h.a.attr("href", "https://urban.faubion.com").children("Urban Faubion")),
+      h.p(
+        "© 2026 ",
+        h.a.attr("href", "https://urban.faubion.com").children("Urban Faubion"),
+        " · ",
+        h.a.attrs({ href: "/license.txt", rel: "license" }).children("MIT License"),
+      ),
       h.a
         .class(styles.github)
         .attrs({ href: "https://github.com/urban/the-stack", "aria-label": "GitHub" })

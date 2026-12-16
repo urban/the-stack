@@ -42,7 +42,7 @@ const pageFile = (path: string) => {
 const pageType = (file: string) => {
   if (file.endsWith(".html")) return "text/html; charset=utf-8";
   if (file.endsWith(".md")) return "text/markdown; charset=utf-8";
-  if (file === "llms.txt") return "text/plain; charset=utf-8";
+  if (file === "llms.txt" || file === "license.txt") return "text/plain; charset=utf-8";
 };
 
 const sendPage = (response: ServerResponse, status: number, type: string, body: string) => {
