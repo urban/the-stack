@@ -33,6 +33,7 @@ test("the published task links point to standalone skill entrypoints", () => {
       policy: { allow_implicit_invocation: false },
     });
     expect(source).toContain("https://the-stack.urbanfaubion.com/llms.txt");
+    expect(source).toContain("https://github.com/urban/the-stack-mono");
   }
 });
 

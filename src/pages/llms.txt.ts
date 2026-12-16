@@ -21,6 +21,8 @@ export const agentOverview = (
 
 > One Effect-first path to understandable, verifiable local-first applications.
 
+[The Stack Mono](https://github.com/urban/the-stack-mono) is the public reference implementation. Its Notes app shares core operations and SQLite storage across a browser and a CLI. The skills work independently without a Mono checkout.
+
 ## Project skills
 
 Load the complete folder for the requested task. Read its SKILL.md and the target repository instructions. Start read-only. Require explicit approval covering the scope before any edits, installs or checks that write. Reuse existing approval. Assessment, preview and plan-only requests stop before changes. For ordinary feature development, follow the architecture and checks below.
@@ -63,9 +65,9 @@ Instrument backend operations and failures with Effect spans. Each Node host own
 
 Run focused checks during iteration and the full pnpm check before commits/handoffs. It runs format, lint, typecheck, and test in sequence. Use Oxfmt, type-aware Oxlint with supported TSRS/Effect diagnostics, the Cloudflare Oxlint preset and explicit safety rules, and Lefthook/CI. Review automatic repairs, correct failures, and never bypass gates or weaken checks. Preserve full-tsconfig coverage and a fresh full-run fallback.
 
-## Documentation and reference status
+## Documentation and reference implementation
 
-This site owns policy and rationale. The separate the-stack-mono notes reference owns its runnable code, configuration, dependency pins, and verification. Public access is pending. The skills work without a checkout of that repository.
+Use this guide for architectural decisions. For a working example, follow [Mono's quick start](https://github.com/urban/the-stack-mono#quick-start), [reproduce a rename conflict](https://github.com/urban/the-stack-mono#try-a-conflict), and inspect the [verification steps](https://github.com/urban/the-stack-mono#verify-the-implementation). Check the target project's own requirements before adopting the example's layout or dependencies.
 
 The pages below provide the reading path. Technology entries specify assigned roles; verify exact peer/runtime compatibility and module stability when adopting them. Keep the supported TSRS prerelease/version exception explicit while needed. Public HTTP, MCP, Python models, synchronization, cloud execution, durable jobs, and generalized worker pools are reference extensions.
 
@@ -73,7 +75,8 @@ ${sections.join("\n\n")}
 
 ## Source
 
-- [Public repository](https://github.com/urban/the-stack)
+- [The Stack documentation and skills](https://github.com/urban/the-stack)
+- [The Stack Mono application and tests](https://github.com/urban/the-stack-mono)
 
 The reading path links to each page's Markdown version, including individual technology references. Append .md to a documentation page URL to read its Markdown. Each documentation page also offers View as Markdown and Copy as Markdown.
 `;

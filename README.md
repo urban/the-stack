@@ -9,8 +9,12 @@ shows where to put each rule, how to share it across interfaces, and how to test
 when something goes wrong.
 
 [Read the guide](https://the-stack.urbanfaubion.com/docs/introduction) ·
-[Explore the notes example](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application) ·
+[The Stack Mono on GitHub](https://github.com/urban/the-stack-mono) ·
 [Give your agent the guide](https://the-stack.urbanfaubion.com/llms.txt)
+
+For a working example, follow the [Notes quick start](https://github.com/urban/the-stack-mono#quick-start).
+The [architecture walkthrough](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application)
+shows how the browser and CLI share validation, conflict handling, and a local SQLite database.
 
 ## Try it on your project
 
@@ -51,8 +55,8 @@ For example, in an empty directory with the setup skill installed in Codex, try 
 ## Run the website locally
 
 This repository contains the [guide source](src/content), the [skills](skills), and the
-static site that publishes the guide. The runnable notes reference lives in a separate
-repository. You can use all three skills and build this site without it.
+static site that publishes the guide. You can build the site and use all three skills
+without cloning The Stack Mono.
 
 Use [Node 26.13.0](.node-version) and [pnpm 12.29.0](package.json) from the repository root.
 

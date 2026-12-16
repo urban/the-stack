@@ -30,4 +30,4 @@ catalog:
 
 **Required:** install a version-controlled pre-commit hook that runs the full root `pnpm check`. CI runs the same gate. Focused tasks support iteration; commits and handoffs retain the complete check.
 
-Stage successful repairs only for already-staged paths, preserve partial edits, and stop on restoration conflicts. Agents correct failures and never bypass hooks or weaken checks. Required CI status supplies the remote enforcement boundary. Setup and tested staging behavior belong in the reference repository; [Checks and feedback](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop) owns the policy.
+Stage successful repairs only for already-staged paths, preserve partial edits, and stop on restoration conflicts. Agents correct failures and never bypass hooks or weaken checks. Required CI status supplies the remote enforcement boundary. Compare [Mono's pre-commit hook](https://github.com/urban/the-stack-mono/blob/main/lefthook.yml) with the [required checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop).

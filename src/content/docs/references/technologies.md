@@ -11,8 +11,8 @@ Use the Effect ecosystem first. The catalog maps tools to the [architecture's ow
 
 ## Implementation and compatibility
 
-This site owns the choices and rationale. The `the-stack-mono` reference owns its runnable code, configuration, exact dependency pins, setup, and verification. Its starting layout uses `apps/web`, `apps/server`, `apps/cli`, `packages/core`, `packages/db-sqlite`, and `packages/host`. See [reference readiness](/docs/concepts/local-first-application#reference-readiness) before treating it as available.
+This catalog explains why each tool belongs in the stack. [The Stack Mono](https://github.com/urban/the-stack-mono) shows how the tools work together in Notes. Compare the [workspace layout](/docs/concepts/local-first-application#use-the-standard-layout) with Mono's [pinned dependencies](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml) and [verification steps](https://github.com/urban/the-stack-mono#verify-the-implementation).
 
 Use current stable releases unless an explicit compatibility exception is required. Resolve peers and runtime requirements together, and inspect module stability separately from package release status. Effect UI and some SQL/testing APIs have experimental or unstable designations. An upgrade must preserve the guarantees the application uses.
 
-The selected TSRS path currently needs a compatible prerelease/version exception; keep it explicit and revalidate it when the wrapper's supported versions advance. This publishing site's selected pins are recorded in its README. The catalog describes application choices, rather than the site's dependency manifest or a verified compatibility matrix.
+The selected TSRS path currently needs a compatible prerelease exception. Keep it explicit and revalidate it when the wrapper's supported versions advance. For application versions, use Mono's catalog as a tested starting point. The documentation website has its own dependencies.

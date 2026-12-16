@@ -81,7 +81,11 @@ export const Home = (h: Html.H<never>) =>
             h.p
               .class(styles["home-copy"])
               .children(
-                "The Stack is an architecture guide for building with TypeScript, Effect, and coding agents. Build from parts you can combine, swap, and test independently. Use types to make invalid states unrepresentable.",
+                "The Stack is an architecture guide for building with TypeScript, Effect, and coding agents. Build from parts you can combine, swap, and test independently. Explore ",
+                h.a
+                  .attr("href", "https://github.com/urban/the-stack-mono")
+                  .children("The Stack Mono"),
+                ", a working Notes app for the browser and CLI.",
               ),
             h.div.class(styles["home-actions"]).children(
               ActionLink(h, { href: "/docs/introduction", label: "Read the guide" }),

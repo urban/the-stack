@@ -47,6 +47,8 @@ For a new workspace, a staged migration, or a review of standards and dependenci
 
 ## What this release provides
 
-This site owns architectural policy and rationale. The separate `the-stack-mono` notes example contains application code, pinned dependencies, configuration, and tests. Public access is pending. Its acceptance bar is a clean checkout that installs, passes its gate, runs the notes application, and exposes useful runtime evidence. See the [reference design](/docs/concepts/local-first-application#reference-readiness).
+This guide explains the architecture. [The Stack Mono](https://github.com/urban/the-stack-mono) is the runnable reference implementation. Its Notes app lets you create, list, and rename notes from a browser and a CLI backed by the same SQLite database.
+
+Follow the [quick start](https://github.com/urban/the-stack-mono#quick-start), then [try a conflicting edit](/docs/concepts/local-first-application#run-the-notes-app). The browser should keep your unsaved draft when the CLI changes the same note.
 
 Continue through the reading path: [Principles](/docs/concepts/values-and-principles), [Architecture](/docs/concepts/application-composition), [Local-first application](/docs/concepts/local-first-application), [Effect UI](/docs/concepts/effect-ui-integration), then [Checks and feedback](/docs/concepts/automated-checks). Use the [technology catalog](/docs/references/technologies) and [glossary](/docs/references/glossary) as references.

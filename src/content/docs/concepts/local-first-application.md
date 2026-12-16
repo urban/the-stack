@@ -7,7 +7,7 @@ order: 2
 
 Use one notes application to understand the Stack: an Effect UI browser app communicates with a local Node server over internal RPC, while a CLI invokes the same core operations. SQLite persists the data. Separate web and server workspaces can form one local application with one browser-facing origin.
 
-The `the-stack-mono` notes example illustrates this layout. The website explains the design. The reference workspace owns its code, configuration, dependency pins, and tests.
+Run [The Stack Mono](https://github.com/urban/the-stack-mono) alongside this guide. Start with the [core operations](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts), then follow a rename through the [SQLite adapter](https://github.com/urban/the-stack-mono/blob/main/packages/db-sqlite/src/notes.ts) to see where the revision check happens.
 
 ## Use the standard layout
 
@@ -144,7 +144,7 @@ export const createNote = (id: string, input: string) =>
   }).pipe(Effect.withSpan("notes.create"));
 ```
 
-The server handler maps the operation's outcomes to RPC. The CLI maps the same outcomes to stdout, stderr, and exit status. Neither implements another copy of note validity or storage logic. Public HTTP, if later needed, exposes selected operations through a separate versioned protocol.
+The [server handler](https://github.com/urban/the-stack-mono/blob/main/apps/server/src/server.ts) maps the operation's outcomes to RPC. The [CLI](https://github.com/urban/the-stack-mono/blob/main/apps/cli/src/main.ts) maps the same outcomes to stdout, stderr, and exit status. Neither implements another copy of note validity or storage logic. Public HTTP, if later needed, exposes selected operations through a separate versioned protocol.
 
 ## Enforce the dependency direction
 
@@ -177,11 +177,18 @@ Supply a controlled NotesStore implementation for consumer tests and a SQLite im
 
 Start with cohesive modules in core. Extract a named capability or transport package when ownership, dependencies, reuse, or focused verification needs an enforceable boundary. Move through runnable slices and remove obsolete exports and wiring. Package count and code size alone do not justify extraction.
 
-## Reference readiness
+::Anchor{id="reference-readiness"}
 
-The reference repository is not yet publicly accessible. For equivalent requirements, test this journey against a disposable file. Set `NOTES_DB` to the same absolute path in both terminals. Start `pnpm dev`, create a note in the browser and edit its title without saving. Run `pnpm notes list`, then `pnpm notes rename <id> <revision> "Changed"` with the returned values. Save the browser draft, check the conflict, review and retry. Restart the server and verify the final title in both interfaces.
+## Run the Notes app
 
-Verify release readiness from a clean checkout.
+Install the dependencies from [Mono's quick start](https://github.com/urban/the-stack-mono#quick-start) in a fresh checkout. Open two terminals at the repository root so the server and CLI use the same `.data/notes.sqlite` file. To use a disposable database elsewhere, set `NOTES_DB` to the same absolute path in both terminals.
+
+1. Start `pnpm dev` and open `http://127.0.0.1:4324`. Create a note, then edit its title without saving.
+2. In the second terminal, run `pnpm notes list`. Substitute the note's ID and revision into `pnpm notes rename <id> <revision> "Changed"`.
+3. Click **Save title** in the browser. Check that the editor warns about the conflict, preserves your draft, and shows the CLI title in the list.
+4. Review the change and save again. Restart the server and confirm the final title in both interfaces.
+
+Use [Mono's verification instructions](https://github.com/urban/the-stack-mono#verify-the-implementation) to check the implementation from a clean checkout.
 
 - Install the pinned toolchain and start web, server, and CLI through documented root commands.
 - Create, list, and rename the same persisted notes through UI and CLI, including a revision conflict.

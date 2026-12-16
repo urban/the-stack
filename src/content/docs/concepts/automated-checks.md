@@ -39,7 +39,7 @@ A shared contract change needs affected-consumer checks. A private provider chan
 
 ## Make runtime evidence part of the capability
 
-For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. Mono uses `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. A deterministic integration test can collect real payloads on loopback and verify operation names, failure status and parentage across a successful operation and a conflict.
+For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. In [The Stack Mono](https://github.com/urban/the-stack-mono), both hosts [export traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) using `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. A deterministic integration test can collect real payloads on loopback and verify operation names, failure status and parentage across a successful operation and a conflict.
 
 Use Maple Local to inspect those traces through the dashboard or structured queries. Verify retrieval separately from export. Scope access and retention to the project and exclude secrets and user content. The browser inspector shows Messages and Commands separately. Mono does not provide browser-to-server trace propagation, exported logs or metrics. Add those only for a concrete diagnostic need. A pure calculation needs no telemetry service.
 
@@ -65,7 +65,7 @@ Every maintained Stack project has the same root scripts:
 
 Lefthook runs that gate before commits; CI runs the same gate and rejects unapplied automatic repairs. Preserve partial staging: add repairs only to already-staged paths and stop on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result. Protect the branch with a required CI status where supported.
 
-Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. The reference implementation owns runnable configuration and pins. This website's development commands and selected versions live in its repository README.
+Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. See [how to run Mono's checks](https://github.com/urban/the-stack-mono#verify-the-implementation) and the [tests for shared behavior across RPC and CLI](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts).
 
 ## Enforce supported architectural boundaries
 

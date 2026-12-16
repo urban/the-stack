@@ -31,7 +31,7 @@ catalog:
 
 ## Select the newest eligible releases
 
-For a new project, resolve pnpm itself and every direct external dependency, including development tools. For adoption and updates, apply this policy to selections in scope. Mono's export records a tested combination. Its versions and the locally installed manager can lag the registry.
+For a new project, resolve pnpm itself and every direct external dependency, including development tools. For adoption and updates, apply this policy to selections in scope. [Mono's tooling export](https://github.com/urban/the-stack-mono#reuse-the-tooling-defaults) records a tested combination. Its versions and the locally installed manager can lag the registry.
 
 1. Record a UTC cutoff and registry. Inspect version history, release times and tags, for example with `npm view pnpm versions time dist-tags --json`. Compare stable releases in descending SemVer order. Check exact manifests for deprecation, engines, peer ranges, optional peers the application uses and supported exports. Check the selected runtime and CI too.
 2. Choose the newest stable releases that work together and meet the effective [minimum release age](https://pnpm.io/settings#minimumreleaseage). Check the active pnpm policy, including stricter project settings. The reference uses the 24-hour default. Never reduce the delay, add exclusions or force peers to get a newer pin. Check the resulting dependency tree.

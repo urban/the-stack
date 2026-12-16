@@ -59,5 +59,23 @@
       "/docs/skills": "8de04a56e86cad4673580532f26a19ddf79b8936e7058c0af8cdc9231a6b18e5",
       "/llms.txt": "b54c6b227d9f18f10be3c54f5c7e11371ae98ca5d4ca413f758d5d26966adf3c"
     }
+  },
+  {
+    "id": "bd0d1b37baf3f9dd",
+    "changes": {
+      "/docs/concepts/automated-checks": "45ba5973d27c80369ef8ef58e5b360461b404d8a25baee98bcdf2cf9b1bc558f",
+      "/docs/concepts/effect-ui-integration": "9bbf573e17739efce643c23e2393f510fc711d824222f5ce769f1f3acda31917",
+      "/docs/concepts/local-first-application": "e67037c7933faf1cabdfcaf2d82fe47a7f072195ceec832b82c80f497363ed6c",
+      "/docs/introduction": "1e17ecb09474e7b3156bd4178b041f8fa514f77ac0ab5af22e705b535db8fe51",
+      "/docs/references/technologies": "212def6cd523ee24a9d0677c7ddf8c33f2ebb2f4d8fb6fcb464cccc6b18c9998",
+      "/docs/references/technologies/effect-tsgo": "d3cb6643382c7233c829c1a7591ad5b71a0758f6b9aa643fba9bafb11ee7036b",
+      "/docs/references/technologies/lefthook": "601f886bca15827df49de5e00e850639ebc634b031d32e4f8230bdc0c96275dc",
+      "/docs/references/technologies/oxlint": "bda2ca1143c554a403e782e3c415ebda9fd306438dd1313979fea971d21feec8",
+      "/docs/references/technologies/pnpm": "c8495bec27a9be10ac330b0e9607caff1fe301896e89afad50b909d648b85f08",
+      "/docs/references/technologies/sqlite": "c8c9bcbd048421202d974ad2527eefb3daf90c347b548342298cfbaf071abadc",
+      "/docs/references/technologies/tsrs": "41b6cbd018ac0a7a3992561474bd3ba425ec74d126a4fd524be4088d37692763",
+      "/docs/skills": "bcd51db3c2932fa89378a7b286aa1a0b5a0f4a8cba5a378bf62d01a4bf9d91f0",
+      "/llms.txt": "6308219c48f075d96c4e04263530e76a51fcdc74c0a59173f92a978b31739d4a"
+    }
   }
 ]

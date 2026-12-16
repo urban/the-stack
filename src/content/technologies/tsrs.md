@@ -24,7 +24,7 @@ related:
 
 Use the same supported Rust version for standalone checking and the Effect-patched Oxlint backend with `TSRS_FAST=1` and an explicit `--tsrs-lint` version. The currently selected path requires a documented prerelease/version exception. Resolve the published wrapper's supported versions together and revisit the exception when compatible stable releases ship.
 
-Fast mode can change diagnostics in recursive-type and checking-order cases. Investigate discrepancies with `--fast false` and `TSRS_FAST=0`; measure actual feedback time rather than assuming a benchmark gain. Exact pins and executable setup belong to the reference repository; this publishing site's selected versions are recorded in its README.
+Fast mode can change diagnostics in recursive-type and checking-order cases. Investigate discrepancies with `--fast false` and `TSRS_FAST=0`; measure actual feedback time rather than assuming a benchmark gain. Check [Mono's dependency pins](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml) alongside its [root scripts](https://github.com/urban/the-stack-mono/blob/main/package.json).
 
 Mono runs this root `lint` script in a POSIX shell with the tested pins. Match `--tsrs-lint` to the compatible backend in your own toolchain and verify the complete command again whenever the pins change.
 

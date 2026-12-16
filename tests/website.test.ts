@@ -116,6 +116,27 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
+  test("readers and agents can reach the public Notes implementation", () => {
+    const mono = "https://github.com/urban/the-stack-mono";
+    expect(load(read("index.html"))(`main a[href="${mono}"]`).text()).toBe("The Stack Mono");
+    expect(read("llms.txt")).toContain(`[The Stack Mono](${mono})`);
+    for (const page of [
+      "introduction",
+      "skills",
+      "concepts/local-first-application",
+      "concepts/effect-ui-integration",
+      "concepts/automated-checks",
+      "references/technologies",
+    ]) {
+      const article = load(read(`docs/${page}.html`));
+      expect(article(`article a[href="${mono}"]`), page).toHaveLength(1);
+      expect(read(`docs/${page}.md`), page).toContain(`](${mono})`);
+    }
+    const notes = load(read("docs/concepts/local-first-application.html"));
+    expect(notes("#reference-readiness")).toHaveLength(1);
+    expect(notes("#run-the-notes-app")).toHaveLength(1);
+  });
+
   test("Static Markdown diagrams are published", () => {
     const composition = load(read("docs/concepts/application-composition.html"));
     expect(composition("figure figcaption").text().trim()).not.toBe("");

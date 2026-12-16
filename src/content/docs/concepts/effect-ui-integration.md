@@ -51,9 +51,9 @@ Use **Story** for transition and requested-command checks, **Scene** for rendere
 
 ## Set up a workbench
 
-An Effect UI workbench gives an agent and reviewer a stable URL for the same component and starting conditions. The Notes reference in `the-stack-mono` runs its cases with only the frontend dev server. It uses in-memory services behind the same `NotesClient` contract that the app uses for RPC.
+An Effect UI workbench gives an agent and reviewer a stable URL for the same component and starting conditions. The [Notes workbench](https://github.com/urban/the-stack-mono#ui-workbench) in [The Stack Mono](https://github.com/urban/the-stack-mono) runs its cases with only the frontend dev server. It uses in-memory services behind the same `NotesClient` contract that the app uses for RPC.
 
-Install a version of `@effect/ui-devtools` compatible with the app's pinned `effect` release. Add `DevToolsVite.plugin` to Vite's `plugins` array or extend the existing plugin options. The Notes app configures it in `apps/web/vite.config.ts`. Resolve `cases` and `setup` from the Vite root. Load the app stylesheet through `setup` so the case renders with the same styles. The plugin serves the workbench during Vite development. [DevTools Vite reference](https://effect.website/docs/v4/api/ui-devtools/node/DevToolsVite)
+Install a version of `@effect/ui-devtools` compatible with the app's pinned `effect` release. Add `DevToolsVite.plugin` to Vite's `plugins` array or extend the existing plugin options. See the [Notes Vite configuration](https://github.com/urban/the-stack-mono/blob/main/apps/web/vite.config.ts). Resolve `cases` and `setup` from the Vite root. Load the app stylesheet through `setup` so the case renders with the same styles. The plugin serves the workbench during Vite development. [DevTools Vite reference](https://effect.website/docs/v4/api/ui-devtools/node/DevToolsVite)
 
 ```ts
 DevToolsVite.plugin({
@@ -67,7 +67,7 @@ DevToolsVite.plugin({
 });
 ```
 
-`DevToolsVite` comes from `@effect/ui-devtools/node`. Put `*.cases.ts` files next to the components they exercise and export named cases with `Case.make` from `effect/ui/testing`. For example, `apps/web/src/NotesApp.cases.ts` uses this case to start the real Notes editor with Roadmap selected. [Case API reference](https://effect.website/docs/v4/api/effect/ui/testing/Case)
+`DevToolsVite` comes from `@effect/ui-devtools/node`. Put `*.cases.ts` files next to the components they exercise and export named cases with `Case.make` from `effect/ui/testing`. For example, [the Notes workbench cases](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) include this setup to start the real Notes editor with Roadmap selected. [Case API reference](https://effect.website/docs/v4/api/effect/ui/testing/Case)
 
 ```ts
 const roadmap = { id: "roadmap", title: "Roadmap", revision: 1 };
@@ -83,7 +83,7 @@ export const notesCases = Case.make(NotesApp, {
 
 A case supplies props and can also supply a Layer, startup Messages, or a starting Model. Use startup Messages when the real update or Command should establish the state. Use a valid starting Model to jump straight to an inspection state since supplying it skips initialization. Keep each case's fixtures scoped to its mount so it starts fresh on reload.
 
-From the Notes checkout, run `pnpm --filter @stack/web dev` and open `http://127.0.0.1:4324/__workbench/`. Each case has an address under `/__workbench/<ComponentName>/<case-key>`. The example above opens at `/__workbench/StackNotes/editing`.
+From the Mono repository root, run `pnpm workbench`. If `pnpm dev` is already running, open `http://127.0.0.1:4324/__workbench/` directly. Each case has an address under `/__workbench/<ComponentName>/<case-key>`. The example above opens at `/__workbench/StackNotes/editing`.
 
 ## Choose a component matrix or fixture-backed vignette
 

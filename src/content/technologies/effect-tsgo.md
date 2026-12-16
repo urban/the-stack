@@ -30,4 +30,4 @@ catalog:
 
 **Required:** Effect-aware diagnostics in the editor and root gate. Use the supported Rust TSRS/Oxlint integration, upstream recommended rules, and explicit safety overrides. Keep floating work, lost Promise work, missing requirements, and unsafe error/context handling blocking; keep migration/style advice advisory.
 
-Verify rule names, severities, file coverage, and failing exit codes against the selected release. Prove representative mistakes fail and their corrections pass. Use the [TSRS compatibility policy](/docs/references/technologies/tsrs). The reference workspace owns its executable configuration and pins.
+Verify rule names, severities, file coverage, and failing exit codes against the selected release. Prove representative mistakes fail and their corrections pass. Use the [TSRS compatibility policy](/docs/references/technologies/tsrs). See [Mono's lint rules](https://github.com/urban/the-stack-mono/blob/main/tooling/defaults/oxlint.ts) and [pinned versions](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml).
