@@ -71,7 +71,7 @@ const concepts = [
 });
 
 export const Home = (h: Html.H<never>) =>
-  h.main.attrs({ id: "main", tabindex: "-1" }).children(
+  h.main.attrs({ id: "main", tabindex: "-1", class: styles.home }).children(
     Container(h, "div", { class: styles["home-layout"] }, [
       h.div.class(styles.intro).children(
         Hero(h, {
