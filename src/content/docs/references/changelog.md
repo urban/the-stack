@@ -34,6 +34,7 @@ Trace an operation from each host. Verify that the core stays independent of con
 
 ## Current standards to check
 
+- **Specifications.** Read [the declaration](/docs/concepts/application-composition#write-the-specification-first) independently of the provider. Check branded values, stored data, reachable failures and affected callers. Review [execution policies](/docs/concepts/execution-policies) even if signatures match. For agent tools verify [decision authority and restart behavior](/docs/concepts/agent-workflows).
 - **Principles.** Use [Values and principles](/docs/concepts/values-and-principles) to identify what a capability guarantees. Check where invalid inputs are rejected and which writer enforces the rule.
 - **Architecture.** Follow one operation through its [contracts and service boundaries](/docs/concepts/application-composition). Check provider selection, failure handling and resource ownership. Compare any browser interactions with [Effect UI integration](/docs/concepts/effect-ui-integration).
 - **Tooling and evidence.** Compare the project's responsibilities with the [technology catalog](/docs/references/technologies). Review the actual commands, tests and CI against [Checks and feedback](/docs/concepts/automated-checks). Identify missing evidence separately from observed failures.

@@ -3,6 +3,8 @@ name: Effect
 target: Effect 4
 role: Describe how work executes, including failures, dependencies, and resources.
 principles:
+  - id: specifications
+    reason: Operation types, Schema declarations and tool definitions can be read independently of handlers and providers.
   - id: valid-states
     reason: Typed failure and context channels make more than the happy path visible.
   - id: explicit-behavior
@@ -42,3 +44,9 @@ catalog:
 Distinguish expected failures, defects, interruption, and uncertain write outcomes. Bound attempts, deadlines, concurrency, queues, and payloads. The workflow model owns recovery after an operation ends; local retries must respect broader budgets.
 
 Use the [composition rules](/docs/concepts/application-composition) for capability/transport contracts and resource ownership. Use Effect's native backend tracing and OTLP export with [Maple Local](/docs/references/technologies/maple). Verify useful retrieval through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).
+
+## Read the agreement before running it
+
+Review arguments and all three channels of `Effect<A, E, R>` together. Keep success, expected failure and service requirements narrow. Use tagged errors and recover selectively. Preserve the remaining failures for the caller. Use Schema for errors crossing a process boundary and keep private provider details out of the encoded payload.
+
+Review [execution policies](/docs/concepts/execution-policies) when changing Layers, even when every signature stays the same. For [agent workflows](/docs/concepts/agent-workflows), declare the workflow, tools and decision schema separately from the handlers. Use Effect Cluster when the host needs persisted coordination. Ordinary Notes operations run directly in Effect.

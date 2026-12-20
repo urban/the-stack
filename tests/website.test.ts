@@ -116,6 +116,24 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
+  test("review guidance survives HTML and Markdown publication and reaches agents", () => {
+    const overview = read("llms.txt");
+    for (const [topic, terms] of [
+      ["values-and-principles", ["Separate specifications from implementations"]],
+      ["local-first-application", ["NoteId", "NoteRevision", "NoteTitle"]],
+      ["execution-policies", ["retry", "fallback", "deadline"]],
+      ["agent-workflows", ["DurableDeferred", "Effect Cluster", "reviewer"]],
+    ] as const) {
+      const article = load(read(`docs/concepts/${topic}.html`))("article").text();
+      const markdown = read(`docs/concepts/${topic}.md`);
+      for (const term of terms) {
+        expect(article).toContain(term);
+        expect(markdown).toContain(term);
+        expect(overview).toContain(term);
+      }
+    }
+  });
+
   test("readers and agents can reach the public Notes implementation", () => {
     const mono = "https://github.com/urban/the-stack-mono";
     expect(load(read("index.html"))(`main a[href="${mono}"]`).text()).toBe("The Stack Mono");

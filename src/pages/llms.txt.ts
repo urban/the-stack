@@ -33,6 +33,14 @@ Load the complete folder for the requested task. Read its SKILL.md and the targe
 
 Current standards ID ${revision}. Read the Stack changelog under References below. For updates, compare newer entries and unresolved exceptions with the project. Even with a matching ID, audit current principles, architecture, tooling, checks and dependency compatibility in scope. Without a known ID review all applicable guidance. No local record is required. Cite project evidence, risks, verification and rollback before changes. Leave installed skills alone.
 
+## Separate specifications from implementations
+
+Start each shared operation with a [reviewable specification](/docs/concepts/application-composition#write-the-specification-first). Declare branded inputs, success, reachable typed failures and required services separately from handler bodies and provider construction. Derive implementations and clients from these declarations where supported. Keep guarantees that types cannot express in executable examples. Keep private helpers simple.
+
+Require distinct [branded domain types](/docs/references/technologies/typescript#brand-domain-values) for IDs, units with different meanings and validated values. Check and decode raw data with Schema before applying the brand. Never use an assertion to manufacture a brand. In Notes, separate NoteId, NoteRevision and NoteTitle. Keep RenameInput.title editable until core validates it. Require NoteTitle at the store.
+
+For human review, show the specification before and after, link affected callers and tests, and explain what enters, leaves or persists. Include permissions, history, error payloads, telemetry and policy changes even when signatures are unchanged. Show success and failure evidence and identify high-risk implementation details that merit inspection. For private refactoring, summarize the preserved promise and its evidence.
+
 ## Architecture
 
 Start from the product requirements. Follow [the workspace decisions](/docs/concepts/local-first-application#choose-workspaces-from-requirements) for each interface, operation, provider and check. Include only responsibilities the product needs. A pure CLI or browser tool can stay in one app. Durable local records add core and db-sqlite. Browser access to Node services adds server and RPC. When server and CLI share providers, use packages/host for their Node-only configuration, SQLite and telemetry Layers.
@@ -49,6 +57,12 @@ Start from the product requirements. Follow [the workspace decisions](/docs/conc
 - Prefer state machines for coordinated backend workflows. Use typed transitions or a reducer first. Effect owns bounded execution; workflow transitions own recovery and broader deadlines. Reconcile uncertain writes before repetition. Persistence and restart ownership are additional requirements for durable work.
 - Evolve core modules into further packages for actual ownership, dependency, reuse, or verification needs. Remove displaced wiring and guidance. Use Effect-native facilities before adding dependencies.
 
+## Execution and recovery
+
+- Keep Effects lazy. Supply shared Layers once per appropriate scope. Make each attempt start fresh work. Declare total attempts, retryable tags, waits, fallback eligibility, one overall deadline, cancellation and bounded concurrency. Avoid multiplied retries and reconcile an uncertain write before replay. Test calls with controlled time. See [retry and fallback](/docs/concepts/execution-policies#separate-retry-from-fallback).
+- For outbound HTTP, check status, parse the body within the budget, decode with Schema and establish domain meaning. Recover per item only for declared cases. Preserve other failures and specify order and partial results. Restrict automatic retries to repeat-safe calls.
+- For [agent workflows](/docs/concepts/agent-workflows#persist-the-wait) that outlive the host, specify tool access separately from handlers. Use Effect Cluster and DurableDeferred for persisted human review when needed. Bind the exact proposal, reviewer, revision and expiry. Keep decision authority and tokens outside agent tools. Check restart, stale proposals, refusal, duplicate delivery and expiry. Ordinary Notes hosts need no runner.
+
 ## Development and evidence
 
 Identify existing contracts, callers, authority, host wiring, and required evidence before a change. Preserve behavior and data through runnable slices. A contract change requires affected-consumer checks.
@@ -59,7 +73,7 @@ All Stack applications use the default pnpm catalog for exact external pins, cat
 
 Use the Effect UI workbench to reproduce and review UI changes. Share the case URL, steps, expected behavior, and verification evidence. [Notes workbench example](/docs/concepts/effect-ui-integration#set-up-a-workbench) · [Handoff and verification](/docs/concepts/effect-ui-integration#hand-off-and-verify-workbench-changes)
 
-Use Vitest and Effect-aware helpers. Use Story for transitions, Scene for rendered interactions, Play for composed runtime behavior, and Playwright-backed browser checks for browser guarantees. Keep real SQLite and process evidence alongside controlled consumer tests. Use schema-derived Arbitrary for useful invariant checks. Evaluate probabilistic providers against explicit quality cases.
+Check exact public types and reject raw or mismatched brands. Use Vitest and Effect-aware helpers. Use Story for transitions, Scene for rendered interactions, Play for composed runtime behavior, and Playwright-backed browser checks for browser guarantees. Keep real SQLite and process evidence alongside controlled consumer tests. Use schema-derived Arbitrary for useful invariant checks. Evaluate probabilistic providers against explicit quality cases.
 
 Instrument backend operations and failures with Effect spans. Each Node host owns scoped OTLP trace export and shutdown flush. Use Maple Local and give people and agents access to the same evidence through its dashboard and structured queries. Scope access and retention, exclude secrets, and verify retrieval on a real operation and expected failure.
 

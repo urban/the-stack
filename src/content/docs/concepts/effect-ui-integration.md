@@ -33,6 +33,8 @@ A note editor illustrates the interaction:
 | Saving                | Revision conflict               | Editing/conflict; preserve the draft and offer authoritative state. |
 | Saving                | Outcome uncertain               | Reconciling; inspect acceptance before another write.               |
 
+Review the Model, Messages and Command schemas as the interaction specification before the update and view functions. A draft title is a string. The rename Command accepts `RenameInput`, and success carries a validated `Note`. Map `RevisionConflict` to draft recovery and a lost RPC reply to uncertainty. Show the user what can safely happen next.
+
 A late completion for another note or revision cannot mutate the current draft. The domain operation owns validity and acceptance. A backend state machine can own longer coordination behind the same supported capability; its private states do not become competing UI authority.
 
 ## Own identity and lifetime
@@ -67,10 +69,11 @@ DevToolsVite.plugin({
 });
 ```
 
-`DevToolsVite` comes from `@effect/ui-devtools/node`. Put `*.cases.ts` files next to the components they exercise and export named cases with `Case.make` from `effect/ui/testing`. For example, [the Notes workbench cases](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) include this setup to start the real Notes editor with Roadmap selected. [Case API reference](https://effect.website/docs/v4/api/effect/ui/testing/Case)
+`DevToolsVite` comes from `@effect/ui-devtools/node`. Put `*.cases.ts` files next to the components they exercise and export named cases with `Case.make` from `effect/ui/testing`. Use `Schema` from `effect` and `Note` from `@repo/core/contract` to decode a fixture with the same checks as stored data. For example, [the Notes workbench cases](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) include this setup to start the real Notes editor with Roadmap selected. [Case API reference](https://effect.website/docs/v4/api/effect/ui/testing/Case)
 
 ```ts
-const roadmap = { id: "roadmap", title: "Roadmap", revision: 1 };
+const decodeNote = Schema.decodeSync(Note);
+const roadmap = decodeNote({ id: "roadmap", title: "Roadmap", revision: 1 });
 
 export const notesCases = Case.make(NotesApp, {
   editing: {

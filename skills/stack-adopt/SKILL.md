@@ -15,6 +15,14 @@ Inspect Git status, local customizations, workspaces, manifests, lockfiles, runt
 
 Classify differences as required changes, deliberate exceptions or optional improvements. Use strict TypeScript, Effect, pnpm workspaces and the documented checks as the baseline. Select additional tools by responsibility. Preserve unrelated applications, websites and published interfaces. A missing web host, database or extra package alone is not a defect. Explain how each proposed change addresses a requirement or observed gap. Keep optional improvements separate.
 
+## Separate specifications from implementations
+
+Compare the specification before and after each migration step. Recover the existing inputs, outcomes, typed failures, required services, permissions and data disclosures from callers, storage and tests. Plan one complete path through the new contract. Preserve existing wire and stored values where valid and flag any newly rejected values before rollout. Show a success and a failure to run on both paths after approval.
+
+- Require branded domain types for distinct IDs, units and validated values. Decode unknown values with Schema. Reject casts that manufacture a brand or hide a failure. In Notes require `NoteId`, `NoteRevision` and `NoteTitle` at the store. Keep drafts as strings until core validates them. Check both incompatible assignments and invalid runtime input.
+- Check [execution policies](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies.md) even with unchanged types. Keep Effects lazy and shared clients scoped. Specify retryable failures, total attempts, delay, deadline, fallback eligibility, cancellation and bounded concurrency. For HTTP distinguish status, body parsing and Schema errors. State which per-item failures preserve partial results. A lost reply after commit requires reconciliation before replay.
+- For [durable agent workflows](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows.md), expose narrow tools over Effect Cluster when persistence is required. Bind a human decision to the exact proposal, reviewer, revision and expiry with `DurableDeferred`. Keep completion tokens and decision authority outside agent tools. Include restart, decline, expiry, duplicate and stale-decision cases. Ordinary Notes hosts need no runner.
+
 ## Compare applicable standards
 
 Use the site's pnpm, Changesets, SQLite and local-first references. Use [The Stack Mono](https://github.com/urban/the-stack-mono) as an optional example of the Notes layout. No Mono checkout is required. During assessment inspect code and test coverage only. Run checks for approved steps during verification.
@@ -40,4 +48,4 @@ Keep the plan in the conversation. If the project already meets the requested ba
 1. Record the existing baseline after approval. Protect uncommitted work and use disposable data for migration checks. Never reset the user's checkout.
 2. Apply one approved step at a time. Keep affected entry points runnable. Merge configuration and preserve local rules, hooks and exclusions. Replace displaced paths only after verifying callers. Do not turn migration into a general upgrade or feature rewrite.
 3. Check affected contracts, data, error behavior and runtime wiring. For tool changes verify a frozen install, actual compiler coverage, one rejected mistake and its valid correction. Run the target's full check for shared changes and before handoff. Inspect automatic edits and stop on unexplained regressions.
-4. Report the reviewed ID, changes, evidence, unresolved gaps, exceptions and the next viable step. Distinguish pre-existing failures from untested behavior. Never claim full alignment after a partial migration.
+4. Lead with the preserved or changed specification and link affected callers, tests and remaining implementation risks. Report the reviewed ID, changes, evidence, unresolved gaps, exceptions and the next viable step. Distinguish pre-existing failures from untested behavior. Never claim full alignment after a partial migration.

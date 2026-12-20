@@ -37,6 +37,25 @@ test("the published task links point to standalone skill entrypoints", () => {
   }
 });
 
+test("each standalone skill carries the specification review into its own task", () => {
+  for (const [name, focus] of [
+    ["stack-setup", "Propose the specification"],
+    ["stack-adopt", "Compare the specification before and after"],
+    ["stack-update", "Audit the specification"],
+  ] as const) {
+    const source = readFileSync(`skills/${name}/SKILL.md`, "utf8");
+    expect(source).toContain("Separate specifications from implementations");
+    expect(source).toContain(focus);
+    for (const term of ["NoteId", "NoteRevision", "NoteTitle", "lost reply", "DurableDeferred"]) {
+      expect(source, name).toContain(term);
+    }
+    for (const topic of ["execution-policies", "agent-workflows"]) {
+      expect(source).toContain(`https://the-stack.urbanfaubion.com/docs/concepts/${topic}.md`);
+      expect(read(`docs/concepts/${topic}.md`)).toMatch(/^# /);
+    }
+  }
+});
+
 test("a standalone destination check preserves agent files and rejects links and partial setups", ({
   onTestFinished,
 }) => {

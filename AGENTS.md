@@ -4,6 +4,10 @@ This repository builds a static documentation site and distributes three standal
 skills. Use the root pnpm package for development. The application layouts described in the
 guide are examples for readers. Keep the site build and skills independent of sibling checkouts.
 
+## Keep specifications reviewable
+
+Separate specifications from implementations in guidance, examples and skill instructions. Start with the public declarations, branded values, typed failures, required services and behavioral examples. For a change, show the before and after, affected readers and callers, data retained or disclosed, execution policy and checks. Highlight any implementation risks that require human review. Keep optional agent workflows independent of the static site's runtime.
+
 ## Edit the source
 
 - Edit articles in `src/content/docs/`. Keep technology metadata and catalog membership in

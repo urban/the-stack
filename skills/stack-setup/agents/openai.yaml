@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Setup"
-  short_description: "Build and verify a new application with The Stack"
+  short_description: "Build a verified app from reviewable Effect specifications"
 policy:
   allow_implicit_invocation: false

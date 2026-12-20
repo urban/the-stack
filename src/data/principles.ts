@@ -1,4 +1,5 @@
 export const principles = {
+  specifications: "Separate specifications from implementations",
   "preserve-the-ability-to-change": "Preserve the ability to change",
   contracts: "Program against contracts and compose implementations",
   "valid-states": "Make illegal states unrepresentable",

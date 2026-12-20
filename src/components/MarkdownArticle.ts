@@ -77,6 +77,8 @@ export const prepareMarkdownArticle = async (
           const colors = await codeToTokens(block.value, {
             lang: isBundledLanguage(language) ? language : "text",
             theme: "github-dark",
+            // The theme's default comment grey has only 3:1 contrast on its background.
+            colorReplacements: { "#6a737d": "#a0a9b2" },
           });
           return [block, colors] as const;
         }),

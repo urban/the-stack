@@ -7,6 +7,17 @@ order: 4
 
 Make the architecture observable and enforceable. Contracts explain supported behavior, import checks protect boundaries, tests verify outcomes, and traces expose executed work. Keep focused feedback close to the capability and run the full gate before commits and handoffs.
 
+## Review the change with an agent
+
+Start with a short comparison of the [specification](/docs/concepts/values-and-principles#specifications) before and after the change. Link the source declarations and tests. For a private refactor, identify the preserved promise and its regression check.
+
+1. **What can callers do?** Show who is authorized, the branded inputs, success, reachable errors, required services and affected interfaces.
+2. **What can survive or leave?** Review storage, migrations, retained history, responses, error fields, tool outputs and trace attributes. Explain any new disclosure.
+3. **What can happen more than once?** Identify changes to provider selection, deadlines, retries, concurrency, fallback or approval, even with identical types.
+4. **What proves it?** Show one accepted case and one failure with observable results. Name any remaining uncertainty. Have a person choose a difficult case and inspect the code behind high-impact guarantees.
+
+For example, an agent suggests retrying every failed Notes request. The RPC declarations are unchanged. The server gives each create a fresh ID. A lost reply followed by a replay can save two notes. Keep that write out of the retry policy and [test the lost reply](/docs/concepts/local-first-application#review-a-lost-reply).
+
 ## Choose the check that matches the failure
 
 | Check                                     | Useful for                                                                                      |
@@ -34,6 +45,8 @@ Exercise difficult boundaries deliberately:
 - Hold a result, change the selected note, then deliver it. The new draft stays unchanged.
 - Accept a write but withhold acknowledgment. Expire the response deadline and verify reconciliation rather than blind repetition.
 - Block release, request cancellation, and attempt replacement. The new owner waits for completed cleanup.
+
+Check exact public success, error and required service types. Prove that raw strings and mismatched brands cannot reach a store that expects a validated title. Pair this with invalid input at runtime. See [Mono's specification tests](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.test.ts). Exercise [execution policies](/docs/concepts/execution-policies) with controlled time and [durable decisions](/docs/concepts/agent-workflows#verify-restart-and-replay) with a fresh runner.
 
 A shared contract change needs affected-consumer checks. A private provider change can use focused verification during iteration while retaining the full gate at handoff.
 
@@ -77,6 +90,7 @@ Reject forbidden imports, including those reached through relative paths, re-exp
 - Browser-consumed protocol exports cannot load platform code or initialize live providers.
 - Consumers use supported contracts and exports; only designated hosts select concrete providers.
 - Contract and testing entries remain safe independently of provider initialization.
+- A fixture or demo cannot reach a live side effect. Test the consumer with a controlled provider and verify the real provider separately.
 
 Prove both sides: representative forbidden arrangements fail and supported arrangements pass. An installed checker is not evidence that a rule runs. Keep exceptions narrow and justified. The reference extends the Cloudflare Oxlint configuration and recommended Effect preset with explicit error rules. Check the [lint policy](/docs/references/technologies/anti-slop) before replacing any local rules.
 

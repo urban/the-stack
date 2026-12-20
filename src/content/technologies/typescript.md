@@ -3,6 +3,8 @@ name: TypeScript
 target: TypeScript 7
 role: Describe valid data and contracts with strict static types.
 principles:
+  - id: specifications
+    reason: Branded inputs and explicit public signatures show reviewers precisely which values each operation accepts.
   - id: valid-states
     reason: Unions make alternatives explicit rather than permitting contradictory flags.
   - id: early-feedback
@@ -33,3 +35,24 @@ catalog:
 **Required:** strict TypeScript for application code, tests, and tooling. Use precise inputs, discriminated unions, and exhaustive transitions. Derive boundary types from Effect Schema and decode untrusted values at runtime. Keep provider types behind implementations.
 
 Use TSRS for full-program checking and the supported Effect tooling for editor feedback. Transpilation is not a type-checking gate. Runtime and integration tests establish guarantees types cannot prove. The [architecture](/docs/concepts/application-composition) assigns those guarantees to their owners.
+
+## Brand domain values
+
+**Require distinct brands for domain identifiers, units that must stay separate and values whose validity the next layer relies on.** This prevents an agent from accidentally wiring together two strings or numbers with different meanings. Keep a draft as plain text while the user edits it. Only the rule that establishes validity can produce the accepted value.
+
+Use `Schema` from `effect` to define each value once.
+
+```ts
+const NoteId = Schema.NonEmptyString.pipe(Schema.brand("NoteId"));
+const NoteRevision = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("NoteRevision"));
+const NoteTitle = Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, 120)).pipe(
+  Schema.brand("NoteTitle"),
+);
+
+type NoteId = typeof NoteId.Type;
+type NoteTitle = typeof NoteTitle.Type;
+```
+
+Use [Schema.brand](https://effect.website/docs/v4/api/effect/Schema#brand) to distinguish types. The checks before the brand enforce the runtime rules. Decode untrusted inputs at the CLI, RPC, file or provider boundary. Construct known values through the schema. Never cast a primitive to a brand. A branded ID still needs an ownership or permission check where access is restricted.
+
+In [Mono](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.ts), core trims the draft, checks it with `Schema.is(NoteTitle)` and returns `InvalidTitle` on failure. The store accepts a `NoteTitle`. An ID and a title both encode as strings, but passing one in place of the other fails type checking. Keep the brand through the operation and provider. Revalidate decoded rows. Test invalid raw data and incompatible assignments independently. Mono also gives each schema-backed error class a unique type brand so an object with matching fields cannot silently stand in for the class.

@@ -1,6 +1,6 @@
 ---
 title: Values and principles
-description: Preserve the ability to change through explicit contracts, ownership, and fast feedback.
+description: Separate specifications from implementations so people can review the system as it changes.
 section: Concepts
 order: 0
 ---
@@ -13,6 +13,18 @@ The Stack aims for software people and agents can understand, change, and verify
 | Confidence        | State guarantees and verify them through supported boundaries.  |
 | Fast feedback     | Return actionable evidence while a change is still local.       |
 | Simplicity        | Give each responsibility one model and one authoritative owner. |
+
+::Anchor{id="specifications"}
+
+## Separate specifications from implementations
+
+When an agent writes a feature, a person should be able to review what will change without tracing every line of code. Start with the **specification**. Read the operation's inputs, success value, expected failures and required services. Then check who may call it, which records it changes, what leaves the system and what a caller may safely do after a failure.
+
+Keep that agreement in [independently readable declarations and examples](/docs/concepts/application-composition#write-the-specification-first). A schema shows a note's current title. The database schema reveals that history retains each previous title. A conflict response can disclose the current title even when the write fails. Each is a decision a reviewer should be able to find.
+
+Ask the agent to show the [before and after](/docs/concepts/automated-checks#review-the-change-with-an-agent) and the checks that establish each promise. Spend implementation review where mistakes are costly or the evidence is incomplete, especially around permissions, data loss, transaction boundaries and replay. An unchanged signature can hide a new retry policy.
+
+[Adam Rankin's account of reviewing Warp changes](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=520s) informed this emphasis on system boundaries and database schemas.
 
 ## Preserve the ability to change
 
@@ -47,7 +59,7 @@ The [architecture](/docs/concepts/application-composition) assigns decisions, st
 
 ## Make illegal states unrepresentable
 
-Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
+Use [branded domain types](/docs/references/technologies/typescript#brand-domain-values) for identities and validated values. Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
 
 ::Anchor{id="early-feedback"}
 ::Anchor{id="trustworthy-system"}

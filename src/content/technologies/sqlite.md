@@ -2,6 +2,8 @@
 name: SQLite through Effect SQL
 role: Persist local application data behind Effect service contracts.
 principles:
+  - id: specifications
+    reason: Review migrations alongside operations to see which data persists, including history and deleted records.
   - id: contracts
     reason: Domain operations request storage guarantees without importing a driver.
   - id: explicit-behavior
@@ -28,6 +30,8 @@ catalog:
 ---
 
 **Default for local persistence:** SQLite through Effect SQL. Use the Node adapter in the local server/CLI; the browser consumes RPC. The provider owns migrations, parameterized queries, row decoding, transactions, and storage guarantees. Core operations own validity and acceptance.
+
+Inspect the schema and retention of every affected table during review. Decode stored rows through the domain schemas, including their [brands](/docs/references/technologies/typescript#brand-domain-values). In Notes, history retains the title even after a later rename.
 
 The host chooses the path, scopes the client, and completes migrations before accepting operations. Keep transactions short and blocking database work out of the browser event loop. Verify migration failure, rollback, reopen persistence, contention, and cleanup with temporary file-backed databases.
 

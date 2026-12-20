@@ -8,6 +8,8 @@ const selected = [
   "/docs/skills",
   "/docs/concepts/application-composition",
   "/docs/concepts/local-first-application",
+  "/docs/concepts/execution-policies",
+  "/docs/concepts/agent-workflows",
   "/docs/references/technologies",
   "/docs/references/technologies/effect",
   "/docs/references/technologies/sqlite",

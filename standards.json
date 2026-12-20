@@ -77,5 +77,27 @@
       "/docs/skills": "bcd51db3c2932fa89378a7b286aa1a0b5a0f4a8cba5a378bf62d01a4bf9d91f0",
       "/llms.txt": "6308219c48f075d96c4e04263530e76a51fcdc74c0a59173f92a978b31739d4a"
     }
+  },
+  {
+    "id": "7fa466c3180192db",
+    "changes": {
+      "/docs/concepts/agent-workflows": "fed9dfd04292512fc6ca57cae1bf20ff4d6560f72e6351e12fa409bf1107e395",
+      "/docs/concepts/application-composition": "452ef2c2e9a766014fe1a1379a1f92b6d4c960d4835573331c03ad945cb037e8",
+      "/docs/concepts/automated-checks": "5f9757318ce404d5cc5c51fe9c7aa8b6829d6d2b21c2a82200995ab6ff324e79",
+      "/docs/concepts/effect-ui-integration": "0e4ede2efa65c954a3f08a9263e9db76d5e8b58cc9e5f4178a2a019072516528",
+      "/docs/concepts/execution-policies": "c63c7a4ca036e4b01c850922f8fa255fa63715e85d8ca20e4ecff5e2f022621a",
+      "/docs/concepts/local-first-application": "10d73ece68213bc4f36764e15acf5d95fd25694b5abac2208edd4bfb0461f297",
+      "/docs/concepts/values-and-principles": "a38bf0bc5f71c910a884179f02b3ec891c35a7408d6926c4eee230057419b378",
+      "/docs/introduction": "927eda83194532f564f84da9eb264d9a906211c9f36170a05472d2e4dc3ea577",
+      "/docs/references/changelog": "63095daf27df6492c7c9fb300a0b3f061ebccc1c7c48a8fe7e7da3030cb1b69e",
+      "/docs/references/glossary": "b295887b4e5ebce21732904f2a9a6a60bf63b624b50fb3208e9b97b8d8489d66",
+      "/docs/references/technologies/effect": "210e3f07bab769ef6f71f1a1d42f811f455bed304fa810394dd9b3f4bd904fb7",
+      "/docs/references/technologies/effect-tsgo": "4f6b6334a603234fdfa6974d22d92b5916f3aac5e87ed1d9c21c8a935222da7c",
+      "/docs/references/technologies/sqlite": "34777952f2f93fb33021d232b67a859ae3f876b7650aed69089af4cba355256f",
+      "/docs/references/technologies/state-machines": "58cca7ad4b1ca7ac1fb2e14d3836bb7caa7b3038aaaab1650f83226955e160f8",
+      "/docs/references/technologies/typescript": "c9aaf0b879b102f676fe85bc141f855b8033f75f68086690b80d5f5531c349f4",
+      "/docs/skills": "deefd466ec54f9f65e26fc454416be3e1f8579f1c5fcc62b5decb96890c0cd7b",
+      "/llms.txt": "908ec12c9f997db0b50b8f4f288210ef7b1ddaa5ac0862d21ec8ed705508f623"
+    }
   }
 ]

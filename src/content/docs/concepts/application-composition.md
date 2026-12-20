@@ -20,6 +20,19 @@ Build the application around capability contracts. Domain operations compose pur
 
 :::
 
+## Write the specification first
+
+Give a shared capability a declaration a reviewer can read without opening an implementation. In [Mono's contract module](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.ts), `NotesOperations` describes the application operations. `NotesStore` describes the smaller agreement the storage provider must fulfill. The [operation bodies](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts) use those signatures directly.
+
+| Read                               | Ask                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| Arguments and branded schemas      | Which values have already been checked? Which are still drafts?                            |
+| `Effect<A, E, R>`                  | What does success mean? Which failures can the caller handle? Which services does it need? |
+| Storage and transport declarations | What persists, who sees it, and what can leave through errors, history or telemetry?       |
+| Execution policy and examples      | When is the change accepted? Can it run twice? What happens if it stops halfway?           |
+
+Put declarations in a small, safe module beside the operations. Keep provider construction, transport handlers and implementation imports out of it. Use its types in implementations and derive wire types from schemas. Keep examples for ordering, acceptance and recovery beside the responsible tests. A private helper can keep its inferred type. Avoid maintaining another copy of the contract in prose.
+
 ## Give each responsibility one owner
 
 | Owner            | Responsibility                                                                           |
@@ -35,7 +48,7 @@ A service encapsulates a meaningful operational capability. Keep helpers as func
 
 Use typed transitions or a reducer for coordinated backend lifecycles; add a modeling library only when needed. States represent distinctions that change permitted behavior. Hierarchy shares meaningful policy. Simple sequential work stays in Effect.
 
-Effect may retry the same repeat-safe operation within declared failure, delay, attempt, and deadline limits. The workflow model decides subsequent recovery. New invocations must respect broader deadlines and budgets. Reconcile uncertain writes before repetition, and remove displaced control loops when a state model takes ownership.
+Effect may retry the same repeat-safe operation within declared failure, delay, attempt, and deadline limits. The workflow model decides subsequent recovery. New invocations must respect broader deadlines and budgets. Reconcile uncertain writes before repetition, and remove displaced control loops when a state model takes ownership. Specify [retry, deadline and partial failure behavior](/docs/concepts/execution-policies) explicitly. For work that must survive a restart, see [Agent workflows](/docs/concepts/agent-workflows).
 
 ## Name each domain operation
 
@@ -55,11 +68,13 @@ Keep capability contracts beside their operations. Export browser-safe RPC decla
 
 Derive clients, validation, handler requirements, and API references from transport schemas where Effect supports it. Adapters authenticate callers, establish caller context, translate outcomes, and invoke shared operations. Domain authorization remains in the operation; internal reachability grants no permission by itself. Generated types do not update deployed clients.
 
+Choose the audience for each operation. An internal RPC, a public HTTP endpoint and an agent tool may share an operation while exposing different fields and permissions. Opt in to each exposure and review failure payloads too. For a large API, measure browser imports and cold starts before splitting clients or deferring route loading.
+
 A local CLI can invoke core directly. A remote CLI uses the public HTTP client. HTTP and RPC handlers can share a host; a protocol does not require its own process or deployment.
 
 ## Supply providers and own their lifetimes
 
-Effect Layers construct services within a host-chosen scope. A Layer does not imply application lifetime.
+Effect Layers construct services within a host-chosen scope. Build shared clients once per intended scope. Apply common configuration there and select operation-specific policies such as read retries separately. During adoption, move one end-to-end action behind its contract and bridge legacy callers at the edge. Providing a live dependency at each use hides that choice from the host.
 
 | Scope              | Examples                                            | Release owner                    |
 | ------------------ | --------------------------------------------------- | -------------------------------- |

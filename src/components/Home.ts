@@ -33,7 +33,7 @@ const workflowSteps = (h: Html.H<never>) => [
   {
     title: "Build and iterate.",
     description: h.p(
-      "Build features with your agent, check its work against the ",
+      "Review the specification with your agent, compare it with the ",
       h.a.attr("href", "/docs/concepts/local-first-application").children("reference design"),
       ", and review standards and dependencies with the ",
       h.a.attr("href", "/docs/skills#update-a-stack-project").children("update skill"),
@@ -81,7 +81,7 @@ export const Home = (h: Html.H<never>) =>
             h.p
               .class(styles["home-copy"])
               .children(
-                "The Stack is an architecture guide for building with TypeScript, Effect, and coding agents. Build from parts you can combine, swap, and test independently. Explore ",
+                "The Stack is an architecture guide for building with TypeScript, Effect, and coding agents. Review what each part accepts, returns, and stores before reading its implementation. Explore ",
                 h.a
                   .attr("href", "https://github.com/urban/the-stack-mono")
                   .children("The Stack Mono"),
@@ -107,7 +107,7 @@ export const Home = (h: Html.H<never>) =>
           h.code(
             "Read ",
             h.a.attr("href", agentGuide).children(agentGuide),
-            " and review this project. Suggest one small change that follows The Stack and show me how to test it.",
+            " and trace one operation. Show me its specification, what it stores or exposes, and a test for what happens when it fails. Leave the project unchanged.",
           ),
         ),
       h.section

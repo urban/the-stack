@@ -7,7 +7,7 @@ order: 2
 
 Use one notes application to understand the Stack: an Effect UI browser app communicates with a local Node server over internal RPC, while a CLI invokes the same core operations. SQLite persists the data. Separate web and server workspaces can form one local application with one browser-facing origin.
 
-Run [The Stack Mono](https://github.com/urban/the-stack-mono) alongside this guide. Start with the [core operations](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts), then follow a rename through the [SQLite adapter](https://github.com/urban/the-stack-mono/blob/main/packages/db-sqlite/src/notes.ts) to see where the revision check happens.
+Run [The Stack Mono](https://github.com/urban/the-stack-mono) alongside this guide. Start with the [specification](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.ts) and [core operations](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts), then follow a rename through the [SQLite adapter](https://github.com/urban/the-stack-mono/blob/main/packages/db-sqlite/src/notes.ts) to see where the revision check happens.
 
 ## Use the standard layout
 
@@ -111,6 +111,12 @@ Start the demonstration with create, list, and rename. A rename takes note ident
 
 ## Implement the notes contract
 
+Separate the specification from the implementation. In `packages/core/src/contract.ts`, declare the operation signatures, service and schemas. The [implementation](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts) and [RPC declarations](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/protocol/rpc.ts) use those definitions.
+
+- `NoteId` is a nonempty string and `NoteRevision` a positive safe integer. Decode them at CLI, RPC and storage boundaries.
+- `RenameInput.title` is editable text. Core trims and validates it. Only a branded `NoteTitle` can enter the store or appear in an accepted `Note`. See [how the brands work](/docs/references/technologies/typescript#brand-domain-values).
+- Review who can see `RevisionConflict.current` and the title retained in each event. Revisit both before sharing the local application with other people or an agent.
+
 Export separate named Effect operations `createNote`, `listNotes` and `renameNote` from core. Both CLI and RPC call these operations. Core requests `NotesStore` through its contract. Keep the following rules for equivalent notes requirements.
 
 Follow [the named operation rule](/docs/concepts/application-composition#name-each-domain-operation) through core, separate store methods and internal RPC declarations. Check each CLI command and RPC handler against the same core Effect. Each RPC error schema should describe only the failures that can reach that caller.
@@ -130,18 +136,31 @@ Keep validation in core. The store accepts validated titles and has no title val
 
 **Only when delete is requested**, extend Mono with `deleteNote` and a deletion event. Check the expected revision, remove the active note and append one event with the same ID, next revision, last normalized title and `kind` of `delete` atomically. Preserve earlier events, including after restart. Add the kind column through a new migration for existing schemas, leaving unknown historical kinds null. Record create and rename kinds on new writes. Apply the same conflict and rollback guarantees.
 
-Mono's core creation operation delegates title validation to `titleValue` and returns the provider's accepted note, including its revision.
+Read the creation signature in `NotesOperations` first. The caller supplies a note ID and raw text. A successful call returns an accepted note. Both the caller context and the storage service must be present.
 
 ```ts
-export const createNote = (id: string, input: string) =>
-  Effect.gen(function* () {
+interface NotesOperations {
+  // Creation excerpt. The full interface also declares listNotes and renameNote.
+  readonly createNote: (
+    id: NoteId,
+    input: string,
+  ) => Effect.Effect<Note, InvalidTitle | StorageFailure, Caller | NotesStore>;
+}
+```
+
+The implementation uses that signature directly. `Effect.fn` names the operation for tracing. The body delegates title validation to `titleValue` and returns the provider's accepted note, including its revision.
+
+```ts
+export const createNote: NotesOperations["createNote"] = Effect.fn("notes.create")(
+  function* (id, input) {
     const caller = yield* Caller;
     yield* Effect.annotateCurrentSpan("caller.source", caller.source);
     const title = yield* titleValue(input);
     const store = yield* NotesStore;
 
     return yield* store.create(id, title);
-  }).pipe(Effect.withSpan("notes.create"));
+  },
+);
 ```
 
 The [server handler](https://github.com/urban/the-stack-mono/blob/main/apps/server/src/server.ts) maps the operation's outcomes to RPC. The [CLI](https://github.com/urban/the-stack-mono/blob/main/apps/cli/src/main.ts) maps the same outcomes to stdout, stderr, and exit status. Neither implements another copy of note validity or storage logic. Public HTTP, if later needed, exposes selected operations through a separate versioned protocol.
@@ -171,6 +190,12 @@ An editor owns its draft. The operation owns acceptance. Carry note identity and
 
 A conflict returns the editor to a state where the user can inspect the authoritative note and resolve the change. If acknowledgment is lost, expose uncertainty and reconcile before repetition. Closing the editor cannot establish rollback. Operations that require safe replay must add an operation identity and persist deduplication/reconciliation facts atomically; a revision check alone does not provide that guarantee.
 
+## Review a lost reply
+
+The browser sends a title. The server assigns a fresh ID, commits the note with its event and sends a reply. If the connection drops after commit, the browser cannot infer whether the write succeeded. A second create can produce a second note even though the types are unchanged.
+
+The [RPC test](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts) discards a real reply after acceptance and checks that one request produced one stored note. The [UI test](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.test.ts) checks that another submit stays blocked until refresh. Let the user inspect the result. Matching titles alone cannot identify a particular request.
+
 ## Replace a provider through the same contract
 
 Supply a controlled NotesStore implementation for consumer tests and a SQLite implementation for production. Both use the same supported agreement. A future provider must establish the required acceptance, ordering, failure, and cleanup behavior; compatible signatures alone are insufficient. If guarantees change, revise the contract with its consumers and plan data migration separately.
@@ -196,6 +221,6 @@ Use [Mono's verification instructions](https://github.com/urban/the-stack-mono#v
 - Retrieve an operation and expected failure through Effect/OTLP telemetry and Maple Local.
 - Reject representative type and Effect errors through the root lint command and accept their corrected forms.
 
-Public HTTP, MCP, Python model integration, synchronization, cloud deployment, durable jobs, and generalized worker pools are extensions. A Python model provider would own subprocess messages and cleanup independently of persistence. A durable workflow additionally needs persisted progress and restart/reconciliation ownership.
+Public HTTP, MCP, Python model integration, synchronization, cloud deployment, durable jobs, and generalized worker pools are extensions. A Python model provider would own subprocess messages and cleanup independently of persistence. Mono includes a separate [Cluster approval example](/docs/concepts/agent-workflows) with its own SQLite file. The ordinary Notes hosts do not start a runner.
 
 Use [Effect UI](/docs/concepts/effect-ui-integration) for the interaction model and [Checks and feedback](/docs/concepts/automated-checks) for verification. Evaluate architectural changes by understanding, actual reuse, provider replacement, and time to equivalent confidence, including diagnosis and integration costs.

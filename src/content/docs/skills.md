@@ -13,6 +13,12 @@ Choose the task that matches your project. For everyday feature work, give your 
 | Bring an existing project into line with The Stack | [stack-adopt](#adopt-the-stack)         | Review a staged migration plan.   |
 | Review standards or upgrade dependencies           | [stack-update](#update-a-stack-project) | Review drift and compatibility.   |
 
+## Review the specification first
+
+All three skills [separate specifications from implementations](/docs/concepts/values-and-principles#specifications). Setup proposes the agreement and examples. Adoption compares the old and new behavior for each step. Update looks for drift, including a change in provider policy with identical signatures.
+
+Expect the agent to identify branded values, callers, permissions, retained data and failure behavior. For example, ask what happens if a create succeeds but its reply is lost. A useful answer identifies the affected operation, whether replay is safe and the check that proves it. Use the [same review questions](/docs/concepts/automated-checks#review-the-change-with-an-agent) during everyday feature work.
+
 ## Load a skill
 
 Pick a commit containing the [skill you want](https://github.com/urban/the-stack/tree/main/skills). From outside your target project, replace `COMMIT_SHA` with its full commit ID. Use a fresh directory so you can review the files before running them.

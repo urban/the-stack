@@ -4,7 +4,7 @@ The Stack is a guide to building **local-first TypeScript apps with Effect**. It
 three skills that help coding agents build a new app, migrate an existing one, or review
 changes to the architecture and dependencies.
 
-Use it when you want your app's rules to stay consistent as you add features. The guide
+**Separate specifications from implementations.** Start a review with what each operation accepts, returns, stores and exposes. Compare the behavior before and after an agent's change. The guide
 shows where to put each rule, how to share it across interfaces, and how to test it
 when something goes wrong.
 
@@ -22,13 +22,15 @@ For a first pass, open your project in a coding agent and give it this prompt. N
 is required.
 
 > Read https://the-stack.urbanfaubion.com/llms.txt and this project's instructions.
-> Trace one user action from input to result. Where is the rule enforced? What happens if
-> the operation fails? Show me the relevant files, one improvement, and a test that would
+> Show me one operation's specification and its branded inputs, outputs and failures.
+> What persists if the operation succeeds but the caller loses the reply? Show me the relevant files, one improvement, and a test that would
 > prove it works. Leave the project unchanged.
 
 The [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) links to Markdown versions
 of every article. You can also use **View as Markdown** or **Copy as Markdown** on a docs
 page to share just that topic.
+
+Read [Execution policies](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies) for retries, deadlines and partial results. [Agent workflows](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows) shows how an agent can request human approval and resume after a restart.
 
 ## Choose a skill
 
