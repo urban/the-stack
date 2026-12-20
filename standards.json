@@ -99,5 +99,23 @@
       "/docs/skills": "deefd466ec54f9f65e26fc454416be3e1f8579f1c5fcc62b5decb96890c0cd7b",
       "/llms.txt": "908ec12c9f997db0b50b8f4f288210ef7b1ddaa5ac0862d21ec8ed705508f623"
     }
+  },
+  {
+    "id": "ad06258e1878c504",
+    "changes": {
+      "/docs/concepts/agent-workflows": "2f21ae7baaaa028643f06a267942ac4d6a3caa2a7ebd6c20e697c8fc285f95fa",
+      "/docs/concepts/application-composition": "13cee481c0e07b96fe86f636cbd9646ea3743c33aed8cea9cf6edc71d2793d01",
+      "/docs/concepts/automated-checks": "ba2eeb638b5f44a04519d068706f158bed83866ad7db0a34fb66431c7e6d01f1",
+      "/docs/concepts/effect-ui-integration": "db50daf1277162512c3ffc391dcdebf2b6fda3f17627c7c221247406facb2734",
+      "/docs/concepts/execution-policies": "c1785e86ca48a2f30905ae210d4292004f275e3070d19e5e31ed81554687598f",
+      "/docs/concepts/local-first-application": "965e7633f6b6caf157aa972975d2377fe79c575ffd83b78198125cd1fe6389ae",
+      "/docs/concepts/values-and-principles": "fecefdb5cc04e831309596f99be04129cbad2c3cdc65fe409df0ade950aa706e",
+      "/docs/references/technologies/lefthook": "f1c54d02acd982aa7711a031083ac7e64c214e951dd5ed52d68b4a7f9cfc6c14",
+      "/docs/references/technologies/sqlite": "09234d30a3e686a21cc38f5b402e663ec090daeb36c73ac6fc51d03819ce0eb3",
+      "/docs/references/technologies/state-machines": "a89420cd864ecc0edd873475b9832c33929a2121803b454bfba659427b789a98",
+      "/docs/references/technologies/typescript": "e6572cd7db96676bf0e9c057e38faa2fdd3737e0e70576f4501acda8dc4dd3c6",
+      "/docs/skills": "edf2ac6933f88fa94267380aafa61f06bda812385d67bd6fd609e69def1df678",
+      "/llms.txt": "96e625f060f2391ad6237d10c9754fc7b118bf1cc0f00fb3308ff83c61d86eda"
+    }
   }
 ]

@@ -28,6 +28,8 @@ catalog:
   role: "Run pnpm check before commits: automatic repairs, strict type checks, and tests."
 ---
 
-**Required:** install a version-controlled pre-commit hook that runs the full root `pnpm check`. CI runs the same gate. Focused tasks support iteration; commits and handoffs retain the complete check.
+**Required for maintained projects:** run the full root `pnpm check` from a version-controlled pre-commit hook and in CI. Mono installs Lefthook during `pnpm install` through its approved build and `prepare` script.
+
+For new setup, configure the hook but keep `allowBuilds.lefthook` false and omit automatic installation, including `prepare`. Before an authorized `pnpm exec lefthook install`, confirm `git rev-parse --show-toplevel` matches the target, `git config --get core.hooksPath` shows no custom path and existing hooks do not conflict. Preserve existing hooks and report whether installation ran.
 
 Stage successful repairs only for already-staged paths, preserve partial edits, and stop on restoration conflicts. Agents correct failures and never bypass hooks or weaken checks. Required CI status supplies the remote enforcement boundary. Compare [Mono's pre-commit hook](https://github.com/urban/the-stack-mono/blob/main/lefthook.yml) with the [required checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop).

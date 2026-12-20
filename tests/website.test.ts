@@ -121,8 +121,10 @@ describe("public static site", () => {
     for (const [topic, terms] of [
       ["values-and-principles", ["Separate specifications from implementations"]],
       ["local-first-application", ["NoteId", "NoteRevision", "NoteTitle"]],
+      ["effect-ui-integration", ["StackNotes/rename-conflict", "Query"]],
+      ["automated-checks", ["Maple Local", "GitHub Actions"]],
       ["execution-policies", ["retry", "fallback", "deadline"]],
-      ["agent-workflows", ["DurableDeferred", "Effect Cluster", "reviewer"]],
+      ["agent-workflows", ["DurableDeferred", "Effect Cluster", "reviewer", "Renamed", "receipt"]],
     ] as const) {
       const article = load(read(`docs/concepts/${topic}.html`))("article").text();
       const markdown = read(`docs/concepts/${topic}.md`);

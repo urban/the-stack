@@ -70,6 +70,8 @@ Derive clients, validation, handler requirements, and API references from transp
 
 Choose the audience for each operation. An internal RPC, a public HTTP endpoint and an agent tool may share an operation while exposing different fields and permissions. Opt in to each exposure and review failure payloads too. For a large API, measure browser imports and cold starts before splitting clients or deferring route loading.
 
+For the browser, review [the interaction and client declarations](/docs/concepts/effect-ui-integration#model-meaningful-transitions) alongside RPC. A rename can reach the server and commit even when the client reports a timeout. Specify what the editor retains and how the user can reconcile that outcome before implementing the transport.
+
 A local CLI can invoke core directly. A remote CLI uses the public HTTP client. HTTP and RPC handlers can share a host; a protocol does not require its own process or deployment.
 
 ## Supply providers and own their lifetimes
