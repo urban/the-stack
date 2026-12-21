@@ -25,18 +25,24 @@ export const renderPage = (metadata: PageMetadata, content?: PageContent) => {
   }).make({
     init: () => undefined,
     update: ({ model }) => model,
-    head: ({ props: { title, description } }) => [
-      Head.title(`${title} — The Stack`),
-      HtmlHead.meta({ name: "viewport", content: "width=device-width, initial-scale=1" }),
-      HtmlHead.meta({ name: "description", content: description }),
-      page
-        ? HtmlHead.meta({ name: "color-scheme", content: "light dark" })
-        : HtmlHead.meta({ name: "theme-color", content: "#f7f7f3" }),
-      HtmlHead.meta({ property: "og:title", content: `${title} — The Stack` }),
-      HtmlHead.meta({ property: "og:description", content: description }),
-      HtmlHead.meta({ property: "og:type", content: "website" }),
-      HtmlHead.link({ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }),
-    ],
+    head: ({ props: { title, description } }) => {
+      const pageTitle = `${title} — The Stack`;
+      const tags = [
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "description", content: description },
+        page
+          ? { name: "color-scheme", content: "light dark" }
+          : { name: "theme-color", content: "#f7f7f3" },
+        { property: "og:title", content: pageTitle },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+      ];
+      return [
+        Head.title(pageTitle),
+        ...tags.map(HtmlHead.meta),
+        HtmlHead.link({ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }),
+      ];
+    },
     view: (h) =>
       h
         .el("body")

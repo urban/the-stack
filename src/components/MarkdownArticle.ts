@@ -1,8 +1,9 @@
 import { Option } from "effect";
-import { Markdown, MarkdownParser, type Html } from "effect/ui/html";
+import { Markdown, MarkdownParser } from "effect/ui/html";
 import GitHubSlugger from "github-slugger";
 import { bundledLanguages, codeToTokens, type BundledLanguage } from "shiki";
-import { articleDirectives, articleIslands } from "./ArticleDirectives";
+import type { PageContent } from "../layouts/Page";
+import { articleBlocks, type ArticleBlocks } from "./ArticleDirectives";
 import type { ArticleHeading } from "./ArticleOutline";
 
 const inlineText = (inlines: ReadonlyArray<Markdown.Inline>): string =>
@@ -40,11 +41,6 @@ function* walkBlocks(blocks: ReadonlyArray<Markdown.Block>): Iterable<Markdown.B
 const isBundledLanguage = (value: string): value is BundledLanguage =>
   Object.hasOwn(bundledLanguages, value);
 
-type ArticleBlocks = {
-  readonly definitions: Markdown.IslandDefinitions;
-  readonly views: Markdown.Islands<never>;
-};
-
 export const prepareMarkdownArticle = async (
   source: string | undefined,
   path: string,
@@ -54,7 +50,7 @@ export const prepareMarkdownArticle = async (
   let document: Markdown.Document;
   try {
     document = MarkdownParser.parseMarkdown(source, {
-      islands: { ...articleDirectives, ...additionalBlocks?.definitions },
+      islands: { ...articleBlocks.definitions, ...additionalBlocks?.definitions },
     });
   } catch (cause) {
     throw new Error(`Could not parse documentation Markdown for ${path}`, { cause });
@@ -85,9 +81,9 @@ export const prepareMarkdownArticle = async (
     ),
   );
 
-  const article = (h: Html.H<never>) =>
+  const article = ((h) =>
     Markdown.viewBlocks(h, document, {
-      islands: { ...articleIslands, ...additionalBlocks?.views },
+      islands: { ...articleBlocks.views, ...additionalBlocks?.views },
       views: {
         Heading: (h, block, content) =>
           h.el(`h${block.level}`).attr("id", headings.get(block)?.slug).children(content),
@@ -106,6 +102,6 @@ export const prepareMarkdownArticle = async (
             );
         },
       },
-    });
+    })) satisfies PageContent;
   return { article, headings: [...headings.values()] };
 };

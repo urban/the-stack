@@ -19,16 +19,15 @@ import { agentOverview } from "./pages/llms.txt";
 import { renderNotFound } from "./pages/not-found";
 import "./styles/global.css";
 
-const landing = () =>
-  renderPage(
-    {
-      title: homeTitle,
-      description:
-        "An architecture guide for local-first TypeScript apps built with Effect and coding agents. Compose independent parts, model valid states, and verify changes quickly.",
-      landing: true,
-    },
-    Home,
-  );
+const landing = renderPage(
+  {
+    title: homeTitle,
+    description:
+      "An architecture guide for local-first TypeScript apps built with Effect and coding agents. Compose independent parts, model valid states, and verify changes quickly.",
+    landing: true,
+  },
+  Home,
+);
 
 const changelog = "/docs/references/changelog";
 const standards = standardsHistory(history, {
@@ -82,10 +81,10 @@ const renderDocument = (
 
 const fileRoutes = new Map<string, (assets: SiteAssets) => string | Promise<string>>();
 fileRoutes.set("index.html", async ({ styles }) =>
-  renderDocument(await Effect.runPromise(landing()), styles),
+  renderDocument(await Effect.runPromise(landing), styles),
 );
 fileRoutes.set("404.html", async ({ styles }) =>
-  renderDocument(await Effect.runPromise(renderNotFound()), styles),
+  renderDocument(await Effect.runPromise(renderNotFound), styles),
 );
 fileRoutes.set(
   "docs.html",
