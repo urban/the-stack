@@ -46,7 +46,7 @@ Use [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setu
 
 > Use stack-setup to build a notes app here. I want to create, list and rename notes from both the browser and the terminal. Preserve edits across restarts and warn me when another editor changes my note. You may create the project and install its dependencies here. Show me both interfaces working.
 
-Expect a plan connecting each requirement to code and checks. Your agent asks before writing unless you already authorized that work. It builds the requested features, runs `pnpm check`, exercises them and returns commands and evidence. For this example, look for the same notes after a restart and an intact draft after a conflicting rename.
+Expect a plan connecting each requirement to code and checks. Your agent asks before writing unless you already authorized that work. It builds the requested features, runs `pnpm check`, exercises them and returns commands and evidence. For this example, check that accepted notes survive restart, that creating a second note preserves an unsaved edit and that [a lost reply](/docs/concepts/local-first-application#review-a-lost-reply) blocks another write until refresh. The optional [human approval harness](/docs/concepts/agent-workflows) stays outside ordinary setup.
 
 Ask for **a plan only** to leave the directory untouched. Ask for **a scaffold only** to set up runnable entrypoints and tooling without product features.
 
@@ -60,7 +60,7 @@ Use [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adop
 
 > Assess this CLI with stack-adopt. Keep its commands and data format intact. Show me the smallest step I can test and how to undo it.
 
-Expect a comparison with The Stack, affected files, risks, checks, and a rollback plan. You can stop there. For each approved step, ask your agent to run the same operation against disposable data and show what changed.
+Expect a comparison with The Stack, affected files, risks, checks, and a rollback plan. You can stop there. For each approved step, ask your agent to run the same operation against disposable data and show what changed. For a CLI migration compare stdout, stderr and exit status. For a storage change, compare history before and after upgrade and try a failed startup.
 
 ::Anchor{id="update-dependencies"}
 
@@ -76,4 +76,4 @@ You can also limit the request to standards alone or a specific dependency group
 
 > Use stack-update to review Effect and its adapters. Show me breaking changes and blocked upgrades before installing anything.
 
-Compare the declared, installed, latest stable, and proposed versions. After an approved update, review the lockfile changes, compatibility exceptions and [verification results](/docs/concepts/automated-checks). A package can be current even when your application still needs architectural changes.
+Compare the declared, installed, latest stable, and proposed versions. After an approved update, review the lockfile changes, compatibility exceptions and [verification results](/docs/concepts/automated-checks). For example, after upgrading lint tooling, ask which violations the [patched command](/docs/concepts/automated-checks#enforce-supported-architectural-boundaries) rejected in application and test files. Approval to upgrade packages leaves remote settings unchanged.

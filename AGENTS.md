@@ -8,6 +8,26 @@ guide are examples for readers. Keep the site build and skills independent of si
 
 Separate specifications from implementations in guidance, examples and skill instructions. Start with the public declarations, branded values, typed failures, required services and behavioral examples. For a change, show the before and after, affected readers and callers, data retained or disclosed, execution policy and checks. Highlight any implementation risks that require human review. Keep optional agent workflows independent of the static site's runtime.
 
+## Check examples against their owners
+
+Follow one action from declaration to observable result. Keep the examples and standalone
+skills aligned with the published guide. Link to Mono for evidence without adding it to
+the build. Treat its limits as example policy and include only requested capabilities.
+
+- Check that Schema validates distinct brands at the boundary and accepted values
+  round-trip through the wire and storage. Keep incomplete drafts editable.
+- Separate interaction and client declarations from handlers and transport. Check both
+  drafts, target, revision, pending attempt and acknowledged values. A lost reply needs
+  reconciliation. Distinguish Workbench fixtures from real browser and provider evidence.
+- Check resolved workspace imports and patched lint diagnostics on allowed and forbidden
+  examples. Distinguish maintained hooks from new setup where installation needs approval.
+- Review configuration, CLI results and diagnostics, migration history before and after
+  upgrade, readiness, concurrency, deadlines and cleanup. Verify trace export and Maple
+  retrieval separately. Use disposable data.
+- Keep Cluster optional. Bind human review to one exact proposal. Separate trusted decision
+  and delivery from agent tools. Require permission and expiry checks at the writer and
+  a receipt committed with the change and history. Check rollback and restart after commit.
+
 ## Edit the source
 
 - Edit articles in `src/content/docs/`. Keep technology metadata and catalog membership in
@@ -35,6 +55,9 @@ the published site.
 
 ## Validate changes
 
+- Changes to `main` require a pull request and the GitHub Actions `check` job.
+  Preserve partial staging. Never bypass protection, force-push or delete `main`.
+  Changes to remote settings need separate explicit authorization.
 - Run `pnpm check` after completing changes and before handing work back.
 - Review its automatic edits, fix any failures, and rerun until it passes.
 - Never bypass checks or commit hooks, weaken tests, or suppress diagnostics to obtain a passing result.

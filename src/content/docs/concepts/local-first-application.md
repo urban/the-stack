@@ -113,7 +113,7 @@ Start the demonstration with create, list, and rename. A rename takes note ident
 
 Separate the specification from the implementation. In `packages/core/src/contract.ts`, declare the operation signatures, service and schemas. The [implementation](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.ts) and [RPC declarations](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/protocol/rpc.ts) use those definitions.
 
-- `NoteId` is a nonempty string and `NoteRevision` a positive safe integer. Decode them at CLI, RPC and storage boundaries.
+- `NoteId` is a nonempty, well-formed Unicode string and `NoteRevision` a positive safe integer. Decode them at CLI, RPC and storage boundaries.
 - `RenameInput.title` is editable text. Core trims and validates it. Only a branded `NoteTitle` can enter the store or appear in an accepted `Note`. See [how the brands work](/docs/references/technologies/typescript#brand-domain-values).
 - Review who can see `RevisionConflict.current` and the title retained in each event. Revisit both before sharing the local application with other people or an agent.
 
@@ -130,7 +130,7 @@ Follow [the named operation rule](/docs/concepts/application-composition#name-ea
 
 Keep validation in core. The store accepts validated titles and has no title validation failure. Compose shared transactional and audit logic behind its methods. Avoid a single `changeNote(Change)` backed by `store.apply(change)` and a generic `Change` RPC. That contract would force delete callers to handle invalid titles.
 
-- On create and rename, use JavaScript `trim()` and require a resulting `length` of 1–120 UTF-16 code units. Accept internal newlines and preserve internal whitespace. Return `InvalidTitle` before writing on failure. Use browser controls that preserve multiline input.
+- On create and rename, use JavaScript `trim()` and require a resulting `length` of 1–120 UTF-16 code units. Require well-formed Unicode. Reject unpaired surrogates so SQLite cannot silently change the value. Preserve emoji, internal newlines and other internal whitespace. Return `InvalidTitle` before writing on failure. Use browser controls that preserve multiline input.
 - Create at revision 1. Check the expected revision atomically on rename and increment it once. Insert exactly one `note_events(note_id, revision, title)` row with the resulting revision and normalized title in the same transaction as each accepted write. An event insert failure rolls back the note change.
 - A stale write changes neither table. Return `RevisionConflict` with the current note. Retain the unsaved draft for review and retry.
 
@@ -165,6 +165,8 @@ export const createNote: NotesOperations["createNote"] = Effect.fn("notes.create
 
 The [server handler](https://github.com/urban/the-stack-mono/blob/main/apps/server/src/server.ts) maps the operation's outcomes to RPC. The [CLI](https://github.com/urban/the-stack-mono/blob/main/apps/cli/src/main.ts) maps the same outcomes to stdout, stderr, and exit status. Neither implements another copy of note validity or storage logic. Public HTTP, if later needed, exposes selected operations through a separate versioned protocol.
 
+For scripts, use `node apps/cli/src/main.ts list` from Mono's root. A successful list writes a JSON array to stdout. Create and rename each return one JSON note. Domain failures leave stdout empty, report a tag and explanation on stderr and exit with status 1. A conflict reports the current revision. Run `list` to inspect the title before retrying. Diagnostics can also appear on stderr after success, so check the exit status.
+
 ## Enforce the dependency direction
 
 ```text
@@ -176,25 +178,37 @@ db-sqlite ─────────────────> core/contract (st
 
 Expose operations, contracts, protocols, and testing implementations through supported core entries. In Mono, the server and CLI use shared assembly in `packages/host`. Only that assembly imports the live database provider. Core never imports SQLite or hosts. Browser imports must not load filesystem access, SQLite, or backend initialization. Check relative paths, re-exports, and indirect imports as well as package names.
 
+## Validate configuration before startup
+
+[Mono's hosts](https://github.com/urban/the-stack-mono/blob/main/packages/host/src/runtime.ts) decode the database path and trace destination before opening storage. `NOTES_DB` must name a file. The path cannot be blank, padded with whitespace or end in a slash. Use a full HTTP or HTTPS URL without credentials or a fragment for `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`. The server and Vite proxy share the [port parser](https://github.com/urban/the-stack-mono/blob/main/packages/host/src/port.ts) for `NOTES_PORT` (1–65535). Keep development on loopback. Caller metadata provides no authentication.
+
+Try `NOTES_PORT=0 pnpm server`. A startup error should identify the key or subsystem on stderr without echoing the supplied value or opening the listener. CLI help and argument errors should leave the workspace untouched.
+
 ## Own the database lifetime
 
-Use [Effect SQL Migrator](/docs/references/technologies/sqlite#run-ordered-migrations) for every SQLite schema. In Mono, `Migrator.fromRecord` defines `001_notes` for notes and events and `002_event_history` for a nonunique index on `note_events(note_id, revision)`. The provider completes `SqliteMigrator.run({ loader: migrations })` before supplying the store to the CLI or server. A failed migration blocks readiness. RPC invocations borrow the workspace client. Closing the workspace or server releases it; unmounting a web component does not.
+Use [Effect SQL Migrator](/docs/references/technologies/sqlite#run-ordered-migrations) for every SQLite schema. In Mono, `Migrator.fromRecord` defines `001_notes` for notes and events and `002_event_history` for a nonunique index on `note_events(note_id, revision)`. The provider completes `SqliteMigrator.run({ loader: migrations })` before supplying the store to the CLI or server. Reserve the writer before checking a known history prefix and the corresponding schema. Verify the complete ledger and schema after migration, before commit. A failed migration blocks the CLI operation and server listener. RPC invocations borrow the workspace client. Closing the workspace or server releases it; unmounting a web component does not.
 
 The CLI acquires its services for the command and disposes them before exit. When CLI and server open the same file, verify migration serialization and lock/busy handling. Keep transactions short and external waits outside them. A process boundary keeps Node's blocking SQLite work out of the browser event loop; add workers for further isolation only when measured execution needs warrant them.
+
+Mono allows eight concurrent RPC handlers and rejects request bodies over 64 KiB with HTTP 413. Connections and queued requests can still accumulate. A SQLite lock wait can block the Node event loop for up to one second per wait. Only the switch to WAL after migration retries a lock timeout, twice at 10 ms intervals. These are local example limits. Choose limits from the application's load and recovery requirements.
+
+Run `pnpm exec vitest run --project node tests/rpc-cli.test.ts` in Mono. Competing CLI processes should migrate once. Two renames against the same revision should produce one winner and one conflict. Check that a rejected upgrade leaves old data intact and neither host admits work.
 
 The provider owns atomic revision checks and persistence guarantees; core owns validity and acceptance. Transaction rollback, reopen persistence, and cleanup require real SQLite evidence. Local persistence alone does not establish synchronization between devices.
 
 ## Handle conflicts, late results, and uncertainty
 
-An editor owns its draft. The operation owns acceptance. Carry note identity and revision through each asynchronous result. A completion for note A cannot overwrite a draft for note B.
+Guard the [editor transitions](/docs/concepts/effect-ui-integration#model-meaningful-transitions) with the pending attempt, target and revision. Check the values in the reply before clearing a draft. A revision conflict invites review. An uncertain outcome requires reconciliation. Closing the editor cannot establish rollback.
 
-A conflict returns the editor to a state where the user can inspect the authoritative note and resolve the change. If acknowledgment is lost, expose uncertainty and reconcile before repetition. Closing the editor cannot establish rollback. Operations that require safe replay must add an operation identity and persist deduplication/reconciliation facts atomically; a revision check alone does not provide that guarantee.
+The [Notes client](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/http.ts) makes one attempt per invocation and allows five seconds for the decoded reply, including the body. It rejects redirects. Run `pnpm exec vitest run --project node tests/notes-client.test.ts` to hold a real loopback response open after headers. The test observes `TimeoutError`, a disconnected response and just one request. Cancellation ends the local wait. A write may already have committed.
 
 ## Review a lost reply
 
 The browser sends a title. The server assigns a fresh ID, commits the note with its event and sends a reply. If the connection drops after commit, the browser cannot infer whether the write succeeded. A second create can produce a second note even though the types are unchanged.
 
-The [RPC test](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts) discards a real reply after acceptance and checks that one request produced one stored note. The [UI test](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.test.ts) checks that another submit stays blocked until refresh. Let the user inspect the result. Matching titles alone cannot identify a particular request.
+The [RPC test](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts) discards a real reply after acceptance and checks that one request produced one stored note. The [UI test](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.test.ts) checks that another submit stays blocked until refresh. Let the user inspect the result. Matching titles alone cannot identify a particular request. Safe automatic replay would need a stable operation identity and an atomic deduplication record.
+
+With Chromium installed, run `pnpm exec vitest run --project browser tests/notes.browser.test.ts` in Mono. The [browser test](https://github.com/urban/the-stack-mono/blob/main/tests/notes.browser.test.ts) drops a reply after the real RPC call, forces a failed refresh and then restores connectivity. Both write buttons stay disabled until a successful refresh reveals the saved note. The other draft survives. The suite also exercises multiline keyboard input, conflict recovery and explicit discard against SQLite.
 
 ## Replace a provider through the same contract
 
@@ -221,6 +235,6 @@ Use [Mono's verification instructions](https://github.com/urban/the-stack-mono#v
 - Retrieve an operation and expected failure through Effect/OTLP telemetry and Maple Local.
 - Reject representative type and Effect errors through the root lint command and accept their corrected forms.
 
-Public HTTP, MCP, Python model integration, synchronization, cloud deployment, durable jobs, and generalized worker pools are extensions. A Python model provider would own subprocess messages and cleanup independently of persistence. Mono includes a separate [Cluster approval example](/docs/concepts/agent-workflows) with its own SQLite file. The ordinary Notes hosts do not start a runner.
+Public HTTP, MCP, Python model integration, synchronization, cloud deployment, durable jobs, and generalized worker pools are extensions. A Python model provider would own subprocess messages and cleanup independently of persistence. The optional [Cluster harness](/docs/concepts/agent-workflows) uses a separate message database and commits an approved rename with its receipt and event in the Notes database. The ordinary Notes hosts do not start a runner.
 
 Use [Effect UI](/docs/concepts/effect-ui-integration) for the interaction model and [Checks and feedback](/docs/concepts/automated-checks) for verification. Evaluate architectural changes by understanding, actual reuse, provider replacement, and time to equivalent confidence, including diagnosis and integration costs.

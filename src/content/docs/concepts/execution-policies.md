@@ -51,9 +51,10 @@ Configure the shared client once per host or session scope. Set the origin, head
 
 Use `HttpClient.filterStatusOk` when only 2xx responses are accepted. Check that a response exists before interpreting its status. Read the body with a size bound appropriate to the provider, then decode unknown data with Schema. Put the decoder beside its wire schema. A TypeScript annotation cannot validate a server response.
 
-Two details matter when composing the [Effect HTTP client](https://effect.website/docs/v4/api/effect/http/HttpClient).
+Three details matter when composing the [Effect HTTP client](https://effect.website/docs/v4/api/effect/http/HttpClient).
 
 - `HttpClient.retryTransient` already classifies some failures as transient. Its `while` option can add eligible errors. To restrict retries to a smaller set, use an explicit predicate on `Effect.retry` over the selected attempt.
+- Give rejected responses a release path before retry, backoff or per-item recovery. Keep an accepted response open until its body is consumed or cancelled.
 - A client timeout can end when headers arrive. Put the operation deadline around attempts, waits, reading the body and decoding when callers need the complete answer. A retry count alone cannot bound a `Retry-After` wait.
 
 ## Decide which failures belong to one item
@@ -64,6 +65,10 @@ Specify whether the batch fails on an unhandled error, preserves input order or 
 
 ## Test what crosses the boundary
 
-Run `pnpm exec vitest run --project node packages/core/src/http-policy.test.ts` in Mono. The [isolated HTTP example](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/http-policy.test.ts) runs without a remote service. It counts attempts, decodes synthetic responses and advances controlled time after the first request starts. A separate test sends a refusal after a busy response and checks that the backup is never contacted.
+Run `pnpm exec vitest run --project node packages/core/src/http-policy.test.ts` in Mono. This [synthetic HTTP example](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/http-policy.test.ts) exercises a repeat-safe read independently of the Notes client. It makes no external requests.
 
-For your policy, verify zero calls before execution, success on the last allowed attempt, immediate refusal, fallback eligibility and exhaustion. Cancel during backoff and verify no later request starts. Hold the body after returning headers to test the deadline. Keep real integration checks for actual transport cancellation and resource release.
+- Construct a lookup and observe zero calls. After the first 503, advance controlled time by 100 ms and then 200 ms. Each rejected response is released before another attempt. Interrupting backoff prevents the next call.
+- Give the same lookup a 30-second `Retry-After` or stall its body after headers. One five-second deadline covers waits, attempts and decoding. Check that no late retry starts and that the stalled stream is cancelled.
+- Limit the body to 4 KiB before accepting JSON. With two concurrent lookups, preserve result order and recover missing or invalid items. Malformed JSON still fails the operation.
+
+Separate fallback cases cover success on the last attempt, exhausted retries and refusal. A refusal even after `Busy` never reaches the backup. Select budgets for your provider. Verify actual transport cancellation separately, as in the [Notes loopback test](/docs/concepts/local-first-application#handle-conflicts-late-results-and-uncertainty).

@@ -49,9 +49,24 @@ test("each standalone skill carries the specification review into its own task",
     for (const term of ["NoteId", "NoteRevision", "NoteTitle", "lost reply", "DurableDeferred"]) {
       expect(source, name).toContain(term);
     }
-    for (const topic of ["execution-policies", "agent-workflows"]) {
-      expect(source).toContain(`https://the-stack.urbanfaubion.com/docs/concepts/${topic}.md`);
-      expect(read(`docs/concepts/${topic}.md`)).toMatch(/^# /);
+    for (const [topic, command] of [
+      ["effect-ui-integration", "pnpm workbench"],
+      [
+        "local-first-application",
+        "pnpm exec vitest run --project browser tests/notes.browser.test.ts",
+      ],
+      ["automated-checks", "pnpm test:lint"],
+      [
+        "execution-policies",
+        "pnpm exec vitest run --project node packages/core/src/http-policy.test.ts",
+      ],
+      ["agent-workflows", "pnpm exec vitest run --project node tests/review.test.ts"],
+    ] as const) {
+      const path = `docs/concepts/${topic}.md`;
+      expect(source, name).toContain(`](https://the-stack.urbanfaubion.com/${path})`);
+      const guide = read(path);
+      expect(guide).toMatch(/^# /);
+      expect(guide, path).toContain(command);
     }
   }
 });

@@ -42,19 +42,19 @@ Use temporary file-backed SQLite for [migration evidence](/docs/references/techn
 Exercise difficult boundaries deliberately:
 
 - Wait for explicit readiness before advancing controlled time; a clock change does not establish that I/O reached the intended milestone.
-- Hold a result, change the selected note, then deliver it. The new draft stays unchanged.
+- Retry a rename at the same revision. Deliver a reply from the earlier attempt while the retry is pending. The pending attempt and draft stay unchanged.
 - Accept a write but withhold acknowledgment. Expire the response deadline and verify reconciliation rather than blind repetition.
 - Block release, request cancellation, and attempt replacement. The new owner waits for completed cleanup.
 
-Check exact public success, error and required service types. Prove that raw strings and mismatched brands cannot reach a store that expects a validated title. Pair this with invalid input at runtime. See [Mono's specification tests](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.test.ts). Exercise [execution policies](/docs/concepts/execution-policies) with controlled time and [durable decisions](/docs/concepts/agent-workflows#verify-restart-and-replay) with a fresh runner.
+Check exact public success, error and required service types. Prove that raw strings and mismatched brands cannot reach a store that expects a validated title. Pair this with invalid input at runtime. See [Mono's specification tests](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.test.ts). Exercise [execution policies](/docs/concepts/execution-policies) with controlled time and [approved writes](/docs/concepts/agent-workflows#verify-restart-and-replay) with a fresh runner.
 
 A shared contract change needs affected-consumer checks. A private provider change can use focused verification during iteration while retaining the full gate at handoff.
 
 ## Make runtime evidence part of the capability
 
-For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. In [The Stack Mono](https://github.com/urban/the-stack-mono), both hosts [export traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) using `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. A deterministic integration test can collect real payloads on loopback and verify operation names, failure status and parentage across a successful operation and a conflict.
+For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. In [The Stack Mono](https://github.com/urban/the-stack-mono), both hosts [export traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) using `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. Mono's [loopback test](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts) checks that sample titles are absent from the full exported payloads and verifies failure status and parentage. Prefer bounded reason tags such as `storage.reason` over raw driver messages and rejected row values.
 
-Use Maple Local to inspect those traces through the dashboard or structured queries. Verify retrieval separately from export. Scope access and retention to the project and exclude secrets and user content. The browser inspector shows Messages and Commands separately. Mono does not provide browser-to-server trace propagation, exported logs or metrics. Add those only for a concrete diagnostic need. A pure calculation needs no telemetry service.
+Verify retrieval separately from export. Follow [Mono's Maple Local example](https://github.com/urban/the-stack-mono#inspect-backend-traces) with disposable data and the same loopback destination for export and queries. Retrieve a successful `notes.create` and a failed `notes.rename` for `stack-cli`. Follow each to its `sqlite.notes.*` child. Scope access and retention to the project and exclude secrets and user content. The browser inspector shows Messages and Commands separately. Mono does not provide browser-to-server trace propagation, exported logs or metrics. Add those only for a concrete diagnostic need. A pure calculation needs no telemetry service.
 
 ## One command owns the feedback loop
 
@@ -76,7 +76,9 @@ Every maintained Stack project has the same root scripts:
 }
 ```
 
-Lefthook runs that gate before commits; CI runs the same gate and rejects unapplied automatic repairs. Preserve partial staging: add repairs only to already-staged paths and stop on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result. Protect the branch with a required CI status where supported.
+In a maintained project, Lefthook runs that gate before commits. CI runs it again and rejects unapplied automatic repairs. Follow the [hook installation rules](/docs/references/technologies/lefthook) for new projects. Preserve partial staging by adding repairs only to already-staged paths and stopping on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result.
+
+For The Stack and Mono, changes to `main` require a pull request and the GitHub Actions `check` job. The rules for `main` block bypass, force pushes and deletion. No minimum approval count is configured. Check the target's actual branch rules separately from its CI file. Changing remote settings requires separate explicit authorization.
 
 Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. See [how to run Mono's checks](https://github.com/urban/the-stack-mono#verify-the-implementation) and the [tests for shared behavior across RPC and CLI](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts).
 
@@ -92,7 +94,16 @@ Reject forbidden imports, including those reached through relative paths, re-exp
 - Contract and testing entries remain safe independently of provider initialization.
 - A fixture or demo cannot reach a live side effect. Test the consumer with a controlled provider and verify the real provider separately.
 
-Prove both sides: representative forbidden arrangements fail and supported arrangements pass. An installed checker is not evidence that a rule runs. Keep exceptions narrow and justified. The reference extends the Cloudflare Oxlint configuration and recommended Effect preset with explicit error rules. Check the [lint policy](/docs/references/technologies/anti-slop) before replacing any local rules.
+Check that supported paths pass and forbidden paths fail. Keep exceptions narrow and justified. Run both checks from Mono's root.
+
+```sh
+pnpm exec vitest run --project node tests/boundaries.test.ts
+pnpm test:lint
+```
+
+The [dependency checker](https://github.com/urban/the-stack-mono/blob/main/tests/boundaries.ts) parses imports, re-exports, literal dynamic imports and direct `require` calls. It resolves each edge from its importer through workspace exports and follows local files, including tests and configs. Runtime code cannot depend on development entries. A Workbench case can use `NotesClient` with a fixture. A re-export that leads it to the live HTTP adapter must fail. The graph stops at external packages and cannot detect every side effect, such as calling global `fetch`. Keep real provider checks in the root integration suite.
+
+Mono combines the Cloudflare Oxlint configuration, the recommended Effect preset and explicit safety rules. The [lint probes](https://github.com/urban/the-stack-mono/blob/main/scripts/test-lint.sh) run the same patched `pnpm lint:types` without repairs on a temporary project. Valid source and tests must pass. Check the exact file, error severity and rule code for floating Effects, lost promises, missing services and hidden failures in source, plus unsafe assignments in both source and tests. A configuration error or unrelated diagnostic cannot prove enforcement. Check the [lint policy](/docs/references/technologies/anti-slop) before replacing any local rules.
 
 ## Keep iteration fast without losing coverage
 

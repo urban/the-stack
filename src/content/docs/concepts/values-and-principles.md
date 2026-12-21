@@ -59,7 +59,7 @@ The [architecture](/docs/concepts/application-composition) assigns decisions, st
 
 ## Make illegal states unrepresentable
 
-Use [branded domain types](/docs/references/technologies/typescript#brand-domain-values) for identities and validated values. Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
+Use [branded domain types](/docs/references/technologies/typescript#brand-domain-values) for identities and validated values. Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Check that accepted values survive encoding, storage and decoding unchanged. A reviewed title that changes on disk breaks the agreement even if both values pass validation. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
 
 ::Anchor{id="early-feedback"}
 ::Anchor{id="trustworthy-system"}

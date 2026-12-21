@@ -24,18 +24,20 @@ Effect Atom is available for independently shared reactive projections. Give its
 
 ## Model meaningful transitions
 
-A note editor illustrates the interaction:
+Start with the [interaction declarations](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/interaction.ts) for Model, Messages, Commands and Query. Read [NotesClient](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/client.ts) alongside them. It derives each call from RPC and adds `RpcClientError` and `TimeoutError`. Keep [handlers](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/handlers.ts) and [live HTTP](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/http.ts) separate so Workbench cases can run the real Commands with a controlled client.
 
-| Phase                 | Message                         | Next phase and work                                                 |
-| --------------------- | ------------------------------- | ------------------------------------------------------------------- |
-| Editing a valid draft | Submit                          | Saving; request rename with note identity and expected revision.    |
-| Saving                | Accepted for the current target | Saved; show accepted note and revision, refresh affected queries.   |
-| Saving                | Revision conflict               | Editing/conflict; preserve the draft and offer authoritative state. |
-| Saving                | Outcome uncertain               | Reconciling; inspect acceptance before another write.               |
+The rename Command carries `RenameInput` with editable text. Core returns a validated `Note` on success. The [Notes editor](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.ts) keeps two drafts while the page is open. Creating a note preserves an unsaved edit and its target. Saving an edit preserves the next create draft. Save or discard a dirty edit before switching targets. Reloading the page discards both drafts.
 
-Review the Model, Messages and Command schemas as the interaction specification before the update and view functions. A draft title is a string. The rename Command accepts `RenameInput`, and success carries a validated `Note`. Map `RevisionConflict` to draft recovery and a lost RPC reply to uncertainty. Show the user what can safely happen next.
+| Event                                                      | What the editor does                                                                                                                                                     |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Submit                                                     | Check eligibility again in update. Enter `Creating` or `Saving` with a fresh request ID. Ignore duplicate submits.                                                       |
+| Late success or failure                                    | Ignore a different phase or request ID, even on a retry at the same revision. For rename, also match the pending target and expected revision.                           |
+| Matching success                                           | Check the normalized title and revision 1 for create. For rename, check the target, normalized title and exactly the next revision. Only then clear the submitted draft. |
+| Revision conflict                                          | Preserve the draft and its base revision. Show the current revision for review and retry. A restored database can return a lower revision.                               |
+| Missing target                                             | Keep a dirty draft available to copy or discard. Block saving to the missing target.                                                                                     |
+| Contradictory reply, transport error or timeout on a write | Keep both drafts and require a successful refresh before another write. A stale or failed refresh cannot unblock submission.                                             |
 
-A late completion for another note or revision cannot mutate the current draft. The domain operation owns validity and acceptance. A backend state machine can own longer coordination behind the same supported capability; its private states do not become competing UI authority.
+For example, a conflict for a different note or the same revision contradicts the pending rename. Treat that reply as uncertain. On refresh, load the current title into a clean editor and preserve a divergent local edit. A request ID correlates outcomes within this page. It gives the server no way to deduplicate a create after a [lost reply](/docs/concepts/local-first-application#review-a-lost-reply).
 
 ## Own identity and lifetime
 
@@ -47,7 +49,7 @@ Keep blocking database and model execution in the backend. Worker-based isolatio
 
 Use Effect UI Kit primitives for interactive controls whose keyboard, focus, and accessibility behavior they cover. The feature owns labels, styling, and product state. Native HTML remains appropriate for static content and links. Verify behavior in the composed interface.
 
-Use local Effect UI DevTools to inspect Messages, Model transitions, and Commands. Correlate a command with the backend trace so a person and an agent can investigate the same operation. Inspect expected failures and stale completions as well as success.
+Use local Effect UI DevTools to inspect Messages, Model transitions, and Commands. Compare the command with the corresponding backend operation. Mono's inspector and backend traces are separate. Inspect expected failures and stale completions as well as success.
 
 Use **Story** for transition and requested-command checks, **Scene** for rendered interactions, and **Play** for composed runtime behavior with controlled services. Retain real-browser checks for focus, accessibility, hydration, and browser APIs. The [testing reference](/docs/references/technologies/vitest) describes the shared runner and tools.
 
@@ -92,7 +94,7 @@ From the Mono repository root, run `pnpm workbench`. If `pnpm dev` is already ru
 
 **Use a matrix for side-by-side comparison.** The workbench renders one case at a time, so `ButtonGallery/matrix` renders multiple instances of the shared Notes Button in one case. It compares primary, secondary, tertiary, accent, and outline variants across label, icon-only, and icon-and-label layouts, with disabled and busy examples. Use real pointer and keyboard input for hover, press, and focus. Include layouts where differences matter, such as the Notes toolbar and its narrow, long-label example. When consolidating variants, make the change in the shared control and review the affected rows together.
 
-**Use a fixture-backed vignette when the order of events matters.** Mount the feature at the smallest boundary that owns the behavior and provide a scoped Layer for its services. In `StackNotes/rename-conflict`, the editor starts with a stale revision and a prefilled draft. The real rename Command receives a conflict from the fixture when you save. Review whether the draft survives and whether saving again succeeds against the current revision.
+**Use a fixture-backed vignette when the order of events matters.** Mount the feature at the smallest boundary that owns the behavior and provide a scoped Layer for its services. In `StackNotes/rename-conflict`, the editor starts with a stale revision and a prefilled draft. Click **Save title**. The editor should keep **My roadmap draft**, show base revision 1 and offer revision 2 for retry. Save again and check for revision 3.
 
 For loading and motion, let the reviewer decide when an outcome arrives. The `NoteDrawer` vignette uses Effect UI Kit's Dialog and a fixture that holds the note response until **Release response** is pressed. Open `NoteDrawer/loading` to inspect the pending state, `NoteDrawer/open-and-load` to watch content enter, or `NoteDrawer/close-while-loading` to deliver a late response after closing. `NoteDrawer/error-and-retry` starts with a failed request that recovers on retry.
 

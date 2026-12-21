@@ -43,15 +43,21 @@ Use TSRS for full-program checking and the supported Effect tooling for editor f
 Use `Schema` from `effect` to define each value once.
 
 ```ts
-const NoteId = Schema.NonEmptyString.pipe(Schema.brand("NoteId"));
+const exactText = Schema.makeFilter((value: string) => value.isWellFormed());
+const NoteId = Schema.NonEmptyString.check(exactText).pipe(Schema.brand("NoteId"));
 const NoteRevision = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("NoteRevision"));
-const NoteTitle = Schema.String.check(Schema.isTrimmed(), Schema.isBetweenLength(1, 120)).pipe(
-  Schema.brand("NoteTitle"),
-);
+const NoteTitle = Schema.String.check(
+  exactText,
+  Schema.isTrimmed(),
+  Schema.isBetweenLength(1, 120),
+).pipe(Schema.brand("NoteTitle"));
 
 type NoteId = typeof NoteId.Type;
+type NoteRevision = typeof NoteRevision.Type;
 type NoteTitle = typeof NoteTitle.Type;
 ```
+
+Test the round trip, too. Encode an accepted value, send it over the wire, persist it, then decode it again and compare with the accepted value. For example, an emoji can take two UTF-16 code units. Preserve both. Reject an unpaired surrogate before SQLite can replace it and silently change the target or title.
 
 Use [Schema.brand](https://effect.website/docs/v4/api/effect/Schema#brand) to distinguish types. The checks before the brand enforce the runtime rules. Decode untrusted inputs at the CLI, RPC, file or provider boundary. Construct known values through the schema. Never cast a primitive to a brand. A branded ID still needs an ownership or permission check where access is restricted.
 
