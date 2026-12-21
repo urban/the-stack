@@ -1,5 +1,6 @@
 import type { Html } from "effect/ui/html";
 import { docs, documentationHref } from "../data/content";
+import type { PageContent } from "../layouts/Page";
 import { ActionLink } from "./ActionLink";
 import { Container } from "./Container";
 import { Hero } from "./Hero";
@@ -70,7 +71,7 @@ const concepts = [
   return { ...concept, title: page.data.title, href: documentationHref(id) };
 });
 
-export const Home = (h: Html.H<never>) =>
+export const Home: PageContent = (h) =>
   h.main.attrs({ id: "main", tabindex: "-1", class: styles.home }).children(
     Container(h, "div", { class: styles["home-layout"] }, [
       h.div.class(styles.intro).children(

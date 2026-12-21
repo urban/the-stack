@@ -15,18 +15,15 @@ if (fallback && href) {
     Layer.provide(Layer.succeed(ClipboardTransport, browserCopyTransport)),
   );
 
-  Effect.gen(function* () {
-    yield* BrowserHost.mountEffect(
-      MarkdownActions,
-      { href, clipboardAvailable: typeof navigator.clipboard?.writeText === "function" },
-      container,
-      { head: false },
-    );
-    fallback.replaceWith(container);
-    return yield* Effect.never;
-  }).pipe(
-    Effect.provide(Layer.merge(commands, DevTools.layer({ webMcp: false }))),
-    Effect.scoped,
+  BrowserHost.mount(
+    MarkdownActions,
+    { href, clipboardAvailable: typeof navigator.clipboard?.writeText === "function" },
+    container,
+    { head: false },
+  ).pipe(
+    Layer.provide([commands, DevTools.layer({ webMcp: false })]),
+    Layer.tap(() => Effect.sync(() => fallback.replaceWith(container))),
+    Layer.launch,
     Effect.runFork,
   );
 }

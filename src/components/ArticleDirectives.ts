@@ -5,7 +5,7 @@ import composition from "./Composition.module.css";
 import notes from "./Note.module.css";
 import diagram from "./CapabilityDiagram.module.css";
 
-export const articleDirectives = {
+const articleDirectives = {
   Anchor: Schema.Struct({ id: Schema.String.check(Schema.isPattern(/^[a-z][a-z0-9-]*$/)) }),
   Audience: Schema.Struct({ label: Schema.String }),
   ScopeNote: Schema.Struct({}),
@@ -25,19 +25,34 @@ export const articleDirectives = {
     ]),
   }),
   CapabilityConnector: Schema.Struct({ direct: Schema.optional(Schema.Literal("true")) }),
-} satisfies Markdown.IslandDefinitions;
+};
+
+export interface ArticleBlocks {
+  readonly definitions: Markdown.IslandDefinitions;
+  readonly views: Markdown.Islands<never>;
+}
+
+// The parser and renderer must agree on the attributes of every directive.
+export const defineArticleBlocks = <
+  const Definitions extends ArticleBlocks["definitions"],
+  const Views extends {
+    readonly [Name in keyof Definitions]: (
+      h: Html.H<never>,
+      attributes: Definitions[Name]["Type"],
+      content: Markdown.InlineContent<never>,
+    ) => View.Content<never>;
+  },
+>(
+  definitions: Definitions,
+  views: Views & Record<Exclude<keyof Views, keyof Definitions>, never>,
+) => ({
+  definitions,
+  views: Markdown.islandsFor<Definitions, never, Views>(definitions, views),
+});
 
 // The source owns captions, visible prose, link lists and diagram elements.
 // The views supply semantic elements and layout for those authored blocks.
-type ArticleIslandViews = {
-  readonly [Name in keyof typeof articleDirectives]: (
-    h: Html.H<never>,
-    attributes: (typeof articleDirectives)[Name]["Type"],
-    content: Markdown.InlineContent<never>,
-  ) => View.Content<never>;
-};
-
-const views = {
+export const articleBlocks = defineArticleBlocks(articleDirectives, {
   Anchor: (h, { id }) => h.span.id(id),
   Audience: (h, { label }, content) =>
     h.aside
@@ -57,9 +72,4 @@ const views = {
     h.div
       .class(diagram.connector, direct ? diagram.direct : undefined)
       .children(h.span.attr("aria-hidden", "true").children("↓"), content),
-} satisfies ArticleIslandViews;
-
-export const articleIslands = Markdown.islandsFor<typeof articleDirectives, never, typeof views>(
-  articleDirectives,
-  views,
-);
+});
