@@ -35,16 +35,8 @@ catalog:
   role: Vitest runs Effect-aware, UI, property, integration, and Playwright-backed browser checks.
 ---
 
-**Shared application test path:** Vitest with `@effect/vitest` for service provision, controlled time, scoped cleanup, and operational tests. Pure rules use ordinary assertions. Supply controlled implementations through production contracts instead of mocking private modules.
+Use Vitest for application tests. Plain assertions cover pure rules. Use schema-derived Arbitrary inputs to explore invariants and `@effect/vitest` for services, controlled clocks and scoped cleanup.
 
-| Modality                        | Responsibility                                                                               |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Pure/property tests             | Rules, invariants, and transition properties; use Effect Arbitrary for schema-derived cases. |
-| Effect-aware tests              | Typed outcomes, dependencies, deadlines, cancellation, and cleanup.                          |
-| Story                           | Update transitions and requested Commands.                                                   |
-| Scene                           | Rendered interactions and visible outcomes.                                                  |
-| Play                            | Composed components and Commands under the runtime.                                          |
-| Playwright-backed browser tests | Navigation, focus, accessibility, and browser APIs.                                          |
-| Real provider tests             | SQLite, process, and platform guarantees substitutes cannot prove.                           |
+Test UI behavior with Story, Scene and Play. Use Vitest Browser Mode with Playwright for real browser guarantees. Keep provider tests for platform behavior that fixtures cannot establish.
 
-Use Vitest Browser Mode's Playwright provider for application browser checks. The publishing site's existing runner setup is recorded in its README. Keep test tasks focused on capability guarantees and include affected consumers when contracts change. Runner and helper peers must be compatible. See [Checks and feedback](/docs/concepts/automated-checks) for the complete gate and runtime evidence.
+The [verification guide](/docs/concepts/automated-checks#choose-the-check-that-matches-the-failure) maps failures to checks. Include affected consumers when contracts change.

@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Update"
-  short_description: "Review specifications, execution policies and dependencies"
+  short_description: "Check standards and dependencies against actual behavior"
 policy:
   allow_implicit_invocation: false

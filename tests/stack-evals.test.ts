@@ -82,13 +82,14 @@ const minimal = (parent: string, session: string) => {
   write("pnpm-lock.yaml", { lockfileVersion: "9.0" });
   write("pnpm-workspace.yaml", { packages: ["apps/*"], catalog, allowBuilds: { lefthook: false } });
   mkdirSync(join(project, ".changeset"));
-  for (const file of readdirSync(defaults))
+  write(".changeset/config.json", { ...changeset, privatePackages: false });
+  for (const file of readdirSync(defaults)) {
+    if (file === "changeset.json") continue;
     writeFileSync(
-      file === "changeset.json"
-        ? join(project, ".changeset/config.json")
-        : join(project, "tooling/defaults", file.replace(/\.txt$/, "")),
+      join(project, "tooling/defaults", file.replace(/\.txt$/, "")),
       readFileSync(join(defaults, file)),
     );
+  }
   write("tsconfig.json", { extends: "./tooling/defaults/tsconfig.json" });
   for (const name of ["oxfmt", "oxlint", "vitest"])
     writeFileSync(
@@ -164,8 +165,10 @@ test("private release settings allow a local branch but require exact catalog pi
   const parent = mkdtempSync(join(tmpdir(), "stack-versioning-"));
   onTestFinished(() => rmSync(parent, { recursive: true, force: true }));
   const { run, write, catalog } = minimal(parent, "cli");
-  write(".changeset/config.json", { ...changeset, baseBranch: "develop" });
+  write(".changeset/config.json", { ...changeset, baseBranch: "develop", privatePackages: false });
   expect(grade(run).failed).not.toContain("changesets");
+  write(".changeset/config.json", changeset);
+  expect(grade(run).failed).toContain("changesets");
   write(".changeset/config.json", { ...changeset, privatePackages: { version: true, tag: true } });
   write("pnpm-workspace.yaml", {
     packages: ["apps/*"],

@@ -29,36 +29,20 @@ catalog:
   slugs:
     - typescript
     - tsrs
-  role: Strict TypeScript describes valid data; TSRS checks it in Rust with fast mode.
+  role: Strict TypeScript describes valid data. TSRS checks the program.
 ---
 
-**Required:** strict TypeScript for application code, tests, and tooling. Use precise inputs, discriminated unions, and exhaustive transitions. Derive boundary types from Effect Schema and decode untrusted values at runtime. Keep provider types behind implementations.
-
-Use TSRS for full-program checking and the supported Effect tooling for editor feedback. Transpilation is not a type-checking gate. Runtime and integration tests establish guarantees types cannot prove. The [architecture](/docs/concepts/application-composition) assigns those guarantees to their owners.
+Use strict TypeScript for application code, tests and tools. Derive boundary types from Effect Schema. Validate unknown data as it enters the system. Keep provider-specific types behind the operation.
 
 ## Brand domain values
 
-**Require distinct brands for domain identifiers, units that must stay separate and values whose validity the next layer relies on.** This prevents an agent from accidentally wiring together two strings or numbers with different meanings. Keep a draft as plain text while the user edits it. Only the rule that establishes validity can produce the accepted value.
-
-Use `Schema` from `effect` to define each value once.
+Use distinct brands for IDs, units and validated values a caller relies on. A duration and a byte count can both be numbers. The compiler should catch a swap.
 
 ```ts
-const exactText = Schema.makeFilter((value: string) => value.isWellFormed());
-const NoteId = Schema.NonEmptyString.check(exactText).pipe(Schema.brand("NoteId"));
-const NoteRevision = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("NoteRevision"));
-const NoteTitle = Schema.String.check(
-  exactText,
-  Schema.isTrimmed(),
-  Schema.isBetweenLength(1, 120),
-).pipe(Schema.brand("NoteTitle"));
-
-type NoteId = typeof NoteId.Type;
-type NoteRevision = typeof NoteRevision.Type;
-type NoteTitle = typeof NoteTitle.Type;
+const Milliseconds = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("Milliseconds"));
+const ByteLimit = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("ByteLimit"));
 ```
 
-Test the round trip, too. Encode an accepted value, send it over the wire, persist it, then decode it again and compare with the accepted value. For example, an emoji can take two UTF-16 code units. Preserve both. Reject an unpaired surrogate before SQLite can replace it and silently change the target or title.
+Here both limits must be positive integers. The checks establish validity. [Schema.brand](https://effect.website/docs/v4/api/effect/Schema#brand) distinguishes the types. Keep incomplete drafts editable and decode before use. Never cast a primitive to create a brand.
 
-Use [Schema.brand](https://effect.website/docs/v4/api/effect/Schema#brand) to distinguish types. The checks before the brand enforce the runtime rules. Decode untrusted inputs at the CLI, RPC, file or provider boundary. Construct known values through the schema. Never cast a primitive to a brand. A branded ID still needs an ownership or permission check where access is restricted.
-
-In [Mono](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.ts), core trims the draft, checks it with `Schema.is(NoteTitle)` and returns `InvalidTitle` on failure. The store accepts a `NoteTitle`. An ID and a title both encode as strings, but passing one in place of the other fails type checking. Keep the brand through the operation and provider. Revalidate decoded rows. Test invalid raw data and incompatible assignments independently. Mono also gives each schema-backed error class a unique type brand so an object with matching fields cannot silently stand in for the class.
+Test invalid input and incompatible assignments separately. Encode an accepted value, send it through the actual transport and store, then decode and compare. [Mono's contract](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.ts) shows why this matters for text that a driver could silently alter.

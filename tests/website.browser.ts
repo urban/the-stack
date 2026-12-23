@@ -7,8 +7,11 @@ const selected = [
   "/docs/introduction",
   "/docs/skills",
   "/docs/concepts/application-composition",
+  "/docs/concepts/local-and-distributed",
+  "/docs/concepts/values-and-principles",
   "/docs/concepts/local-first-application",
   "/docs/concepts/execution-policies",
+  "/docs/concepts/effect-ui-integration",
   "/docs/concepts/agent-workflows",
   "/docs/references/technologies",
   "/docs/references/technologies/effect",
@@ -121,7 +124,7 @@ test("the homepage leads from the hero to the agent prompt, principles, and conc
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  const hero = page.getByRole("region", { name: "Build local-first apps that embrace change." });
+  const hero = page.getByRole("region", { name: "Build apps that are easy to change." });
   const prompt = page.getByRole("region", { name: "Ask your agent" });
   const principles = page.getByRole("region", { name: "How it works" });
   const concepts = page.getByRole("navigation", { name: "Core concepts" });
@@ -175,7 +178,7 @@ test("core concepts link directly to their documentation", async ({ page }) => {
   const concepts = page.getByRole("navigation", { name: "Core concepts" });
   for (const [title, slug] of [
     ["Application composition", "application-composition"],
-    ["A local-first application", "local-first-application"],
+    ["Local and distributed work", "local-and-distributed"],
     ["Effect UI integration", "effect-ui-integration"],
     ["Checks and feedback", "automated-checks"],
   ]) {
@@ -187,8 +190,13 @@ test("core concepts link directly to their documentation", async ({ page }) => {
     );
     await expect(link).toHaveAttribute("href", `/docs/concepts/${slug}`);
   }
-  await concepts.getByRole("link", { name: "A local-first application" }).click();
-  await expect(page).toHaveURL("/docs/concepts/local-first-application");
+  await concepts.getByRole("link", { name: "Local and distributed work" }).click();
+  await expect(page).toHaveURL("/docs/concepts/local-and-distributed");
+  await page
+    .getByRole("article")
+    .getByRole("link", { name: "Mono's two local interfaces" })
+    .click();
+  await expect(page).toHaveURL("/docs/concepts/local-first-application#review-a-lost-reply");
 });
 
 test("shared header and article pagination keep their reading paths", async ({ page }) => {
@@ -223,14 +231,20 @@ test("shared header and article pagination keep their reading paths", async ({ p
   await expect(agentsGuide).toBeVisible();
   await expect(agentsGuide).toHaveAttribute("href", "/llms.txt");
   const pagination = page.getByRole("navigation", { name: "Previous and next pages" });
-  await pagination.getByRole("link", { name: "Next page → Using the skills" }).click();
-  await expect(page).toHaveURL("/docs/skills");
   await pagination.getByRole("link", { name: "Next page → Values and principles" }).click();
   await expect(page).toHaveURL("/docs/concepts/values-and-principles");
-  await pagination.getByRole("link", { name: "← Previous page Using the skills" }).click();
-  await expect(page).toHaveURL("/docs/skills");
+  await pagination.getByRole("link", { name: "Next page → Application composition" }).click();
+  await expect(page).toHaveURL("/docs/concepts/application-composition");
+  await pagination.getByRole("link", { name: "← Previous page Values and principles" }).click();
+  await expect(page).toHaveURL("/docs/concepts/values-and-principles");
   await pagination.getByRole("link", { name: "← Previous page Introduction" }).click();
   await expect(page).toHaveURL("/docs/introduction");
+  await page.getByRole("article").getByRole("link", { name: "choose a skill" }).click();
+  await expect(page).toHaveURL("/docs/skills");
+  await pagination.getByRole("link", { name: "Next page → Mono case study" }).click();
+  await expect(page).toHaveURL("/docs/concepts/local-first-application");
+  await pagination.getByRole("link", { name: "← Previous page Using the skills" }).click();
+  await expect(page).toHaveURL("/docs/skills");
 });
 
 test("wide reading rails stay visible and the outline tracks scrolling", async ({ page }, info) => {
@@ -241,12 +255,12 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   await page.goto("/docs/introduction");
   await page.evaluate(() => document.fonts.ready);
   const outline = page.getByRole("navigation", { name: "On this page", exact: true });
-  const first = outline.getByRole("link", { name: "The problem it addresses", exact: true });
-  const last = outline.getByRole("link", { name: "What this release provides", exact: true });
+  const first = outline.getByRole("link", { name: "Start with one action", exact: true });
+  const last = outline.getByRole("link", { name: "Try it in a project", exact: true });
   const supportsHighlight = await page.evaluate(() => CSS.supports("scroll-target-group: auto"));
   const active = outline.locator("a:target-current");
   if (supportsHighlight) {
-    await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+    await expect(active).toHaveAttribute("href", "#start-with-one-action");
     await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(active).toHaveCSS("color", "rgb(42, 104, 166)");
   }
@@ -255,15 +269,13 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   await expect(page.getByRole("banner")).toBeInViewport();
   await expect(sidebar.locator(":scope > div")).toBeInViewport();
   await expect(outline).toBeInViewport();
-  if (supportsHighlight)
-    await expect(active).toHaveAttribute("href", "#what-this-release-provides");
+  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
   await first.click();
-  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#start-with-one-action");
   // Scrolling must update the outline even when the fragment remains on the first section.
   await page.mouse.wheel(0, 2000);
-  await expect(page).toHaveURL(/#the-problem-it-addresses$/);
-  if (supportsHighlight)
-    await expect(active).toHaveAttribute("href", "#what-this-release-provides");
+  await expect(page).toHaveURL(/#start-with-one-action$/);
+  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
   const docsLink = page
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("link", { name: "Docs", exact: true });
@@ -290,7 +302,7 @@ test("the outline marker slides to the current section as you scroll", async ({ 
   const outline = page.getByRole("navigation", { name: "On this page", exact: true });
   const rail = outline.getByRole("list");
   const active = outline.locator("a:target-current");
-  await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+  await expect(active).toHaveAttribute("href", "#start-with-one-action");
   await rail.evaluate((list) => {
     let slides = 0;
     list.setAttribute("data-slide-count", String(slides));
@@ -315,13 +327,13 @@ test("the outline marker slides to the current section as you scroll", async ({ 
 
   await page.mouse.move(700, 300);
   await page.mouse.wheel(0, 4000);
-  await expect(active).toHaveAttribute("href", "#what-this-release-provides");
+  await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
   await expect.poll(slideCount).toBeGreaterThan(0);
   await expect.poll(markerOffset).toBeCloseTo(0, 0);
   const slidesDown = await slideCount();
 
   await page.mouse.wheel(0, -4000);
-  await expect(active).toHaveAttribute("href", "#the-problem-it-addresses");
+  await expect(active).toHaveAttribute("href", "#start-with-one-action");
   await expect.poll(slideCount).toBeGreaterThan(slidesDown);
   await expect.poll(markerOffset).toBeCloseTo(0, 0);
 
@@ -347,7 +359,7 @@ test("Markdown can be viewed and copied with the keyboard", async ({ page, conte
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
   await link.click();
   await expect(page).toHaveURL("/docs/concepts/local-first-application.md");
-  await expect(page.locator("body")).toContainText("# A local-first application");
+  await expect(page.locator("body")).toContainText("# Mono case study");
 });
 
 test("Markdown copy failures offer a working manual alternative and can be retried", async ({

@@ -1,58 +1,34 @@
 # The Stack
 
-The Stack is a guide to building **local-first TypeScript apps with Effect**. It includes
-three skills that help coding agents build a new app, migrate an existing one, or review
-changes to the architecture and dependencies.
-
-**Separate specifications from implementations.** Start a review with what each operation accepts, returns, stores and exposes. Compare the behavior before and after an agent's change. The guide
-shows where to put each rule, how to share it across interfaces, and how to test it
-when something goes wrong.
+The Stack helps people and coding agents make design decisions in TypeScript and Effect applications. Start with one action. What can the user rely on? Who can confirm it? Which failure would prove the design wrong?
 
 [Read the guide](https://the-stack.urbanfaubion.com/docs/introduction) ·
-[The Stack Mono on GitHub](https://github.com/urban/the-stack-mono) ·
-[Give your agent the guide](https://the-stack.urbanfaubion.com/llms.txt)
+[Values and principles](https://the-stack.urbanfaubion.com/docs/concepts/values-and-principles) ·
+[Agents guide](https://the-stack.urbanfaubion.com/llms.txt)
 
-For a working example, follow the [Notes quick start](https://github.com/urban/the-stack-mono#quick-start).
-The [architecture walkthrough](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application)
-shows how the browser and CLI share validation, conflict handling, and a local SQLite database.
+A field inspector can save a report offline. Claiming an exclusive assignment requires agreement. [Local and distributed work](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed) shows how those decisions affect storage, retries and the interface.
+
+For a working local example, [run The Stack Mono](https://github.com/urban/the-stack-mono#quick-start) and [follow one edit](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application) through the browser, CLI and database.
 
 ## Try it on your project
 
-For a first pass, open your project in a coding agent and give it this prompt. No installation
-is required.
+Give your coding agent one action to review. No installation is required.
 
 > Read https://the-stack.urbanfaubion.com/llms.txt and this project's instructions.
-> Show me one operation's specification and its branded inputs, outputs and failures.
-> What persists if the operation succeeds but the caller loses the reply? Show me the relevant files, one improvement, and a test that would
-> prove it works. Leave the project unchanged.
-
-The [Agents guide](https://the-stack.urbanfaubion.com/llms.txt) links to Markdown versions
-of every article. You can also use **View as Markdown** or **Copy as Markdown** on a docs
-page to share just that topic.
-
-Read [Execution policies](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies) for retries, deadlines and partial results. [Agent workflows](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows) shows how an agent can request human approval and resume after a restart.
+> Trace one save. What survives a restart? What happens if the reply is lost?
+> Recommend the smallest improvement, explain what would change your choice and show how to test it. Leave files unchanged.
 
 ## Choose a skill
 
-| Goal                        | Skill                                        | What to expect                                                                                                                             |
-| --------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Build in an empty directory | [stack-setup](skills/stack-setup/SKILL.md)   | A working app, tests, and commands to run it. Ask for a plan only to explore the design first.                                             |
-| Migrate an existing app     | [stack-adopt](skills/stack-adopt/SKILL.md)   | A step-by-step plan to preserve behavior and data, with checks and a way to undo each step.                                                |
-| Review a Stack project      | [stack-update](skills/stack-update/SKILL.md) | A comparison with the [current standards](https://the-stack.urbanfaubion.com/docs/references/changelog) and available dependency versions. |
+- [stack-setup](skills/stack-setup/SKILL.md) builds an app in an empty directory.
+- [stack-adopt](skills/stack-adopt/SKILL.md) migrates one behavior at a time.
+- [stack-update](skills/stack-update/SKILL.md) checks standards and dependencies.
 
-1. Follow [Using the skills](https://the-stack.urbanfaubion.com/docs/skills#load-a-skill) to check
-   out a revision you trust outside your project. Keep the complete skill folder together.
-2. Open the target project in your agent. Give it the absolute path to the skill's
-   `SKILL.md`, or copy the folder into your agent's skills directory and invoke it by name.
-3. Describe the behavior you need and how you'll know it works. Each skill starts with
-   a read-only review. Give explicit approval for edits, installs, or checks that write files.
+Follow [Using the skills](https://the-stack.urbanfaubion.com/docs/skills#load-a-skill) to load a complete folder from a trusted revision. Each skill starts read-only.
 
-For example, in an empty directory with the setup skill installed in Codex, try this request.
+## Review a guide change
 
-> Use `$stack-setup` to build a notes app. Let me create, list, and rename notes in a browser
-> and a terminal. Keep my notes across restarts and protect an unsaved draft if the title
-> changes in the other interface. You may create files and install dependencies here.
-> Show me the conflict test and how to run both interfaces.
+Read the [project vision](STRATEGY.md#vision) and try the [paired design prompts](evals/stack-setup/README.md#evaluate-design-decisions). Change one constraint and check that the recommendation changes for the right reason.
 
 ## Run the website locally
 

@@ -275,6 +275,7 @@ export function grade(run: string) {
       isDeepStrictEqual(changeset, {
         ...z.record(z.string(), z.unknown()).parse(json(join(defaults, "changeset.json"))),
         baseBranch: config.data.baseBranch,
+        privatePackages: false,
       }),
     audit: verified("pnpm") && deps.every((d) => verified(d.name)),
     dependencies:

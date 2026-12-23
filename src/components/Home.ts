@@ -6,39 +6,29 @@ import { Container } from "./Container";
 import { Hero } from "./Hero";
 import styles from "./Home.module.css";
 
-const titleOpening = "Build local-first";
-const titleEmphasis = "embrace change";
-export const homeTitle = `${titleOpening} apps that ${titleEmphasis}`;
+const titleOpening = "Build apps";
+const titleEmphasis = "easy to change";
+export const homeTitle = `${titleOpening} that are ${titleEmphasis}`;
 
 const agentGuide = "https://the-stack.urbanfaubion.com/llms.txt";
 
 const workflowSteps = (h: Html.H<never>) => [
   {
-    title: "Point your agent at The Stack.",
+    title: "Name the promise.",
     description: h.p(
-      "Give your coding agent the ",
-      h.a.attr("href", "/llms.txt").children("Agents guide"),
-      " so it understands the architecture, tools, and conventions.",
+      "When the app says “saved,” can the user close the window? Can a teammate see the change?",
     ),
   },
   {
-    title: "Set up your project.",
+    title: "Choose the owner.",
     description: h.p(
-      "Use the ",
-      h.a.attr("href", "/docs/skills#set-up-a-new-project").children("setup skill"),
-      " to start a new project or the ",
-      h.a.attr("href", "/docs/skills#adopt-the-stack").children("adoption skill"),
-      " to migrate an existing one.",
+      "A device can save a private draft. A shared decision needs a rule everyone follows.",
     ),
   },
   {
-    title: "Build and iterate.",
+    title: "Test the decision.",
     description: h.p(
-      "Review the specification with your agent, compare it with the ",
-      h.a.attr("href", "/docs/concepts/local-first-application").children("reference design"),
-      ", and review standards and dependencies with the ",
-      h.a.attr("href", "/docs/skills#update-a-stack-project").children("update skill"),
-      ".",
+      "Drop the reply after a save. Check what survived and whether the user can safely try again.",
     ),
   },
 ];
@@ -50,14 +40,14 @@ const concepts = [
     description: "Decide where rules live and how they connect to services.",
   },
   {
-    slug: "local-first-application",
+    slug: "local-and-distributed",
     icon: "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
-    description: "Follow a note from the browser or CLI to a shared SQLite database.",
+    description: "Choose what works offline and what needs agreement across machines.",
   },
   {
     slug: "effect-ui-integration",
     icon: "M3 4h18v16H3zM3 9h18M8 9v11M6 6.5h.01M9 6.5h.01",
-    description: "Model user interactions and test them in an Effect UI workbench.",
+    description: "Keep drafts safe when replies arrive late or out of order.",
   },
   {
     slug: "automated-checks",
@@ -77,16 +67,16 @@ export const Home: PageContent = (h) =>
       h.div.class(styles.intro).children(
         Hero(h, {
           titleId: "home-title",
-          title: [h.span(titleOpening), " apps that ", h.em(`${titleEmphasis}.`)],
+          title: [h.span(titleOpening), " that are ", h.em(`${titleEmphasis}.`)],
           children: [
             h.p
               .class(styles["home-copy"])
               .children(
-                "The Stack is an architecture guide for building with TypeScript, Effect, and coding agents. Review what each part accepts, returns, and stores before reading its implementation. Explore ",
+                "The Stack helps people and coding agents design local-first and distributed applications with TypeScript and Effect. See one working example in ",
                 h.a
                   .attr("href", "https://github.com/urban/the-stack-mono")
                   .children("The Stack Mono"),
-                ", a working Notes app for the browser and CLI.",
+                ".",
               ),
             h.div.class(styles["home-actions"]).children(
               ActionLink(h, { href: "/docs/introduction", label: "Read the guide" }),
@@ -108,7 +98,7 @@ export const Home: PageContent = (h) =>
           h.code(
             "Read ",
             h.a.attr("href", agentGuide).children(agentGuide),
-            " and trace one operation. Show me its specification, what it stores or exposes, and a test for what happens when it fails. Leave the project unchanged.",
+            " and trace one operation in this project. What can the user rely on? Recommend a design, explain what would change your mind and give me a failure case to test. Leave files unchanged.",
           ),
         ),
       h.section

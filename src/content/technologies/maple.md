@@ -27,6 +27,6 @@ catalog:
   role: Maple Local stores telemetry for a shared human dashboard and structured agent queries.
 ---
 
-**Local telemetry backend:** use Maple Local with Effect's OTLP exporter. Instrumentation stays in capabilities; the host configures collection, destination, access, and retention. People inspect its dashboard and agents retrieve structured evidence from the same local store. Verify a real operation and expected failure through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).
+Use Maple Local to inspect development traces from Effect's OTLP exporter. People can use the dashboard and agents can query the same store. Verify [retrieval separately from export](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).
 
-Use local CLI/query access. Hosted MCP is a separate offering. Local operation and strict offline operation have different settings; review the upstream network behavior. Maple is source-available under the Functional Source License, with each release converting to Apache 2.0 after two years. Keep that licensing distinction explicit.
+Check network settings for strict offline use. Hosted MCP is separate. Maple is source-available under the Functional Source License. Each release converts to Apache 2.0 after two years.

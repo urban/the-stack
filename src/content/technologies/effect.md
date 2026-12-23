@@ -4,19 +4,19 @@ target: Effect 4
 role: Describe how work executes, including failures, dependencies, and resources.
 principles:
   - id: specifications
-    reason: Operation types, Schema declarations and tool definitions can be read independently of handlers and providers.
+    reason: Read the operation's types and schemas without opening its handlers.
   - id: valid-states
-    reason: Typed failure and context channels make more than the happy path visible.
+    reason: Callers see which failures to handle and which services to supply.
   - id: explicit-behavior
-    reason: Resource lifetimes and execution requirements are part of the program rather than hidden conventions.
+    reason: Scopes determine when resources are released.
   - id: functional-composition
-    reason: Compose descriptions of work while keeping pure decisions separate from side effects.
+    reason: Combine operations and keep pure decisions separate.
   - id: contracts
-    reason: Workflows request service contracts while host-owned Layers select their concrete implementations.
+    reason: Hosts use Layers to supply the requested services.
   - id: shared-understanding
-    reason: Explicit outcomes identify failure and recovery paths to discuss with product stakeholders.
+    reason: Named outcomes make recovery options easier to discuss.
   - id: bounded-work
-    reason: Execution needs deliberate limits and observable outcomes when capacity is exhausted.
+    reason: Timeouts and concurrency limits bound resource use.
 resources:
   - label: Effect 4 documentation
     href: https://effect.website/docs/v4/
@@ -39,14 +39,12 @@ catalog:
   role: Effect executes operations with explicit failures, dependencies, concurrency, and resource scopes.
 ---
 
-**Required:** Effect for executable operations, coherent service dependencies, typed failures, concurrency, and resource lifetimes. Keep deterministic rules as plain functions. Use Schema at external boundaries and Layers for host-owned construction.
-
-Distinguish expected failures, defects, interruption, and uncertain write outcomes. Bound attempts, deadlines, concurrency, queues, and payloads. The workflow model owns recovery after an operation ends; local retries must respect broader budgets.
-
-Use the [composition rules](/docs/concepts/application-composition) for capability/transport contracts and resource ownership. Use Effect's native backend tracing and OTLP export with [Maple Local](/docs/references/technologies/maple). Verify useful retrieval through the [feedback loop](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability).
+Use Effect for operations that need services, typed failure handling or resource cleanup. Leave deterministic rules in plain functions.
 
 ## Read the agreement before running it
 
-Review arguments and all three channels of `Effect<A, E, R>` together. Keep success, expected failure and service requirements narrow. Use tagged errors and recover selectively. Preserve the remaining failures for the caller. Use Schema for errors crossing a process boundary and keep private provider details out of the encoded payload.
+Read the arguments and all three channels of `Effect<A, E, R>` together. A caller gets an `A` on success, can handle the expected failures in `E` and must supply the services in `R`. Keep each as narrow as the operation allows.
 
-Review [execution policies](/docs/concepts/execution-policies) when changing Layers, even when every signature stays the same. For [agent workflows](/docs/concepts/agent-workflows), declare the workflow, tools and decision schema separately from the handlers. Use Effect Cluster when the host needs persisted coordination. Ordinary Notes operations run directly in Effect.
+Recover selectively. A missing file might be expected. A programming defect or interruption calls for different handling. A lost reply may leave the outcome unknown.
+
+Use Schema at external boundaries and [Layers](/docs/concepts/application-composition#supply-providers-and-own-their-lifetimes) for host-owned construction. Review [execution policies](/docs/concepts/execution-policies) when a Layer changes, even if every signature stays the same.

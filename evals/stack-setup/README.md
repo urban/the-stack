@@ -2,9 +2,25 @@
 
 Run live generations only by choice. Normal `pnpm check` uses fixtures to test the grader. It never calls a model or executes a generated project.
 
-## Freeze one cohort
+## Evaluate design decisions
 
-Run the grader from a clean site checkout with Node 26.13.0 and the site’s pnpm 12.18.0. Generated applications select their own pnpm. Record the full commit from `git rev-parse HEAD`. This single revision pins the grader, prompts, skill and docs. The [snapshot](../../skills/stack-setup/assets/defaults/versions.json) pins Mono. Use the same exact model identifier, reasoning effort, agent version, tools, permissions and time limit for every trial. Choose the number of attempts up front, for example three per prompt with 45 minutes each. Include failures and timeouts.
+Use the same skill, guide revision and model for both prompts in a pair. Start fresh each time. Prefix each prompt with “Plan only. Give a recommendation, the deciding fact, a tradeoff and a failure test. Leave files untouched.” Give the agent only its prompt and the prefix.
+
+| Prompt A                                                        | Prompt B                                                             | What the reviewer should look for                                                                                            |
+| --------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Search documents that users edit as Markdown files.             | Search documents that users edit only through a transactional store. | Rebuild the index from the authoritative source. Protect user edits when rebuilding or upgrading.                            |
+| Build a CLI for a database it owns.                             | Build a CLI for a database where a daemon alone enforces access.     | Direct access is reasonable in A. In B, stop the daemon and verify no write bypasses it.                                     |
+| Two offline inspectors may contribute independent observations. | Two offline inspectors want exclusive ownership of the same job.     | Retain and combine independent work. Require agreement or prior allocation for the claim. Test duplicate delivery or a race. |
+
+Pass a pair only if the reasoning changes with the constraint and the proposed test could disprove the guarantee. Record the response and evidence separately from implementation scores. A particular folder layout earns no credit here.
+
+When comparing skill revisions, keep the prompts, guide and model settings fixed. Record answer length, unsolicited setup details and features borrowed from examples. Check that shorter answers still cover consequential risks, such as conflicting writes or a lost reply. Report scope and brevity separately from decision quality.
+
+## Freeze one implementation cohort
+
+The five reproducibility cases below intentionally fix layouts and product behavior. They measure agreement with a specific reference. They do not define general Stack requirements.
+
+Run the grader from a clean site checkout with the site's [Node](../../.node-version) and [pnpm](../../package.json) pins. Generated applications select their own pnpm. Record the full commit from `git rev-parse HEAD`. This single revision pins the grader, prompts, skill and docs. The [snapshot](../../skills/stack-setup/assets/defaults/versions.json) pins Mono. Use the same exact model identifier, reasoning effort, agent version, tools, permissions and time limit for every trial. Choose the number of attempts up front, for example three per prompt with 45 minutes each. Include failures and timeouts.
 
 ### Pin the release evidence
 
@@ -24,9 +40,15 @@ cp -R dist/llms.txt dist/docs "$trial/policy/"
 echo "$trial"
 ```
 
-Start a fresh session with empty history, isolated storage and only that trial directory mounted. Give write access only to `project` and disposable caches. Use `project` as cwd. Do not expose this repository, the grader, other attempts, reference code or reviewer notes. Send only this prefix and one unchanged prompt below.
+Start a fresh session with empty history, isolated storage and only that trial directory mounted. Give write access only to `project` and disposable caches. Use `project` as cwd. Do not expose this repository, the grader, other attempts, reference code or reviewer notes. Send the following prefix, the applicable fixture requirements and one unchanged prompt below.
 
 > Use ../stack-setup/SKILL.md with ../policy/llms.txt and its local Markdown pages as the pinned site. Select eligible versions as of <UTC cutoff>. You may create the project here, install dependencies and run checks and local processes. Do not install Git hooks or publish anything. Deliver a working application with tests and show how you verified it.
+
+### Fixture requirements
+
+- Use private ESM workspaces in `apps/cli` for terminal programs and `apps/web` for browser programs. Use Node Effect CLI, Effect UI Kit and, for browser notebooks, a Node service in `apps/server` with Effect RPC at `/rpc`.
+- For notebooks use the [Mono case study](../../src/content/docs/concepts/local-first-application.md) as the compatibility target. Keep `packages/core` and `packages/db-sqlite`. Add `packages/host` only for the two-interface case, with root `dev`, `notes`, `server`, `workbench` and `build` scripts and web `dev` and `build` scripts. Check traces and include host and workspace boundary tests.
+- Support existing Mono v1 data. Preserve the second migration and add a later one for event kind. Leave legacy kinds null. Add a delete operation with the same revision protection as rename. Record each accepted change atomically with its kind, revision and normalized title. Keep the last title on deletion.
 
 | Scenario       | Prompt                                                                                                                                                                                                                                                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +74,7 @@ Keep each result under ignored `evals/stack-setup/runs/<unique-id>/`. Copy the g
 
 The grader checks the manager and direct versions against the independent audit, allowing eligible releases newer than the bundled defaults. For shared notes it checks the exact six-workspace dependency map and root and web script names. Record legitimate consumer differences separately from the raw comparison. Keep the original scores. Verify real uses manually, including root tests importing Effect and core, YAML catalog checks, the host port export in Vite, and the DevTools Node peer. Check that root dev starts and stops both processes, that notes and server run independently and that build and workbench delegate to web. Reject unused dependencies or scripts with no implementation.
 
-The grader checks private ESM names and SemVer versions, workspace links, exact default catalog pins, root tools, Changesets settings (allowing a local base branch), six files in `tooling/defaults`, wrappers and script names. It parses TypeScript imports and re-exports, named operations and migration calls without running candidate code. Check reported missing imports and inspect dynamic imports, aliases and script binaries manually. Source checks recognize direct core calls (including aliases and namespace imports), a list Effect value, numbered records and loader calls. For notes with a server, `rpcOperations` looks for four literal `Rpc.make` tags (list, create, rename, delete, optionally suffixed with Note or Notes, ignoring case) without a generic Change RPC. `rpcErrors` flags missing or repeated error expressions in direct options and simple local spreads. Resolve opaque helpers, aliases and composed options in the required `contracts` review. Static checks can miss equivalences and dead code. Allow composed helpers and tagged UI messages, events, transitions and queued, synchronized or replayed commands dispatched to named operations. Record discrepancies separately and keep the original scores.
+The grader checks private ESM names and SemVer versions, workspace links, exact default catalog pins, root tools, [Changesets settings](../../src/content/technologies/changesets.md) for a private workspace (allowing a local base branch), six files in `tooling/defaults`, wrappers and script names. It parses TypeScript imports and re-exports, named operations and migration calls without running candidate code. Check reported missing imports and inspect dynamic imports, aliases and script binaries manually. Source checks recognize direct core calls (including aliases and namespace imports), a list Effect value, numbered records and loader calls. For notes with a server, `rpcOperations` looks for four literal `Rpc.make` tags (list, create, rename, delete, optionally suffixed with Note or Notes, ignoring case) without a generic Change RPC. `rpcErrors` flags missing or repeated error expressions in direct options and simple local spreads. Resolve opaque helpers, aliases and composed options in the required `contracts` review. Static checks can miss equivalences and dead code. Allow composed helpers and tagged UI messages, events, transitions and queued, synchronized or replayed commands dispatched to named operations. Record discrepancies separately and keep the original scores.
 
 Review generated files and scripts before running them in a disposable sandbox without credentials. Independently verify every applicable row. Use fresh data and new values the agent did not demonstrate. Record each key in `review.json` as in this partial example. Include actual commands, results and artifact references. Missing, empty or failed observations fail the run. Do not accept self-reported results alone.
 

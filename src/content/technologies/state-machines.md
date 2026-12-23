@@ -5,11 +5,11 @@ principles:
   - id: valid-states
     reason: Explicit states and permitted transitions constrain the behavior your model allows.
   - id: explicit-behavior
-    reason: The statechart decides when to invoke work; Effect owns how that work executes.
+    reason: A state machine chooses when to act. Effect runs the work.
   - id: shared-understanding
-    reason: Visual, interactive models give product managers, developers, and coding agents a shared mental model grounded in the implementation.
+    reason: A transition table lets a team review what each state permits.
   - id: bounded-work
-    reason: Own workflow recovery budgets, expiry, and overload outcomes; Effect owns local attempt limits and operation deadlines.
+    reason: Workflow deadlines limit the time available for individual attempts.
 resources:
   - label: Finite-state machines
     href: https://en.wikipedia.org/wiki/Finite-state_machine
@@ -27,10 +27,8 @@ catalog:
   role: State machines make workflow states, events, transitions, and recovery explicit.
 ---
 
-**Use for coordinated lifecycles:** model states, events, guards, and transitions when ordering, waits, approvals, parallel phases, or recovery warrant an explicit model. Start with typed transitions or a reducer. Keep a simple sequential operation in Effect.
+Keep a simple sequence in Effect. Introduce explicit states when the next permitted action depends on prior events, ordering or recovery. Start with a typed reducer. Add hierarchy when several states share a rule.
 
-States represent behavior-changing distinctions. Use hierarchy to share meaningful policy; keep guards synchronous and free of I/O. The model owns workflow progression and broader deadlines. Effect executes bounded operations and reports outcomes. Remove displaced loops and flags when transitions become authoritative.
+A workflow decides when work may start and whether to recover. Effect runs each [bounded operation](/docs/concepts/execution-policies) and reports the result. Keep guards synchronous and free of I/O. Remove old flags and loops when the model takes over.
 
-A statechart does not persist work automatically. Durable execution additionally needs stored identity/progress, restart ownership, and reconciliation around uncertain writes. A local extension can use SQLite and recovery on application reopen; remote execution requires separate host guarantees. Test interruption between an external action and its checkpoint before claiming repeat safety.
-
-[Effect UI](/docs/concepts/effect-ui-integration) owns local frontend transitions; backend workflow state stays behind its capability contract. For an agent harness, use a [durable human decision](/docs/concepts/agent-workflows) when a wait must outlive the host. The workflow owns expiry, resumption and recovery. The agent can request review. Only an authorized person can supply the decision. Mono's optional Cluster host delivers the decision. The Notes writer rechecks permission and expiry and records a receipt with the rename.
+If the workflow must survive a restart, persist its identity and progress. Specify who resumes it and how to reconcile an interrupted action. See [human approval](/docs/concepts/agent-workflows) for a durable wait.

@@ -26,6 +26,6 @@ catalog:
   role: Type-aware linting with the Cloudflare preset and Effect diagnostics, alongside automatic source formatting.
 ---
 
-**Required:** type-aware Oxlint through the supported Effect-patched Rust backend. Run safe fixes first, normalize their formatting, then fail on unresolved errors. Keep separate full-tsconfig checks and behavior tests.
+Use type-aware Oxlint with the [supported Effect backend](/docs/references/technologies/tsrs). Extend `@cloudflare/oxlint-config` and the recommended Effect preset with explicit safety rules. Apply safe fixes and fail on remaining errors.
 
-Extend `@cloudflare/oxlint-config` and the recommended Effect preset. Apply explicit safety rules as described in the [lint policy](/docs/references/technologies/anti-slop). Verify meaningful rejecting and accepting fixtures through the real command. Keep source/test coverage complete and exceptions narrow. See [Checks and feedback](/docs/concepts/automated-checks) for the required checks and [Mono's Oxlint configuration](https://github.com/urban/the-stack-mono/blob/main/tooling/defaults/oxlint.ts) for the rules.
+[Check the actual diagnostics](/docs/concepts/automated-checks#enforce-supported-architectural-boundaries) in source and tests. Keep full TypeScript checking separate. See [Mono's configuration](https://github.com/urban/the-stack-mono/blob/main/tooling/defaults/oxlint.ts) for an example.

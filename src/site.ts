@@ -23,7 +23,7 @@ const landing = renderPage(
   {
     title: homeTitle,
     description:
-      "An architecture guide for local-first TypeScript apps built with Effect and coding agents. Compose independent parts, model valid states, and verify changes quickly.",
+      "A guide to designing local-first and distributed applications with TypeScript and Effect. Decide where work belongs and how to verify it.",
     landing: true,
   },
   Home,

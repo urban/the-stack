@@ -1,11 +1,11 @@
 ---
 name: Lefthook
-role: Run the required pnpm check feedback loop before every commit.
+role: Run the project's checks before a commit.
 principles:
   - id: early-feedback
-    reason: Runs formatting, safe lint fixes, strict type checks, and tests at the commit boundary.
+    reason: Catch mistakes before they reach other contributors.
   - id: trustworthy-system
-    reason: Blocks commits with unresolved failures and keeps the same validation entry point in local work and CI.
+    reason: Local work and CI run the same checks.
 resources:
   - label: Lefthook guide
     href: https://lefthook.dev/
@@ -13,9 +13,9 @@ resources:
   - label: Staging automatic fixes
     href: https://lefthook.dev/configuration/stage_fixed/
     description: Understand how fixed files are added back to the commit.
-  - label: Automated checks and feedback
+  - label: Checks and feedback
     href: /docs/concepts/automated-checks
-    description: Follow the required scripts and the automatic repair, verify, and repeat workflow.
+    description: See which checks to run and when to review fixes.
 related:
   - pnpm
   - oxlint
@@ -25,11 +25,11 @@ catalog:
   order: 8
   slugs:
     - lefthook
-  role: "Run pnpm check before commits: automatic repairs, strict type checks, and tests."
+  role: Lefthook runs pnpm check before commits in maintained projects.
 ---
 
-**Required for maintained projects:** run the full root `pnpm check` from a version-controlled pre-commit hook and in CI. Mono installs Lefthook during `pnpm install` through its approved build and `prepare` script.
+Maintained projects run [the full check](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop) in a version-controlled pre-commit hook and in CI. Preserve partial staging. Stage repairs only on already-staged paths and stop on restoration conflicts.
 
-For new setup, configure the hook but keep `allowBuilds.lefthook` false and omit automatic installation, including `prepare`. Before an authorized `pnpm exec lefthook install`, confirm `git rev-parse --show-toplevel` matches the target, `git config --get core.hooksPath` shows no custom path and existing hooks do not conflict. Preserve existing hooks and report whether installation ran.
+For new projects, configure the hook with `allowBuilds.lefthook` set to `false`. Omit automatic installation, including `prepare`. Existing projects may already have an approved install script.
 
-Stage successful repairs only for already-staged paths, preserve partial edits, and stop on restoration conflicts. Agents correct failures and never bypass hooks or weaken checks. Required CI status supplies the remote enforcement boundary. Compare [Mono's pre-commit hook](https://github.com/urban/the-stack-mono/blob/main/lefthook.yml) with the [required checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop).
+Before running `pnpm exec lefthook install`, get authorization. Confirm `git rev-parse --show-toplevel` matches the target, `git config --get core.hooksPath` shows no custom path and existing hooks do not conflict. Preserve them and report installation status.

@@ -28,11 +28,11 @@ catalog:
   order: 10
   slugs:
     - effect-ui
-  role: Effect UI owns interaction and reactive reads; its kit supplies headless controls.
+  role: Effect UI manages interactions and shared reads. Its kit supplies controls.
 ---
 
-**Required for frontend work:** Effect UI's schema-backed Model, typed Messages, pure update/view, and runtime-executed Commands. Use Query for shared backend reads and internal Effect RPC for application communication. Keep domain acceptance in core.
+Use Effect UI for frontends. Keep interaction state in a schema-backed Model. Use Query for shared reads. Commands reach backend operations through the selected client. A browser-only tool can run entirely in its Model.
 
-Effect UI Kit supplies headless controls inside the `effect` package. Use its suitable interaction primitives with application-owned labels, styling, and feature state. Native HTML covers static content and links. Effect Atom remains a lower-level reactive building block with explicit registry ownership; it does not replace the ordinary Model/Query path.
+Choose Effect UI Kit primitives for supported controls. Keep labels and product behavior in the feature. Use native HTML for static content and links. Use Effect Atom for independent reactive projections only when you can name the owner of their registry and lifetime.
 
-Use Story, Scene, and Play for transitions, rendered interaction, and runtime composition. Inspect Messages, Models, and Commands through local DevTools. Preserve real-browser evidence for browser guarantees. The [integration guide](/docs/concepts/effect-ui-integration) owns these roles. Effect UI modules are experimental; pin compatible releases and verify the behavior used.
+Follow [Effect UI integration](/docs/concepts/effect-ui-integration) to handle late replies and choose tests. Pin compatible releases and verify the experimental APIs you use.
