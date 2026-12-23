@@ -19,6 +19,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "src/**/*",
+    "scripts/**/*.ts",
     "evals/stack-setup/*.ts",
     "skills/**/*.mjs",
     "tests/**/*.ts"
