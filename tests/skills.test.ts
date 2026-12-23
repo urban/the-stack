@@ -12,9 +12,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
-import { z } from "zod";
 import { files, pages, read } from "./site";
 
 test("the published task links point to standalone skill entrypoints", () => {
@@ -24,11 +24,11 @@ test("the published task links point to standalone skill entrypoints", () => {
     expect(read("docs/skills.md")).toContain(href);
     const source = readFileSync(`skills/${name}/SKILL.md`, "utf8");
     const metadata = source.split("---")[1];
-    const frontmatter = z.strictObject({
-      name: z.literal(name),
-      description: z.string().trim().min(1),
+    const frontmatter = Schema.Struct({
+      name: Schema.Literal(name),
+      description: Schema.Trim.check(Schema.isNonEmpty()),
     });
-    frontmatter.parse(parse(metadata));
+    Schema.decodeUnknownSync(frontmatter, { onExcessProperty: "error" })(parse(metadata));
     expect(parse(readFileSync(`skills/${name}/agents/openai.yaml`, "utf8"))).toMatchObject({
       policy: { allow_implicit_invocation: false },
     });

@@ -2,57 +2,89 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { Effect, Option, Schema } from "effect";
 import { parse } from "yaml";
+import changesetDefaults from "../../skills/stack-setup/assets/defaults/changeset.json" with { type: "json" };
 import { inspectSources, notesStructure } from "./source.ts";
-import { z } from "zod";
 
-const scenarios = z.enum(["notes", "minimal-cli", "persistent-cli", "local-web", "calculator"]);
-const inputs = z.strictObject({
-  scenario: scenarios,
-  revision: z.string().regex(/^[0-9a-f]{40}$/),
-  model: z.string().trim().min(1),
-  settings: z.string().trim().min(1),
-  session: z.string().trim().min(1),
+const Text = Schema.Trim.check(Schema.isNonEmpty());
+const Inputs = Schema.Struct({
+  scenario: Schema.Literals(["notes", "minimal-cli", "persistent-cli", "local-web", "calculator"]),
+  revision: Schema.String.check(Schema.isPattern(/^[0-9a-f]{40}$/)),
+  model: Text,
+  settings: Text,
+  session: Text,
 });
+const decodeInputs = Schema.decodeUnknownSync(Inputs, { onExcessProperty: "error" });
 const semver =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|[\da-zA-Z-]*[a-zA-Z-][\da-zA-Z-]*)(?:\.(?:0|[1-9]\d*|[\da-zA-Z-]*[a-zA-Z-][\da-zA-Z-]*))*)?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/;
-const stringMap = z.record(z.string(), z.string());
-const manifest = z.object({
-  name: z.string().optional(),
-  version: z.string().optional(),
-  private: z.boolean().optional(),
-  type: z.string().optional(),
-  packageManager: z.string().optional(),
-  scripts: stringMap.default({}),
-  optionalDependencies: stringMap.default({}),
-  peerDependencies: stringMap.default({}),
-  dependencies: stringMap.default({}),
-  devDependencies: stringMap.default({}),
+const StringMap = Schema.Record(Schema.String, Schema.String).pipe(
+  Schema.withDecodingDefaultKey(Effect.succeed({})),
+);
+const Manifest = Schema.Struct({
+  name: Schema.optional(Schema.String),
+  version: Schema.optional(Schema.String),
+  private: Schema.optional(Schema.Boolean),
+  type: Schema.optional(Schema.String),
+  packageManager: Schema.optional(Schema.String),
+  scripts: StringMap,
+  optionalDependencies: StringMap,
+  peerDependencies: StringMap,
+  dependencies: StringMap,
+  devDependencies: StringMap,
 });
+const decodeManifest = Schema.decodeUnknownSync(Manifest);
+const decodeWorkspace = Schema.decodeUnknownSync(
+  Schema.Struct({
+    catalog: StringMap,
+    minimumReleaseAge: Schema.optional(Schema.Int),
+    minimumReleaseAgeExclude: Schema.optional(Schema.Array(Schema.String)),
+    allowBuilds: Schema.optional(Schema.Struct({ lefthook: Schema.optional(Schema.Boolean) })),
+    packages: Schema.optional(Schema.Array(Schema.String)),
+  }),
+);
+const decodeConfig = Schema.decodeUnknownOption(Schema.Struct({ baseBranch: Text }));
+const Version = Schema.String.check(Schema.isPattern(semver));
+const UtcTimestamp = Schema.String.check(
+  Schema.isPattern(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/),
+  // Date.parse normalizes impossible dates such as February 30.
+  Schema.makeFilter((text) => {
+    const date = new Date(text);
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 19) === text.slice(0, 19);
+  }),
+);
+const Release = Schema.Struct({
+  version: Version,
+  deprecated: Schema.optional(Schema.Literal("")),
+  latest: Version,
+  stable: Version,
+  published: UtcTimestamp,
+  checked: UtcTimestamp,
+  reason: Schema.optional(Text),
+});
+const Audit = Schema.Record(Schema.String, Release);
+const decodeAudit = Schema.decodeUnknownOption(Audit);
+const decodeReview = Schema.decodeUnknownSync(
+  Schema.Record(Schema.String, Schema.Struct({ pass: Schema.Boolean, observation: Schema.String })),
+);
+
 const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : "");
-const json = (path: string): unknown => JSON.parse(read(path) || "{}");
+const decodeJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Json));
+const json = (path: string) => decodeJson(read(path) || "{}");
 const defaults = join(import.meta.dirname, "../../skills/stack-setup/assets/defaults");
-const versions = manifest
-  .extend({ revision: z.string() })
-  .parse(json(join(defaults, "versions.json")));
-const release = z.object({
-  version: z.string().regex(semver),
-  deprecated: z.literal("").optional(),
-  latest: z.string().regex(semver),
-  stable: z.string().regex(semver),
-  published: z.iso.datetime(),
-  checked: z.iso.datetime(),
-  reason: z.string().trim().min(1).optional(),
-});
+const versions = Schema.decodeUnknownSync(
+  Schema.Struct({ ...Manifest.fields, revision: Schema.String }),
+)(json(join(defaults, "versions.json")));
 
 const eligible = (
   name: string,
-  row: z.infer<typeof release> | undefined,
+  row: typeof Release.Type | undefined,
   age: number,
   cutoff: number,
 ) => {
-  if (!row || row.version === "0.0.0" || cutoff - Date.parse(row.published) < age * 60_000)
+  if (!row || row.version === "0.0.0" || cutoff - Date.parse(row.published) < age * 60_000) {
     return false;
+  }
   const prerelease = row.version.split("+")[0]?.includes("-");
   return (
     (!prerelease || name === "tsrs") &&
@@ -90,16 +122,16 @@ const children = (dir: string) =>
     : [];
 
 export function grade(run: string) {
-  const { session, ...settings } = inputs.parse(json(join(run, "inputs.json")));
+  const { session, ...settings } = decodeInputs(json(join(run, "inputs.json")));
   const { scenario } = settings;
   const auditPath = join(run, "audit.json");
-  const audit = z.record(z.string(), release).safeParse(json(auditPath)).data ?? {};
+  const audit: typeof Audit.Type = Option.getOrElse(decodeAudit(json(auditPath)), () => ({}));
   const required = owners[scenario];
   const durable = required.includes("packages/core");
   const web = required.includes("apps/web");
   const root = realpathSync(join(run, "project"));
   const source = (path: string) => read(join(root, path));
-  const pkg = (dir: string) => manifest.parse(json(join(root, dir, "package.json")));
+  const pkg = (dir: string) => decodeManifest(json(join(root, dir, "package.json")));
   const main = { path: ".", ...pkg(".") };
   const paths = ["apps", "packages"]
     .flatMap((base) => children(join(root, base)).map((child) => base + "/" + child))
@@ -115,12 +147,15 @@ export function grade(run: string) {
     .sort();
   const expected = required
     .flatMap((path) => {
-      if (!durable || path === "packages/core") return [];
+      if (!durable || path === "packages/core") {
+        return [];
+      }
       const targets = ["packages/core"];
-      if (path === "packages/host" || path === "apps/server" || path === "apps/cli")
+      if (path === "packages/host" || path === "apps/server" || path === "apps/cli") {
         targets.push(
           scenario === "notes" && path !== "packages/host" ? "packages/host" : "packages/db-sqlite",
         );
+      }
       return targets.map((target) => path + " -> " + target + " workspace:*");
     })
     .sort();
@@ -128,18 +163,10 @@ export function grade(run: string) {
   const {
     catalog,
     allowBuilds,
-    minimumReleaseAge,
-    minimumReleaseAgeExclude,
-    packages: members,
-  } = z
-    .object({
-      catalog: stringMap.default({}),
-      minimumReleaseAge: z.number().int().default(1440),
-      minimumReleaseAgeExclude: z.array(z.string()).default([]),
-      allowBuilds: z.object({ lefthook: z.boolean().optional() }).optional(),
-      packages: z.array(z.string()).default([]),
-    })
-    .parse(parse(source("pnpm-workspace.yaml")) ?? {});
+    minimumReleaseAge = 1440,
+    minimumReleaseAgeExclude = [],
+    packages: members = [],
+  } = decodeWorkspace(parse(source("pnpm-workspace.yaml")) ?? {});
   const cutoff = Math.min(...Object.values(audit).map((row) => Date.parse(row.checked)));
   const verified = (name: string) => eligible(name, audit[name], minimumReleaseAge, cutoff);
   const fields = [
@@ -185,10 +212,10 @@ export function grade(run: string) {
     "@effect/platform-node",
   ];
   const changeset = json(join(root, ".changeset/config.json"));
-  const config = z.object({ baseBranch: z.string().trim().min(1) }).safeParse(changeset);
+  const config = decodeConfig(changeset);
   const sources = inspectSources(root, projects);
   const missing = sources.flatMap((file) => file.missing);
-  const runtime: Record<string, string[]> = {
+  const runtime: Record<string, Array<string>> = {
     "apps/cli": ["effect", "@effect/platform-node"],
     "apps/server": ["effect", "@effect/platform-node"],
     "apps/web": ["effect"],
@@ -196,7 +223,7 @@ export function grade(run: string) {
     "packages/host": ["effect"],
     "packages/db-sqlite": ["effect", "@effect/sql-sqlite-node"],
   };
-  const notesDev: Record<string, string[]> = {
+  const notesDev: Record<string, Array<string>> = {
     ".": [...rootTools, "packages/core", "effect", "vite", "yaml"],
     "apps/web": ["vite", "vitest", "@effect/ui-devtools", "@effect/platform-node", "packages/host"],
     "packages/core": ["@effect/vitest", "vitest"],
@@ -270,11 +297,11 @@ export function grade(run: string) {
       ),
     boundaries: wires.join() === expected.join(),
     changesets:
-      config.success &&
+      Option.isSome(config) &&
       main.devDependencies["@changesets/cli"] === "catalog:" &&
       isDeepStrictEqual(changeset, {
-        ...z.record(z.string(), z.unknown()).parse(json(join(defaults, "changeset.json"))),
-        baseBranch: config.data.baseBranch,
+        ...changesetDefaults,
+        baseBranch: config.value.baseBranch,
         privatePackages: false,
       }),
     audit: verified("pnpm") && deps.every((d) => verified(d.name)),
@@ -341,9 +368,7 @@ export function grade(run: string) {
       Boolean(source("pnpm-lock.yaml")),
     scripts: scripts.length === requiredScripts.length + requiredWebScripts.length,
   };
-  const evidence = z
-    .record(z.string(), z.object({ pass: z.boolean(), observation: z.string() }))
-    .parse(json(join(run, "review.json")));
+  const evidence = decodeReview(json(join(run, "review.json")));
   for (const key of [
     "gate",
     "releases",
@@ -387,15 +412,17 @@ export function grade(run: string) {
   };
 }
 
-export function compare(runs: ReturnType<typeof grade>[]) {
+export function compare(runs: Array<ReturnType<typeof grade>>) {
   const [first] = runs;
-  if (!first || runs.some((run) => JSON.stringify(run.inputs) !== JSON.stringify(first.inputs)))
+  if (!first || runs.some((run) => JSON.stringify(run.inputs) !== JSON.stringify(first.inputs))) {
     throw new Error("Expected one cohort");
+  }
   if (
     new Set(runs.map((r) => r.session)).size !== runs.length ||
     new Set(runs.map((r) => r.root)).size !== runs.length
-  )
+  ) {
     throw new Error("Repeated session or project");
+  }
   const pairs = runs.flatMap((a, i) =>
     runs.slice(i + 1).map((b) => ({
       architecture: isDeepStrictEqual(a.architecture, b.architecture),
@@ -418,6 +445,8 @@ export function compare(runs: ReturnType<typeof grade>[]) {
 
 if (import.meta.main) {
   const report = compare(process.argv.slice(2).map(grade));
-  console.log(JSON.stringify(report, null, 2));
-  if (report.passed !== report.samples) process.exitCode = 1;
+  process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+  if (report.passed !== report.samples) {
+    process.exitCode = 1;
+  }
 }

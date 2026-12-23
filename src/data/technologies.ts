@@ -1,30 +1,37 @@
-import { z } from "zod";
+import { Schema } from "effect";
 
-export const technologySchema = z.strictObject({
-  name: z.string().min(1),
-  target: z.string().min(1).optional(),
-  role: z.string().min(1),
-  resources: z
-    .array(
-      z.strictObject({
-        label: z.string().min(1),
-        href: z.string().min(1),
-      }),
-    )
-    .min(1),
-  catalog: z
-    .object({
-      order: z.number().int().nonnegative(),
-      slugs: z.array(z.string().min(1)).min(1),
-      role: z.string().min(1),
-    })
-    .optional(),
+// Check keys before decoding so only the technology and its resources are closed.
+// A recursive excess-property check would also reject extra catalog metadata.
+const strictStruct = <const Fields extends Schema.Struct.Fields>(fields: Fields) =>
+  Schema.Record(Schema.String, Schema.Unknown)
+    .check(Schema.isPropertyNames(Schema.Literals(Object.keys(fields))))
+    .pipe(Schema.decodeTo(Schema.Struct(fields)));
+
+const Resource = strictStruct({
+  label: Schema.NonEmptyString,
+  href: Schema.NonEmptyString,
 });
+
+const Catalog = Schema.Struct({
+  order: Schema.Natural,
+  slugs: Schema.NonEmptyArray(Schema.NonEmptyString),
+  role: Schema.NonEmptyString,
+});
+
+const Technology = strictStruct({
+  name: Schema.NonEmptyString,
+  target: Schema.optional(Schema.NonEmptyString),
+  role: Schema.NonEmptyString,
+  resources: Schema.NonEmptyArray(Resource),
+  catalog: Schema.optional(Catalog),
+});
+
+export const decodeTechnology = Schema.decodeUnknownSync(Technology);
 
 export type TechnologyEntry = {
   readonly id: string;
   readonly body: string;
-  readonly data: z.infer<typeof technologySchema>;
+  readonly data: typeof Technology.Type;
 };
 
 export const technologyCatalogId = "references/technologies";
@@ -37,6 +44,8 @@ export const requireTechnology = (
   source: string,
 ) => {
   const technology = technologies.find(({ id }) => id === slug);
-  if (!technology) throw new Error(`Unknown technology referenced by ${source}: ${slug}`);
+  if (!technology) {
+    throw new Error(`Unknown technology referenced by ${source}: ${slug}`);
+  }
   return technology;
 };

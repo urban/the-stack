@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
-import { parse } from "yaml";
-import { technologySchema, technologyHref } from "../src/data/technologies";
+import { readContent } from "../src/data/content";
+import { decodeTechnology, technologyHref } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
@@ -11,9 +11,7 @@ const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = readFileSync(new URL(name, technologyDirectory), "utf8");
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
-    if (!frontmatter) throw new Error(`Missing technology frontmatter: ${name}`);
-    return { slug: name.slice(0, -3), ...technologySchema.parse(parse(frontmatter[1])) };
+    return { slug: name.slice(0, -3), ...readContent(name, source, decodeTechnology).data };
   });
 
 describe("public static site", () => {
