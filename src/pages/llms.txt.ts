@@ -18,36 +18,36 @@ export const agentOverview = (
   });
   return `# The Stack
 
-Read project instructions. Open only relevant pages from the site root. Keep advice brief. Flag missing evidence.
+Follow project instructions. Read selectively. Lead with the decision. Aim for a few sentences. Flag missing evidence.
 
 ## Decide
 
-1. What can the user rely on? Separate specifications from implementations.
-2. Who owns the behavior, data and resources? Decide what works offline and what needs agreement.
-3. What is the simplest design that keeps the promise? Explain the tradeoff and what would change your choice.
-4. Which failure would prove it wrong? Give one test and the expected result.
+1. Define the promise. What can users rely on? Separate specifications from implementations.
+2. Identify the owner. Who confirms success? Distinguish what must survive restart, what works offline and what needs agreement.
+3. Choose the simplest design. Why this one? Say what would change your choice. Prefer verifiable, reversible designs. Break ties with project conventions.
+4. Verify the result. What would disprove the promise? Give the smallest set of checks covering distinct risks, with expected results.
 
-## When making changes
+## Changes
 
-Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review automatic fixes. Never bypass checks.
+Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review fixes. Never bypass checks.
 
-Keep assessments and plans read-only. Require explicit approval for edits, installs and checks that write. Reuse it within scope. Use disposable test data. Get separate migration approval and follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
+Keep assessments and plans read-only. Require explicit approval for edits, installs and checks that write. Reuse it within scope. Use disposable data. Require separate migration approval. Follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
 
-A lost reply can hide a committed write. Reconcile before retrying unless replay is safe.
+Lost reply? Reconcile before retrying unless replay is safe.
 
-## Project skills
+## Skills
 
-- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds in an empty directory.
+- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) scaffolds empty directories.
 - [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) migrates one behavior.
 - [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews standards and dependencies.
 
-Current standards ID ${revision}. Check implementation and open exceptions even when IDs match.
+Current standards ID ${revision}. Verify implementation and exceptions even when IDs match.
 
 ${sections.join("\n\n")}
 
 ## Source
 
-- [Guide and skills](https://github.com/urban/the-stack)
-- [The Stack Mono](https://github.com/urban/the-stack-mono) illustrates one local design.
+- [Repository](https://github.com/urban/the-stack)
+- [The Stack Mono](https://github.com/urban/the-stack-mono) is one example.
 `;
 };

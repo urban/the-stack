@@ -114,10 +114,14 @@ test("setup separates design advice from implementation planning and filesystem 
   const [plan, workspace] = implementation.split("## Create the workspace");
 
   expect(advice).toContain("trace to a requested outcome");
-  expect(advice).toMatch(/shared writes.*competing edits.*retries.*lost reply/);
+  expect(advice).toMatch(/shared writes.*partial failure.*competing edits.*retries.*lost reply/);
   expect(advice).toMatch(/design advice.*stop here/i);
   expect(advice).toMatch(/deciding fact.*tradeoff.*what would change/);
-  expect(advice).toMatch(/failure test.*observable result/);
+  expect(advice).toMatch(/each distinct risk.*concrete action.*observable result/);
+  expect(advice).toContain(
+    "](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md)",
+  );
+  expect(advice).not.toMatch(/\b(?:one|a single|exactly 1) failure (?:test|check)\b/i);
   expect(advice).not.toMatch(/inspect\.mjs|pnpm |files, dependencies|assets\/defaults/);
   expect(plan).toMatch(/explicit implementation plan or build.*side effects/);
   expect(plan).toMatch(/stop here for a plan/i);

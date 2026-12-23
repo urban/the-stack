@@ -1,6 +1,6 @@
 # The Stack
 
-The Stack helps people and coding agents make design decisions in TypeScript and Effect applications. Start with one action. What can the user rely on? Who can confirm it? Which failure would prove the design wrong?
+The Stack helps people and coding agents make design decisions in TypeScript and Effect applications. Start with one action. Define the promise. Identify the owner. Choose the simplest design. Verify the result.
 
 [Read the guide](https://the-stack.urbanfaubion.com/docs/introduction) ·
 [Values and principles](https://the-stack.urbanfaubion.com/docs/concepts/values-and-principles) ·
@@ -16,7 +16,7 @@ Give your coding agent one action to review. No installation is required.
 
 > Read https://the-stack.urbanfaubion.com/llms.txt and this project's instructions.
 > Trace one save. What survives a restart? What happens if the reply is lost?
-> Recommend the smallest improvement, explain what would change your choice and show how to test it. Leave files unchanged.
+> Recommend the smallest improvement, explain what would change your choice and show how to check each distinct risk. Leave files unchanged.
 
 ## Choose a skill
 

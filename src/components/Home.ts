@@ -14,21 +14,23 @@ const agentGuide = "https://the-stack.urbanfaubion.com/llms.txt";
 
 const workflowSteps = (h: Html.H<never>) => [
   {
-    title: "Name the promise.",
+    title: "Define the promise.",
+    description: h.p("When the app says “saved,” can I close it? Can a teammate see my work?"),
+  },
+  {
+    title: "Identify the owner.",
     description: h.p(
-      "When the app says “saved,” can the user close the window? Can a teammate see the change?",
+      "The device can confirm a local save. Only the team service can confirm receipt.",
     ),
   },
   {
-    title: "Choose the owner.",
-    description: h.p(
-      "A device can save a private draft. A shared decision needs a rule everyone follows.",
-    ),
+    title: "Choose the simplest design.",
+    description: h.p("Save a private draft locally. Add delivery when someone needs to share it."),
   },
   {
-    title: "Test the decision.",
+    title: "Verify the result.",
     description: h.p(
-      "Drop the reply after a save. Check what survived and whether the user can safely try again.",
+      "Reopen the draft offline. Lose a reply during sharing and check for duplicates.",
     ),
   },
 ];
@@ -42,7 +44,7 @@ const concepts = [
   {
     slug: "local-and-distributed",
     icon: "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0Zm0 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
-    description: "Choose what works offline and what needs agreement across machines.",
+    description: "Decide what survives a restart, works offline or needs agreement.",
   },
   {
     slug: "effect-ui-integration",
@@ -98,7 +100,7 @@ export const Home: PageContent = (h) =>
           h.code(
             "Read ",
             h.a.attr("href", agentGuide).children(agentGuide),
-            " and trace one action. What can the user rely on? Who owns it? Recommend the simplest design. What would change your choice? How would you test it? Leave files unchanged.",
+            " and trace one action. Define the promise. Identify the owner. Choose the simplest design and explain what would change it. Show how to verify the result. Leave files unchanged.",
           ),
         ),
       h.section

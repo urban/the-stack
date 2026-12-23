@@ -35,6 +35,9 @@ order: 1
 
 | Term                 | Meaning                                                                        |
 | -------------------- | ------------------------------------------------------------------------------ |
+| Durability           | Which accepted changes survive a restart.                                      |
+| Availability         | Which actions can finish when a dependency is unreachable.                     |
+| Coordination         | How participants agree on decisions they cannot make independently.            |
 | Authority            | The participant or rule that determines which changes count.                   |
 | Acknowledgment       | A reply confirming a specific fact, such as receipt or completion.             |
 | Receipt              | A stored record of the outcome for a particular request.                       |

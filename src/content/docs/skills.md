@@ -37,7 +37,7 @@ Describe the actions, users and data lifetime. [Setup](https://github.com/urban/
 
 ## Adopt The Stack
 
-[Adoption](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) compares the current behavior with each proposed step. Expect a check for success and failure, affected callers and a way back.
+[Adoption](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) compares the current behavior with each proposed step. Expect checks for distinct risks, affected callers and a way back.
 
 > Use $stack-adopt to assess our offline forms. Preserve drafts and pending submissions across the migration. Show how to test an interrupted upload. Plan only.
 

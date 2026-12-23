@@ -5,7 +5,7 @@ section: Concepts
 order: 2
 ---
 
-A change to an HTTP client can turn one request into three without changing its type. Review how often work runs, what can safely repeat and when the caller stops waiting.
+An HTTP client update can turn one request into three without changing its type. Decide what can repeat and how long the caller waits.
 
 ## Keep work lazy
 
@@ -31,7 +31,10 @@ const lookup = primary.pipe(
 
 One layer owns the overall budget. Three workflow attempts around three client attempts could send nine requests. Stop if a requested delay exceeds the remaining time. Bound queues and decide how to report overload.
 
-**A timeout ends the wait. The write may have committed.** Reconcile with the owner or retry only when the receiver can [recognize the same request](/docs/concepts/local-and-distributed#separate-a-local-save-from-delivery). A stale read cannot prove the write failed.
+**A timeout ends the wait. The write may have committed.** Check every effect of repeating the request.
+
+- Setting a permanent flag twice is safe if nothing else changes and permission still holds.
+- If each call also appends an event, the flag can look right while history is wrong. Require [duplicate protection](/docs/concepts/local-and-distributed#separate-a-local-save-from-delivery) for the whole operation or reconcile with the owner first. A stale read cannot prove failure.
 
 ## Decode an HTTP response in stages
 

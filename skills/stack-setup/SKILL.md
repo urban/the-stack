@@ -9,11 +9,11 @@ Start read-only. Read project instructions and the [Agents guide](https://the-st
 
 ## Decide
 
-Start with the requested action. What must work [offline](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed.md)? Who can confirm success? Borrow reasoning from examples. Drop any feature you cannot trace to a requested outcome.
+Which actions must work [offline](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed.md)? Who confirms success? Borrow reasoning from examples. Drop any feature you cannot trace to a requested outcome.
 
-For shared writes, explain how the writer handles competing edits and recognizes retries after a [lost reply](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies.md).
+For shared writes, explain how the writer handles partial failure, competing edits and retries after a [lost reply](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies.md).
 
-For design advice or a general plan, answer briefly and stop here. Recommend the simplest design. Explain the deciding fact, tradeoff and what would change your choice. State material assumptions. Give one failure test with a concrete action and observable result. Omit setup details.
+For design advice or a general plan, stop here. Aim for one short paragraph including checks. Give the simplest design, deciding fact, tradeoff, material assumptions and what would change your choice. [Cover each distinct risk](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md) with a concrete action and observable result. Omit setup details.
 
 ## Plan the implementation
 

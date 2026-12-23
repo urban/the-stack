@@ -1,75 +1,58 @@
 ---
 title: Checks and feedback
-description: Choose evidence that can expose the failure you care about.
+description: Choose the smallest set of checks that can expose each distinct failure.
 section: Concepts
 order: 5
 ---
 
-A simulated client can show that a draft survives a timeout. To find out whether a retry writes twice, inspect the real store.
+::Anchor{id="review-the-change-with-an-agent"}
 
-## Review the change with an agent
+## What could go wrong?
 
-Start with the [specification](/docs/concepts/application-composition#write-the-specification-first) before and after. Link the declarations and tests. For a private refactor, name the promise that stays the same.
+Compare the [specification](/docs/concepts/application-composition#write-the-specification-first) before and after. Who can act? Which callers change? What gets stored, disclosed or repeated? For a private refactor, name the promise that stays the same.
 
-1. Who can call it? Check inputs, success, reachable failures, services and affected callers.
-2. What survives or leaves? Include stored history, errors, tool output and telemetry.
-3. What can run twice? Check deadlines, retries, cancellation and recovery even if the types match.
-4. What proves it? Show a success, a failure and what remains uncertain. Ask a person to inspect high-impact changes to permissions, transactions and data loss.
+A transfer illustrates two independent risks. When the caller can retry, check both.
 
-## Choose the check that matches the failure
+- **Partial write.** Interrupt the transfer after the debit. Reopen the store. Neither balance should change.
+- **Duplicate write.** Lose the reply after commit. Retry the same request. Both balances and history should show exactly one transfer.
 
-| Check                    | Useful for                                                       |
-| ------------------------ | ---------------------------------------------------------------- |
-| Type tests               | Swapped brands, changed failures or missing services.            |
-| Pure and property tests  | Rules that must hold across many inputs.                         |
-| Controlled services      | Delays, ordering, interruption and cleanup.                      |
-| Story, Scene and Play    | UI transitions, rendering and command execution.                 |
-| Real browser or provider | Focus, media, transactions, restarts and process exit.           |
-| Independent clients      | Conflicts, duplicate delivery and compatibility across versions. |
+::Anchor{id="choose-the-check-that-matches-the-failure"}
 
-Use [Vitest](/docs/references/technologies/vitest) and Effect helpers. Supply controlled services through the production contract. Prove each check rejects a representative mistake and accepts its correction.
+## Which check would expose it?
 
-## Verify the promises at their owner
+Choose the fastest check that can see the mistake. A simulated client can show that a draft survives a timeout. Only the store can show how many writes committed.
 
-- **Boundary.** Reject malformed input. Round-trip accepted values through the wire and storage. Compare the original and decoded values.
-- **Host.** Reject invalid configuration before startup. Report the key without its value. Check CLI output, stderr and exit status separately. Test concurrent startup, contention and cleanup.
-- **Storage.** Use disposable data. Check [migration readiness](/docs/references/technologies/sqlite#run-ordered-migrations), rollback and reopen. Interrupt delivery after commit and inspect the result after restart.
-- **Distributed work.** Disconnect one client, change the same fact elsewhere and reconnect. Test delayed, duplicate and out-of-order messages against the [agreement rule](/docs/concepts/local-and-distributed#choose-a-rule-for-concurrent-changes).
+| Check                    | Useful for                                             |
+| ------------------------ | ------------------------------------------------------ |
+| Type tests               | Swapped brands, changed failures or missing services.  |
+| Pure and property tests  | Rules that must hold across many inputs.               |
+| Controlled services      | Delays, ordering, interruption and cleanup.            |
+| Story, Scene and Play    | UI transitions, rendering and command execution.       |
+| Real browser or provider | Focus, media, transactions, restarts and process exit. |
+| Independent clients      | Conflicts, duplicate delivery and older messages.      |
+
+::Anchor{id="verify-the-promises-at-their-owner"}
+
+## What evidence establishes success?
+
+Use [Vitest](/docs/references/technologies/vitest) and disposable data. Show the failure and its correction, including affected callers. Report uncertainty. Flag permission changes, transaction risks and possible data loss for human review.
+
+- At a boundary, reject malformed inputs and round-trip accepted values through the actual transport or store.
+- At startup, reject invalid configuration without exposing values. Exercise contention and cleanup. For a CLI, check output, errors and exit status separately.
+- For [storage changes](/docs/concepts/application-composition#change-stored-data-safely), check rollback and restart. For [shared work](/docs/concepts/local-and-distributed#verify-the-agreement), disconnect and reconnect independent clients.
 
 ::Anchor{id="evaluate-probabilistic-providers"}
 
-For model output, compare versions with the same inputs and explicit quality criteria. Measure failures, latency and cost. A valid schema alone says little about usefulness.
+Compare model versions on fixed inputs with explicit quality criteria. Measure failures, latency and cost.
 
-## Make runtime evidence part of the capability
+::Anchor{id="make-runtime-evidence-part-of-the-capability"}
 
-Start with the result the caller sees. A CLI's output and exit status may explain a failure. Add Effect spans when a request crosses boundaries and you need to find where it failed. Propagate context across those boundaries. Exclude secrets and user content. Limit access and retention.
+If a failure crosses boundaries and the cause is unclear, propagate trace context with Effect spans. Exclude user content and secrets. Limit retention and access. Verify export and retrieval separately in [Maple Local](/docs/references/technologies/maple) or your trace store.
 
-If you export traces, the host owns OTLP export and flushing at shutdown. Verify export and retrieval separately. Capture a payload locally, then find a success and an expected failure in the trace store. See [Maple Local](/docs/references/technologies/maple).
-
-## One command owns the feedback loop
-
-Run focused checks while editing. Run `pnpm check` before commits and handoffs.
-
-```json
-{
-  "scripts": {
-    "check": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test"
-  }
-}
-```
-
-Apply Oxfmt and safe type-aware Oxlint fixes. Check every owned TypeScript program with the supported TSRS and Effect tooling. Build web assets before browser tests. Review repairs, correct failures and rerun. Never bypass hooks, weaken tests or suppress diagnostics.
-
-Maintained projects use [Lefthook](/docs/references/technologies/lefthook) and CI. Preserve partial staging. CI should reject unapplied fixes. Check the project's branch rules. Changing remote settings requires separate authorization.
-
-## Enforce supported architectural boundaries
-
-Resolve imports through workspace exports, relative paths and re-exports, including tests and configuration. Check [dependency ownership](/docs/references/technologies/pnpm#declare-dependencies-where-they-run). Ensure a browser can load its contract without bringing in a database driver and a fixture cannot reach the live transport.
-
-Run valid and invalid examples through the patched lint command without fixes. Match the file, severity and rule for dropped Effects, promises, missing services and unsafe assignments. Include tests as well as production code. An unrelated error proves nothing.
-
-See [Mono’s checks and tracing](/docs/concepts/local-first-application#inspect-checks-and-traces).
-
+::Anchor{id="one-command-owns-the-feedback-loop"}
+::Anchor{id="enforce-supported-architectural-boundaries"}
 ::Anchor{id="keep-iteration-fast-without-losing-coverage"}
 
-Include affected callers whenever a contract changes. If you cache checks, verify invalidation for toolchain, environment and configuration changes. Keep a fresh full run available.
+Run focused checks while editing and the [root `pnpm check`](/docs/references/technologies/pnpm#share-one-check) before commits and handoffs. Review automatic fixes and rerun after repairs. Never bypass hooks, weaken tests or suppress diagnostics.
+
+See [Mono’s checks and tracing](/docs/concepts/local-first-application#inspect-checks-and-traces).

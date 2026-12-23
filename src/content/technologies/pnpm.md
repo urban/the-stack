@@ -23,7 +23,7 @@ For setup, check pnpm and each direct dependency, including tools. During adopti
 1. Record a UTC cutoff and registry. Compare stable versions in descending order. Inspect tags, dates and manifests, for example with `npm view pnpm versions time dist-tags --json`.
 2. Respect the effective [minimum release age](https://pnpm.io/settings#minimumreleaseage) and any stricter project policy. Never lower it, add exclusions or force peer compatibility. Check deprecation, engines, exports and peers against development and CI.
 3. Choose the newest compatible set. Match Effect adapters, DevTools and `@effect/vitest` to Effect. Check Vitest against its browser provider and Playwright. Verify [TSRS and Oxlint support](/docs/references/technologies/tsrs) together. Document skipped releases and any required prerelease exception. Leave unverified groups pending.
-4. Pin `packageManager`, verify `pnpm --version`, inspect the new lockfile and run `pnpm install --frozen-lockfile`. Run the [project checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop).
+4. Pin `packageManager`, verify `pnpm --version`, inspect the new lockfile and run `pnpm install --frozen-lockfile`. Run the [project checks](/docs/references/technologies/pnpm#share-one-check).
 
 ## Declare dependencies where they run
 
@@ -31,8 +31,22 @@ Put exact external installation pins in the default catalog of `pnpm-workspace.y
 
 - Declare runtime imports in the importing package's `dependencies`.
 - Put test and build tools and their required local peers in the consumer's `devDependencies`. Include configuration imports.
-- Keep shared tools at the root. Remove unused entries and check that each import resolves through a declared dependency.
+- Keep shared tools at the root. Remove unused entries and check [resolved imports](/docs/references/technologies/oxlint#verify-diagnostics) against declared dependencies.
 
 ::Anchor{id="shared-notes-dependency-map"}
 
 See how [Mono divides responsibilities](/docs/concepts/local-first-application#choose-workspaces-from-requirements).
+
+## Share one check
+
+Use one root command locally, in [commit hooks](/docs/references/technologies/lefthook) and in CI.
+
+```json
+{
+  "scripts": {
+    "check": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test"
+  }
+}
+```
+
+Run [Oxfmt](/docs/references/technologies/oxfmt), [type-aware linting](/docs/references/technologies/oxlint) and [type checks](/docs/references/technologies/tsrs) for every owned program. Build web assets before browser tests. For cached checks, test invalidation on toolchain, environment and configuration changes. Keep a fresh full run available.

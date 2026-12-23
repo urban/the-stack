@@ -22,13 +22,13 @@ Use **Query** for cached reads shared by views. Keep the user's draft separate f
 
 Declare the interaction and client contract separately from update, view, handlers and transport. For an editor with concurrent writes, model the transitions that protect the draft.
 
-| When this happens                     | What the interaction should do                                                                                                                       |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Submit                                | Check eligibility in update. Capture the target, base version if relevant, submitted values and a fresh attempt ID.                                  |
-| A late reply arrives                  | Match the phase, attempt and target. Ignore replies for an earlier attempt even at the same version.                                                 |
-| The operation succeeds                | Check what the response guarantees. Clear only the acknowledged draft. Preserve any newer typing.                                                    |
-| Another writer wins                   | Retain the draft and its base. Show the current state for comparison.                                                                                |
-| The reply is missing or contradictory | Mark the outcome uncertain. Prevent unsafe repeats until [reconciliation](/docs/concepts/local-and-distributed#separate-a-local-save-from-delivery). |
+| When this happens                     | What the interaction should do                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Submit                                | Check eligibility in update. Capture the target, base version if relevant, submitted values and a fresh attempt ID.                |
+| A late reply arrives                  | Match the phase, attempt and target. Ignore replies for an earlier attempt even at the same version.                               |
+| The operation succeeds                | Check what the response guarantees. Clear only the acknowledged draft. Preserve any newer typing.                                  |
+| Another writer wins                   | Retain the draft and its base. Show the current state for comparison.                                                              |
+| The reply is missing or contradictory | Mark the outcome uncertain. Check [replay safety](/docs/concepts/execution-policies#separate-retry-from-fallback) before retrying. |
 
 A receipt can prove an edit succeeded at version 2 while the current record is already at version 3. Keep the newer record. A page's attempt ID alone cannot make a server write safe to repeat.
 
