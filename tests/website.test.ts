@@ -303,6 +303,20 @@ describe("public static site", () => {
     expect(capability("figure").text()).toContain("Requires the storage service contract");
   });
 
+  test("the catalog shows the website's implementation to readers and agents", () => {
+    const path = "docs/references/technologies";
+    const catalog = load(read(path + ".html"));
+    const markdown = read(path + ".md");
+    const section = "how-this-site-uses-the-stack";
+    expect(read("llms.txt")).toContain(`](/${path}.md#${section})`);
+    expect(catalog("article #" + section).text()).toBe("How this site uses The Stack");
+    for (const file of ["data/technologies.ts", "data/content.ts", "site.ts"]) {
+      const href = "https://github.com/urban/the-stack/blob/main/src/" + file;
+      expect(catalog(`article a[href="${href}"]`)).toHaveLength(1);
+      expect(markdown).toContain(`](${href})`);
+    }
+  });
+
   test("technology frontmatter drives the catalog and reference pages", () => {
     const catalog = load(read("docs/references/technologies.html"));
     const groups = technologies

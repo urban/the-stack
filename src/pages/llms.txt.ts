@@ -11,9 +11,9 @@ export const agentOverview = (
   revision: string | undefined,
 ) => {
   const sections = [...sectionOrder, "Technology references"].map((label) => {
-    const links = entries
-      .filter(({ section }) => section === label)
-      .map(({ title, href }) => `- [${title}](${href}.md)`);
+    const links = entries.flatMap(({ section, title, href }) =>
+      section === label ? [`- [${title}](${href}.md)`] : [],
+    );
     return `## ${label}\n\n${links.join("\n")}`;
   });
   return `# The Stack
@@ -47,7 +47,7 @@ ${sections.join("\n\n")}
 
 ## Source
 
-- [Repository](https://github.com/urban/the-stack)
+- [Repository](https://github.com/urban/the-stack) shows [how this site uses The Stack](/docs/references/technologies.md#how-this-site-uses-the-stack).
 - [The Stack Mono](https://github.com/urban/the-stack-mono) is one example.
 `;
 };
