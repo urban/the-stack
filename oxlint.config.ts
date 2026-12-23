@@ -1,19 +1,33 @@
+import cloudflare from "@cloudflare/oxlint-config";
 import { recommended } from "@effect/tsgo/oxlint-presets";
 import { defineConfig } from "oxlint";
 
 export default defineConfig({
-  extends: [recommended],
-  plugins: ["typescript", "unicorn", "oxc"],
+  extends: [cloudflare, recommended],
   categories: { correctness: "error" },
-  options: { typeAware: true, typeCheck: true, denyWarnings: false },
-  env: { builtin: true, node: true, browser: true },
+  options: { ...cloudflare.options, typeCheck: true, denyWarnings: false },
+  env: cloudflare.env,
   ignorePatterns: [
-    "**/node_modules/**",
+    ...cloudflare.ignorePatterns,
     "**/dist/**",
     "coverage/**",
     "test-results/**",
     "playwright-report/**",
     "design/**",
+  ],
+  overrides: [
+    {
+      files: [
+        "**/*.{test,spec,integration,e2e}.{ts,tsx,mts,cts}",
+        "**/__tests__/**/*.{ts,tsx,mts,cts}",
+      ],
+      rules: {
+        "typescript/no-explicit-any": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-member-access": "error",
+      },
+    },
   ],
   rules: {
     "effecttsgo/unsafe-effect-type-assertion": "error",
@@ -33,7 +47,13 @@ export default defineConfig({
 
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
-    "typescript/await-thenable": "error",
+    "typescript/await-thenable": ["error", { allowMixedPromiseArrays: false }],
+    // Vitest accepts a failure message alongside the value under test.
+    "vitest/valid-expect": ["error", { maxArgs: 2 }],
+    "vitest/expect-expect": [
+      "error",
+      { assertFunctionNames: ["expect", "expectTypeOf", "assert", "scene.expect", "play.expect"] },
+    ],
     "typescript/no-unsafe-assignment": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-call": "error",

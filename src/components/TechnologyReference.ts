@@ -1,4 +1,5 @@
-import { technologyCatalogHref, technologyHref, type TechnologyEntry } from "../data/technologies";
+import { technologyCatalogHref, technologyHref } from "../data/technologies";
+import type { TechnologyEntry } from "../data/technologies";
 import type { PageContent } from "../layouts/Page";
 import type { ArticleHeading } from "./ArticleOutline";
 import { prepareMarkdownArticle } from "./MarkdownArticle";

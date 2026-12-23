@@ -3,18 +3,20 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
-import manifest from "../package.json";
+import { version } from "tsrs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 
-function run(args: string[]) {
+function run(args: Array<string>) {
   const result = spawnSync("pnpm", args, {
     cwd: root,
     env: { ...process.env, TSRS_FAST: "1" },
     encoding: "utf8",
     timeout: 20_000,
   });
-  if (result.error) throw result.error;
+  if (result.error) {
+    throw result.error;
+  }
   return { status: result.status, output: result.stdout + result.stderr };
 }
 
@@ -24,7 +26,7 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
   const args = [
     "exec",
     "effect-tsgo",
-    `--tsrs-lint=${manifest.devDependencies.tsrs}`,
+    `--tsrs-lint=${version}`,
     "oxlint",
     "--type-aware",
     "--format=agent",
@@ -89,9 +91,9 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
     {
       rule: "effecttsgo(missing-effect-context)",
       invalid:
-        'import { Context, Effect } from "effect"; class Service extends Context.Service<Service, number>()("test/Service") {} export const work: Effect.Effect<number> = Service;',
+        'import { Context } from "effect"; import type { Effect } from "effect"; class Service extends Context.Service<Service, number>()("test/Service") {} export const work: Effect.Effect<number> = Service;',
       valid:
-        'import { Context, Effect } from "effect"; class Service extends Context.Service<Service, number>()("test/Service") {} export const work: Effect.Effect<number, never, Service> = Service;',
+        'import { Context } from "effect"; import type { Effect } from "effect"; class Service extends Context.Service<Service, number>()("test/Service") {} export const work: Effect.Effect<number, never, Service> = Service;',
     },
     {
       rule: "effecttsgo(missing-layer-context)",
@@ -103,9 +105,20 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
     {
       rule: "effecttsgo(floating-effect-in-vitest)",
       invalid:
-        'import { Effect } from "effect"; import { it } from "vitest"; it("work", () => Effect.succeed(1));',
+        'import { Effect } from "effect"; import { expect, it } from "vitest"; it("work", () => Effect.sync(() => expect(1).toBe(1)));',
       valid:
-        'import { Effect } from "effect"; import { it } from "vitest"; it("work", () => Effect.runPromise(Effect.succeed(1)));',
+        'import { Effect } from "effect"; import { expect, it } from "vitest"; it("work", async () => expect(await Effect.runPromise(Effect.succeed(1))).toBe(1));',
+    },
+    {
+      rule: "typescript(no-unsafe-type-assertion)",
+      invalid: "export const title = (input: unknown) => input as string;",
+      valid:
+        'import { Schema } from "effect"; export const title = Schema.decodeUnknownSync(Schema.String);',
+    },
+    {
+      rule: "typescript(no-unsafe-assignment)",
+      invalid: 'export const input = JSON.parse("{}");',
+      valid: 'export const input: unknown = JSON.parse("{}");',
     },
   ];
   try {
@@ -113,7 +126,12 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
       writeFileSync(join(directory, `case-${index}.ts`), invalid);
     }
     const rejected = run(args);
-    for (const { rule } of cases) expect(rejected.output, rule).toContain(rule);
+    for (const [index, { rule }] of cases.entries()) {
+      const diagnostics = rejected.output
+        .split("\n")
+        .filter((line) => line.includes(`case-${index}.ts:`));
+      expect(diagnostics.join("\n"), rule).toContain(`error ${rule}`);
+    }
     expect(rejected.status, rejected.output).toBe(1);
 
     for (const [index, { valid }] of cases.entries()) {
@@ -145,7 +163,7 @@ test("the typecheck covers website and test files even when lint does not select
       const selectedLint = run([
         "exec",
         "effect-tsgo",
-        `--tsrs-lint=${manifest.devDependencies.tsrs}`,
+        `--tsrs-lint=${version}`,
         "oxlint",
         "--type-aware",
         "--format=agent",

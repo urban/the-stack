@@ -59,7 +59,9 @@ const concepts = [
 ].map(({ slug, ...concept }) => {
   const id = `concepts/${slug}`;
   const page = docs.find((doc) => doc.id === id);
-  if (!page) throw new Error(`Missing homepage concept: ${id}`);
+  if (!page) {
+    throw new Error(`Missing homepage concept: ${id}`);
+  }
   return { ...concept, title: page.data.title, href: documentationHref(id) };
 });
 

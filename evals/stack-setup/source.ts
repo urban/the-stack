@@ -1,7 +1,8 @@
 import { globSync, readFileSync } from "node:fs";
 import { isBuiltin } from "node:module";
 import { join } from "node:path";
-import { parseSync, type ESTree } from "vite";
+import { parseSync } from "vite";
+import type { ESTree } from "vite";
 
 type Owner = {
   path: string;
@@ -9,7 +10,7 @@ type Owner = {
   devDependencies: Record<string, string>;
 };
 
-export const inspectSources = (root: string, owners: Owner[]) =>
+export const inspectSources = (root: string, owners: Array<Owner>) =>
   owners.flatMap((owner) => {
     const cwd = join(root, owner.path);
     const patterns =
@@ -94,7 +95,7 @@ function hasRunner(node: ESTree.Node, parent?: ESTree.Node): boolean {
       )
     );
   }
-  const children: unknown[] = Object.values(node);
+  const children: Array<unknown> = Object.values(node);
   return children.flat().some((child: unknown) => isNode(child) && hasRunner(child, node));
 }
 
@@ -111,10 +112,13 @@ const loader = (file: File) =>
           d.id.name !== "migrations" ||
           d.init?.type !== "CallExpression" ||
           !method(d.init, "Migrator", "fromRecord")
-        )
+        ) {
           return false;
+        }
         const record = d.init.arguments[0];
-        if (record?.type !== "ObjectExpression") return false;
+        if (record?.type !== "ObjectExpression") {
+          return false;
+        }
         const keys = record.properties.map((p) =>
           p.type === "Property" && p.key.type === "Literal" ? String(p.key.value) : "",
         );
@@ -133,17 +137,25 @@ const loader = (file: File) =>
 
 function* nodes(node: ESTree.Node): Generator<ESTree.Node> {
   yield node;
-  const children: unknown[] = Object.values(node);
-  for (const child of children.flat()) if (isNode(child)) yield* nodes(child);
+  const children: Array<unknown> = Object.values(node);
+  for (const child of children.flat()) {
+    if (isNode(child)) {
+      yield* nodes(child);
+    }
+  }
 }
 
 const operations = ["createNote", "listNotes", "renameNote", "deleteNote"];
 
 const usesOperation = (file: File, core: string, name: string) =>
   file.module.staticImports.some(({ moduleRequest, entries }) => {
-    if (moduleRequest.value !== core && !moduleRequest.value.startsWith(core + "/")) return false;
+    if (moduleRequest.value !== core && !moduleRequest.value.startsWith(core + "/")) {
+      return false;
+    }
     return entries.some((entry) => {
-      if (entry.isType) return false;
+      if (entry.isType) {
+        return false;
+      }
       const matches = (node: ESTree.Node) =>
         entry.importName.kind === "NamespaceObject"
           ? node.type === "MemberExpression" &&
@@ -155,18 +167,27 @@ const usesOperation = (file: File, core: string, name: string) =>
             node.type === "Identifier" &&
             node.name === entry.localName.value;
       for (const node of nodes(file.program)) {
-        if (node.type === "CallExpression" && matches(node.callee)) return true;
+        if (node.type === "CallExpression" && matches(node.callee)) {
+          return true;
+        }
         // Mono exports listNotes as an Effect value. It can also be a function.
         if (name === "listNotes") {
-          if (node.type === "MemberExpression" && matches(node.object)) return true;
-          if (node.type === "ArrowFunctionExpression" && matches(node.body)) return true;
+          if (node.type === "MemberExpression" && matches(node.object)) {
+            return true;
+          }
+          if (node.type === "ArrowFunctionExpression" && matches(node.body)) {
+            return true;
+          }
           if (
             (node.type === "ReturnStatement" || node.type === "YieldExpression") &&
             node.argument &&
             matches(node.argument)
-          )
+          ) {
             return true;
-          if (node.type === "CallExpression" && node.arguments.some(matches)) return true;
+          }
+          if (node.type === "CallExpression" && node.arguments.some(matches)) {
+            return true;
+          }
         }
       }
       return false;
@@ -176,12 +197,18 @@ const usesOperation = (file: File, core: string, name: string) =>
 // Empty string means an explicit object lacks an error schema. Leave opaque
 // options to the mandatory contracts review. Never evaluate a candidate helper.
 const rpcError = (file: File, options: ESTree.Node | undefined): string | undefined => {
-  if (!options) return "";
-  if (options.type !== "ObjectExpression") return undefined;
+  if (!options) {
+    return "";
+  }
+  if (options.type !== "ObjectExpression") {
+    return undefined;
+  }
   for (const p of options.properties.toReversed()) {
     if (p.type === "SpreadElement") {
       const source = p.argument;
-      if (source.type !== "Identifier") return undefined;
+      if (source.type !== "Identifier") {
+        return undefined;
+      }
       const local = file.program.body
         .flatMap((statement) =>
           statement.type === "VariableDeclaration" && statement.kind === "const"
@@ -192,46 +219,63 @@ const rpcError = (file: File, options: ESTree.Node | undefined): string | undefi
       if (
         local?.init?.type !== "ObjectExpression" ||
         local.init.properties.some((item) => item.type === "SpreadElement")
-      )
+      ) {
         return undefined;
+      }
       const inherited = rpcError(file, local.init);
-      if (inherited !== "") return inherited;
-    } else if (p.computed) return undefined;
-    else if (
+      if (inherited !== "") {
+        return inherited;
+      }
+    } else if (p.computed) {
+      return undefined;
+    } else if (
       (p.key.type === "Identifier" && p.key.name === "error") ||
       (p.key.type === "Literal" && p.key.value === "error")
     ) {
-      return file.source.slice(p.value.start, p.value.end).replace(/\s+/g, "");
+      return file.source.slice(p.value.start, p.value.end).replaceAll(/\s+/g, "");
     }
   }
   return "";
 };
 
-const rpcStructure = (core: File[]) => {
+const rpcStructure = (core: Array<File>) => {
   const schemas = new Map<string, string | undefined>();
   for (const file of core) {
     for (const node of nodes(file.program)) {
-      if (node.type !== "CallExpression" || !method(node, "Rpc", "make")) continue;
+      if (node.type !== "CallExpression" || !method(node, "Rpc", "make")) {
+        continue;
+      }
       const [tag, options] = node.arguments;
-      if (tag?.type !== "Literal" || typeof tag.value !== "string") continue;
+      if (tag?.type !== "Literal" || typeof tag.value !== "string") {
+        continue;
+      }
       const verb = tag.value.toLowerCase().replace(/notes?$/, "");
       schemas.set(verb, rpcError(file, options));
     }
   }
   const verbs = ["list", "create", "rename", "delete"];
-  const errors = verbs.map((verb) => schemas.get(verb)).filter((schema) => schema !== undefined);
+  const errors = verbs.flatMap((verb) => {
+    const schema = schemas.get(verb);
+    return schema === undefined ? [] : [schema];
+  });
   return {
     rpcOperations: verbs.every((verb) => schemas.has(verb)) && !schemas.has("change"),
     rpcErrors: !errors.includes("") && new Set(errors).size === errors.length,
   };
 };
 
-export const notesStructure = (sources: File[], coreName: string | undefined, hosts: string[]) => {
+export const notesStructure = (
+  sources: Array<File>,
+  coreName: string | undefined,
+  hosts: Array<string>,
+) => {
   const db = sources.filter((f) => f.runtime && f.owner === "packages/db-sqlite");
   const core = sources.filter((f) => f.runtime && f.owner === "packages/core");
-  const names = core.flatMap((f) =>
-    f.module.staticExports.flatMap((e) =>
-      e.entries.filter((i) => !i.isType).map((i) => i.exportName.name),
+  const names = new Set(
+    core.flatMap((f) =>
+      f.module.staticExports.flatMap((e) =>
+        e.entries.filter((i) => !i.isType).map((i) => i.exportName.name),
+      ),
     ),
   );
   return {
@@ -239,12 +283,12 @@ export const notesStructure = (sources: File[], coreName: string | undefined, ho
       !!coreName &&
       operations.every(
         (name) =>
-          names.includes(name) &&
+          names.has(name) &&
           hosts.every((host) =>
             sources.some((f) => f.runtime && f.owner === host && usesOperation(f, coreName, name)),
           ),
       ),
-    ...(hosts.includes("apps/server") ? rpcStructure(core) : {}),
+    ...(hosts.includes("apps/server") ? rpcStructure(core) : null),
     migrations:
       db.some(loader) &&
       db.some(

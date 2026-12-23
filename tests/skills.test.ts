@@ -43,10 +43,11 @@ test("the published task links point to standalone skill entrypoints", () => {
       const { pathname, hash } = new URL(href);
       expect(pathname, name).toMatch(/\.md$/);
       expect(files, name).toContain(pathname.slice(1));
-      if (hash) {
-        const page = pages.find(({ route }) => route === pathname.slice(0, -3));
-        expect(page?.$(`article ${hash}`), href).toHaveLength(1);
+      if (!hash) {
+        continue;
       }
+      const page = pages.find(({ route }) => route === pathname.slice(0, -3));
+      expect(page?.$(`article ${hash}`), href).toHaveLength(1);
     }
   }
 });
@@ -74,12 +75,9 @@ test("each standalone skill carries the specification review into its own task",
     ] as const) {
       const path = `docs/concepts/${topic}.md`;
       expect(source, name).toContain(`](https://the-stack.urbanfaubion.com/${path})`);
-      for (const detail of details) expect(read(path), topic).toContain(detail);
-    }
-    if (name !== "stack-setup") {
-      const procedure = "docs/concepts/application-composition.md#change-stored-data-safely";
-      expect(source).toContain(`](https://the-stack.urbanfaubion.com/${procedure})`);
-      expect(read("llms.txt")).toContain(`](/${procedure})`);
+      for (const detail of details) {
+        expect(read(path), topic).toContain(detail);
+      }
     }
     const example = read("docs/concepts/local-first-application.md");
     expect(example).toContain("pnpm exec vitest run --project browser tests/notes.browser.test.ts");
@@ -129,8 +127,11 @@ test("setup separates design advice from implementation planning and filesystem 
 });
 
 test("adoption and update reviews stop before plans and preserve approval boundaries", () => {
+  const procedure = "docs/concepts/application-composition.md#change-stored-data-safely";
+  expect(read("llms.txt")).toContain(`](/${procedure})`);
   for (const name of ["stack-adopt", "stack-update"]) {
     const skill = readFileSync(`skills/${name}/SKILL.md`, "utf8");
+    expect(skill, name).toContain(`](https://the-stack.urbanfaubion.com/${procedure})`);
     const [review, execution] = skill.split("## Plan or apply");
     expect(review, name).toMatch(/brief.*local evidence/);
     expect(review, name).toMatch(/stop without a rollout plan/i);
@@ -138,20 +139,27 @@ test("adoption and update reviews stop before plans and preserve approval bounda
     expect(execution, name).toMatch(/explicit approval.*edits, installs or checks that write/);
     expect(execution, name).toContain("Reuse approval within scope");
     expect(execution, name).toMatch(/disposable data.*stop dependent work/);
-    if (name === "stack-adopt") {
-      expect(review).toContain("#change-stored-data-safely");
-      expect(review).toContain("separate migration approval");
-      expect(review).toContain("pending requests and older clients");
-    } else {
-      expect(review).toContain("even when IDs match");
-      expect(review).toContain("declared, resolved, latest stable and proposed versions");
-      expect(review).toContain("unverifiable groups pending");
-      expect(execution).toContain(
-        "Package approval excludes restructuring, data migration, releases and remote changes",
-      );
-      expect(execution).toContain("verify a frozen install");
-    }
   }
+});
+
+test("adoption review checks data migration and existing callers", () => {
+  const [review] = readFileSync("skills/stack-adopt/SKILL.md", "utf8").split("## Plan or apply");
+  expect(review).toContain("#change-stored-data-safely");
+  expect(review).toContain("separate migration approval");
+  expect(review).toContain("pending requests and older clients");
+});
+
+test("update review separates package approval from other changes", () => {
+  const [review, execution] = readFileSync("skills/stack-update/SKILL.md", "utf8").split(
+    "## Plan or apply",
+  );
+  expect(review).toContain("even when IDs match");
+  expect(review).toContain("declared, resolved, latest stable and proposed versions");
+  expect(review).toContain("unverifiable groups pending");
+  expect(execution).toContain(
+    "Package approval excludes restructuring, data migration, releases and remote changes",
+  );
+  expect(execution).toContain("verify a frozen install");
 });
 
 test("a standalone destination check preserves agent files and rejects links and partial setups", ({
@@ -210,7 +218,9 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
   ];
   expect(readdirSync(root).sort()).toEqual(files);
   const hash = createHash("sha256");
-  for (const file of files) hash.update(readFileSync(join(root, file)));
+  for (const file of files) {
+    hash.update(readFileSync(join(root, file)));
+  }
   expect(hash.digest("hex")).toBe(
     "c8701d1878150de372bcb3a86a92a1a1bdb1aabf91d2aa34deaf8c4863bf1aa9",
   );
