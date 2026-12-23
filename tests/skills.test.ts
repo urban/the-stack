@@ -81,24 +81,29 @@ test("each standalone skill carries the specification review into its own task",
       expect(source).toContain(`](https://the-stack.urbanfaubion.com/${procedure})`);
       expect(read("llms.txt")).toContain(`](/${procedure})`);
     }
-    for (const [topic, command] of [
-      ["effect-ui-integration", "pnpm workbench"],
-      [
-        "local-first-application",
-        "pnpm exec vitest run --project browser tests/notes.browser.test.ts",
-      ],
-      ["automated-checks", "pnpm test:lint"],
+    const example = read("docs/concepts/local-first-application.md");
+    expect(example).toContain("pnpm exec vitest run --project browser tests/notes.browser.test.ts");
+    for (const [topic, anchor, command] of [
+      ["effect-ui-integration", "compare-a-fixture-with-a-real-write", "pnpm workbench"],
+      ["automated-checks", "inspect-checks-and-traces", "pnpm test:lint"],
       [
         "execution-policies",
+        "compare-retry-policies",
         "pnpm exec vitest run --project node packages/core/src/http-policy.test.ts",
       ],
-      ["agent-workflows", "pnpm exec vitest run --project node tests/review.test.ts"],
+      [
+        "agent-workflows",
+        "check-an-approved-rename",
+        "pnpm exec vitest run --project node tests/review.test.ts",
+      ],
     ] as const) {
       const path = `docs/concepts/${topic}.md`;
       expect(source, name).toContain(`](https://the-stack.urbanfaubion.com/${path})`);
       const guide = read(path);
       expect(guide).toMatch(/^# /);
-      expect(guide, path).toContain(command);
+      expect(guide, path).toContain(`](/docs/concepts/local-first-application#${anchor})`);
+      expect(guide, path).not.toContain(command);
+      expect(example, path).toContain(command);
     }
   }
 });

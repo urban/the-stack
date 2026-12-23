@@ -28,7 +28,7 @@ Follow [Using the skills](https://the-stack.urbanfaubion.com/docs/skills#load-a-
 
 ## Review a guide change
 
-Read the [project vision](STRATEGY.md#vision) and try the [paired design prompts](evals/stack-setup/README.md#evaluate-design-decisions). Change one constraint and check that the recommendation changes for the right reason.
+Use the [project vision](STRATEGY.md#vision) and its [editorial test](STRATEGY.md#editorial-test). Try the [paired design prompts](evals/stack-setup/README.md#evaluate-design-decisions) before and after a revision.
 
 ## Run the website locally
 

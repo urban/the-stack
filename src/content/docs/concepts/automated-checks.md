@@ -5,7 +5,7 @@ section: Concepts
 order: 5
 ---
 
-A fast test is useful when it can catch the mistake. A simulated client can show that a draft survives a timeout. To find out whether a retry writes twice, inspect the real store.
+A simulated client can show that a draft survives a timeout. To find out whether a retry writes twice, inspect the real store.
 
 ## Review the change with an agent
 
@@ -42,9 +42,9 @@ For model output, compare versions with the same inputs and explicit quality cri
 
 ## Make runtime evidence part of the capability
 
-Trace backend operations and failures with Effect spans so a caller can follow work across processes. Hosts own OTLP export and flush at shutdown. Exclude user content and secrets. Limit access and retention.
+Start with the result the caller sees. A CLI's output and exit status may explain a failure. Add Effect spans when a request crosses boundaries and you need to find where it failed. Propagate context across those boundaries. Exclude secrets and user content. Limit access and retention.
 
-Check export and retrieval separately. Capture a payload locally, then find a successful operation and an expected failure in [Maple Local](/docs/references/technologies/maple). Follow a trace across services only where context propagates. [The Stack Mono](https://github.com/urban/the-stack-mono) demonstrates [backend tracing](https://github.com/urban/the-stack-mono#inspect-backend-traces). Its browser inspector is separate.
+If you export traces, the host owns OTLP export and flushing at shutdown. Verify export and retrieval separately. Capture a payload locally, then find a success and an expected failure in the trace store. See [Maple Local](/docs/references/technologies/maple).
 
 ## One command owns the feedback loop
 
@@ -60,7 +60,7 @@ Run focused checks while editing. Run `pnpm check` before commits and handoffs.
 
 Apply Oxfmt and safe type-aware Oxlint fixes. Check every owned TypeScript program with the supported TSRS and Effect tooling. Build web assets before browser tests. Review repairs, correct failures and rerun. Never bypass hooks, weaken tests or suppress diagnostics.
 
-Maintained projects use [Lefthook](/docs/references/technologies/lefthook) and CI. Preserve partial staging. CI should reject unapplied fixes. Check actual branch rules. The Stack and Mono require a pull request and the GitHub Actions `check` job on `main`. Changing remote settings requires separate authorization.
+Maintained projects use [Lefthook](/docs/references/technologies/lefthook) and CI. Preserve partial staging. CI should reject unapplied fixes. Check the project's branch rules. Changing remote settings requires separate authorization.
 
 ## Enforce supported architectural boundaries
 
@@ -68,12 +68,7 @@ Resolve imports through workspace exports, relative paths and re-exports, includ
 
 Run valid and invalid examples through the patched lint command without fixes. Match the file, severity and rule for dropped Effects, promises, missing services and unsafe assignments. Include tests as well as production code. An unrelated error proves nothing.
 
-To inspect [Mono's boundary checks](https://github.com/urban/the-stack-mono/blob/main/tests/boundaries.ts), run these commands in Mono.
-
-```sh
-pnpm exec vitest run --project node tests/boundaries.test.ts
-pnpm test:lint
-```
+See [Mono’s checks and tracing](/docs/concepts/local-first-application#inspect-checks-and-traces).
 
 ::Anchor{id="keep-iteration-fast-without-losing-coverage"}
 

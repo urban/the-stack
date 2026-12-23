@@ -107,13 +107,48 @@ describe("public static site", () => {
     }
   });
 
-  test("agent overview presents Effect UI as the frontend standard", () => {
+  test("the overview routes specialist decisions to their owners", () => {
     const overview = read("llms.txt");
-    expect(overview).toMatch(/use Effect UI and Effect UI Kit for frontend work/i);
-    expect(overview).toMatch(/prefer state machines for coordinated backend workflows/i);
-    expect(overview).toMatch(/Story.*Scene.*Play/);
+    const ui = read("docs/references/technologies/effect-ui.md");
+    const workflow = read("docs/references/technologies/state-machines.md");
+    expect(overview).toContain("](/docs/references/technologies/effect-ui.md)");
+    expect(overview).toContain("](/docs/references/technologies/state-machines.md)");
+    expect(ui).toMatch(/use Effect UI and Effect UI Kit for frontend work/i);
+    expect(workflow).toMatch(/prefer state machines for coordinated backend workflows when/i);
+    const advice = overview.split("## Start here")[0];
+    expect(advice).not.toMatch(/\b(Story|Scene|Play|Maple|DurableDeferred)\b/i);
     expect(overview).not.toMatch(/\bReact\b|xstate/i);
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
+  });
+
+  test("the editorial test keeps different choices visible for different requirements", () => {
+    const principles = load(read("docs/concepts/values-and-principles.html"));
+    const headings = principles("article h2")
+      .map((_, node) => principles(node).text())
+      .get();
+    expect(headings).toEqual([
+      "Define the promise",
+      "Make ownership explicit",
+      "Make invalid states difficult to express",
+      "Make complexity earn its place",
+      "Verify what matters",
+    ]);
+    for (const heading of headings) {
+      expect(read("docs/concepts/values-and-principles.md")).toContain(`## ${heading}`);
+    }
+    for (const [page, first, second] of [
+      ["application-composition", "plain functions", "named Effect"],
+      ["application-composition", "share contracts and tooling", "release independently"],
+      ["effect-ui-integration", "document owns playback", "window or session owns playback"],
+      ["automated-checks", "exit status", "crosses boundaries"],
+      ["local-and-distributed", "independent contributions", "exclusive decisions"],
+    ] as const) {
+      const path = `docs/concepts/${page}`;
+      for (const version of [read(path + ".md"), load(read(path + ".html"))("article").text()]) {
+        expect(version, page).toContain(first);
+        expect(version, page).toContain(second);
+      }
+    }
   });
 
   test("the guide indexes decisions and keeps implementation details on the linked pages", () => {
@@ -121,9 +156,11 @@ describe("public static site", () => {
     expect(overview).toContain("Separate specifications from implementations");
     expect(overview).toContain("what would change your choice");
     expect(overview).toContain("what works offline and what needs agreement");
-    expect(overview).toContain("retry, fallback, deadline");
-    expect(overview).toContain("reviewer");
-    expect(overview).toContain("receipt");
+    expect(overview.match(/^\d\. .*\?/gm)).toHaveLength(4);
+    expect(overview).toContain("Reconcile before retrying unless replay is safe");
+    expect(overview).toContain("assessments and plans read-only");
+    expect(overview).toContain("separate migration approval");
+    expect(overview).toContain("Never bypass checks");
     expect(overview).not.toMatch(/NoteId|NoteTitle|NoteRevision|StackNotes|Renamed|note_events/);
     for (const [topic, terms] of [
       ["values-and-principles", ["Separate specifications from implementations"]],
@@ -141,11 +178,24 @@ describe("public static site", () => {
         "application-composition",
         ["verified backup", "test the restore", "daemon", "independently"],
       ],
-      ["local-first-application", ["NoteId", "NoteRevision", "NoteTitle"]],
-      ["effect-ui-integration", ["StackNotes/rename-conflict", "Query"]],
-      ["automated-checks", ["Maple Local", "GitHub Actions"]],
+      [
+        "local-first-application",
+        [
+          "NoteId",
+          "NoteRevision",
+          "NoteTitle",
+          "StackNotes/rename-conflict",
+          "GitHub Actions",
+          "Renamed",
+        ],
+      ],
+      ["effect-ui-integration", ["Query", "Story", "Scene", "Play", "acknowledged draft"]],
+      ["automated-checks", ["Maple Local", "export and retrieval separately"]],
       ["execution-policies", ["retry", "fallback", "deadline"]],
-      ["agent-workflows", ["DurableDeferred", "Effect Cluster", "reviewer", "Renamed", "receipt"]],
+      [
+        "agent-workflows",
+        ["DurableDeferred", "Effect Cluster", "reviewer", "expiry", "receipt", "rollback"],
+      ],
     ] as const) {
       const article = load(read(`docs/concepts/${topic}.html`))("article").text();
       const markdown = read(`docs/concepts/${topic}.md`);
@@ -183,13 +233,20 @@ describe("public static site", () => {
       "introduction",
       "skills",
       "concepts/local-first-application",
-      "concepts/effect-ui-integration",
-      "concepts/automated-checks",
       "references/technologies",
     ]) {
       const article = load(read(`docs/${page}.html`));
       expect(article(`article a[href="${mono}"]`), page).toHaveLength(1);
       expect(read(`docs/${page}.md`), page).toContain(`](${mono})`);
+    }
+    for (const { path, $ } of pages) {
+      if (!path.startsWith("docs/concepts/") || path.endsWith("/local-first-application.html"))
+        continue;
+      const guide = read(path.replace(/\.html$/, ".md"));
+      expect(guide, path).not.toMatch(
+        /StackNotes|note_events|Renamed|packages\/core|tests\/review|pnpm workbench|pnpm test:lint/,
+      );
+      expect($(`article a[href^="${mono}"]`), path).toHaveLength(0);
     }
     const notes = load(read("docs/concepts/local-first-application.html"));
     expect(notes("#reference-readiness")).toHaveLength(1);
@@ -226,17 +283,16 @@ describe("public static site", () => {
       ).toEqual(group.slugs.map(technologyHref));
       expect(rendered.find("dd").text().trim()).toBe(group.role);
     }
-    for (const { slug, name, role, principles: mappings, resources, related } of technologies) {
+    for (const { slug, name, role, resources } of technologies) {
       expect(catalog(`article dl a[href="${technologyHref(slug)}"]`)).toHaveLength(1);
       const gateway = load(read(fileForPath(technologyHref(slug))));
       expect(gateway("h1").text().trim()).toBe(name);
       expect(gateway('meta[name="description"]').attr("content")).toBe(role);
-      for (const { id, reason } of mappings) {
-        expect(
-          gateway(`a[href="/docs/concepts/values-and-principles#${id}"]`).length,
-        ).toBeGreaterThan(0);
-        expect(gateway("#principles + ul").text()).toContain(reason);
+      for (const anchor of ["principles", "learn", "related"]) {
+        expect(gateway(`article #${anchor}`), slug).toHaveLength(1);
       }
+      expect(gateway("#learn").text()).toBe("References");
+      expect(gateway("article a[href^='/docs/']").length, slug).toBeGreaterThan(1);
       expect(
         gateway("#learn + ul li")
           .map((_, node) => {
@@ -244,16 +300,10 @@ describe("public static site", () => {
             return {
               label: resource.find("a").text().trim(),
               href: resource.find("a").attr("href"),
-              description: resource.find("p").text().trim(),
             };
           })
           .get(),
       ).toEqual(resources);
-      expect(
-        gateway("#related + ul a")
-          .map((_, node) => gateway(node).attr("href"))
-          .get(),
-      ).toEqual(related.map(technologyHref));
     }
   });
 
@@ -306,16 +356,15 @@ describe("public static site", () => {
     expect(example).toMatch(/```ts\n/);
     expect(example).toContain("const createNote");
     const catalog = read("docs/references/technologies.md");
-    for (const { slug, name, resources, principles: mappings, related } of technologies) {
+    for (const { slug, name, resources } of technologies) {
       expect(catalog).toContain(`[${name}](`);
       const reference = read(`docs/references/technologies/${slug}.md`);
-      for (const { label, href, description } of resources) {
+      expect(reference).toContain("## References");
+      expect(reference).not.toMatch(/## (Principles it supports|Read further|Related tools)/);
+      for (const { label, href } of resources) {
         expect(reference).toContain(`[${label}](`);
         expect(reference).toContain(href);
-        expect(reference).toContain(description);
       }
-      for (const { reason } of mappings) expect(reference).toContain(reason);
-      for (const relatedSlug of related) expect(reference).toContain(technologyHref(relatedSlug));
     }
     const checks = read("docs/concepts/automated-checks.md");
     expect(checks).toMatch(/```json\n/);

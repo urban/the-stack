@@ -1,20 +1,12 @@
 ---
 name: Changesets
 role: Record package version decisions and generate package changelogs.
-principles:
-  - id: explicit-behavior
-    reason: Each change identifies affected packages and its impact on consumers.
-  - id: early-feedback
-    reason: Review pending bumps before applying them to the workspace.
 resources:
   - label: Changesets guide
     href: https://changesets.dev/guide/getting-started
-    description: Record changes and prepare package versions.
-related:
-  - pnpm
 ---
 
-Use Changesets at the [workspace root](/docs/references/technologies/pnpm) to record how a change affects package consumers. Follow [Effect's release model](https://github.com/Effect-TS/effect/blob/main/.changeset/config.json). Version independently by default. Put published packages in a `fixed` group when consumers need them to ship together.
+Follow [Effect's release model](https://github.com/Effect-TS/effect/blob/main/.changeset/config.json) at the [workspace root](/docs/references/technologies/pnpm). Version published packages independently. Use a `fixed` group when consumers need packages to ship together.
 
 ## Choose what gets a version
 

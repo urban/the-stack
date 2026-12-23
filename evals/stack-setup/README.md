@@ -14,7 +14,17 @@ Use the same skill, guide revision and model for both prompts in a pair. Start f
 
 Pass a pair only if the reasoning changes with the constraint and the proposed test could disprove the guarantee. Record the response and evidence separately from implementation scores. A particular folder layout earns no credit here.
 
-When comparing skill revisions, keep the prompts, guide and model settings fixed. Record answer length, unsolicited setup details and features borrowed from examples. Check that shorter answers still cover consequential risks, such as conflicting writes or a lost reply. Report scope and brevity separately from decision quality.
+Apply the [editorial test](../../STRATEGY.md#editorial-test) to both responses. When comparing guides, keep the skill fixed. When comparing skills, keep the guide fixed. Preserve prompts, fixtures, model settings and permissions. Measure guide and answer length separately. Record unsolicited features, missing safeguards and whether each proposed failure would expose the mistake.
+
+### Check the guide on its own
+
+Give a fresh agent only the guide and one case at a time. Ask for a recommendation, the deciding fact and a failure test. Compare both answers before showing the reviewer criteria.
+
+| Decision                       | Case A                                      | Case B                                                  | Evidence to look for                                                                  |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Connect two internal processes | Both use Effect and ship together.          | Older clients in other languages release independently. | Shared contracts in A. A versioned interface and an old-client check in B.            |
+| Diagnose an import failure     | The CLI already identifies the failed step. | The failure could be in the CLI, queue or worker.       | Local evidence in A. Correlate work across processes in B without exposing user data. |
+| Rank passages                  | All inputs are validated and in memory.     | A remote index may be unavailable.                      | Keep scoring pure. Distinguish an unavailable index from no matches in B.             |
 
 ## Freeze one implementation cohort
 

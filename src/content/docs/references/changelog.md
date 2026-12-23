@@ -27,4 +27,4 @@ When hosts share configuration and providers, consider extracting the common wir
 
 ## Current standards to check
 
-New workspaces follow [Effect's release model](/docs/references/technologies/changesets#choose-what-gets-a-version). Keep existing release controls. This revision also clarifies how to decide [what can finish offline](/docs/concepts/local-and-distributed). Mono's package layout and product rules remain examples.
+Review [who owns the work](/docs/concepts/values-and-principles#make-ownership-explicit) before choosing a transport, playback lifetime or tracing setup. New workspaces follow [Effect’s release model](/docs/references/technologies/changesets#choose-what-gets-a-version). Keep existing release controls.

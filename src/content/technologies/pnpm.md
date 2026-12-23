@@ -1,24 +1,11 @@
 ---
 name: pnpm
 role: Manage packages, workspaces, and project scripts.
-principles:
-  - id: early-feedback
-    reason: Low-overhead local commands make frequent validation practical.
-  - id: earned-complexity
-    reason: Shared package tooling and commands reduce recurring setup and operational choices.
 resources:
-  - label: pnpm documentation
-    href: https://pnpm.io/
-    description: Learn dependency installation and project commands.
   - label: Workspaces
     href: https://pnpm.io/workspaces
-    description: Understand package boundaries and workspace dependencies.
   - label: Catalogs
     href: https://pnpm.io/catalogs
-    description: Manage exact external dependency versions in one place.
-related:
-  - typescript
-  - changesets
 catalog:
   order: 4
   slugs:
@@ -48,4 +35,4 @@ Put exact external installation pins in the default catalog of `pnpm-workspace.y
 
 ::Anchor{id="shared-notes-dependency-map"}
 
-For a concrete layout, compare [Mono's workspace](/docs/concepts/local-first-application#choose-workspaces-from-requirements) with its [pinned catalog](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml). Use your own imports to decide which packages need each dependency.
+See how [Mono divides responsibilities](/docs/concepts/local-first-application#choose-workspaces-from-requirements).

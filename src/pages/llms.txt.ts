@@ -18,39 +18,36 @@ export const agentOverview = (
   });
   return `# The Stack
 
-> Design local-first and distributed applications with strict TypeScript and Effect.
-
-Read the project's instructions. Open only the pages relevant to the decision. Resolve links from the site root.
+Read project instructions. Open only relevant pages from the site root. Keep advice brief. Flag missing evidence.
 
 ## Decide
 
-1. Trace one user action. Separate specifications from implementations. State what success permits, who can confirm it, branded inputs, reachable failures, required services and data retained or disclosed.
-2. Decide what works offline and what needs agreement. Combine independent contributions by stable identity. Coordinate exclusive decisions. Distinguish a local save from confirmed delivery.
-3. Recommend the simplest design that preserves the promise. Explain the tradeoff, what would change your choice and a failure case that tests it. Respect existing decisions and flag material ambiguity.
+1. What can the user rely on? Separate specifications from implementations.
+2. Who owns the behavior, data and resources? Decide what works offline and what needs agreement.
+3. What is the simplest design that keeps the promise? Explain the tradeoff and what would change your choice.
+4. Which failure would prove it wrong? Give one test and the expected result.
 
-## Build and verify
+## When making changes
 
-- Keep pure rules in functions. Use Schema at boundaries, named Effects for operations and host-owned Layers for providers and cleanup. Add a boundary only for a concrete need.
-- Define retry, fallback, deadline and cancellation. A lost reply may hide a committed write. Reconcile before replay unless repeat safety is established. Test conflicts, duplicates, restart and older clients where applicable.
-- Use Effect UI and Effect UI Kit for frontend work. Preserve drafts across stale replies. Check transitions, rendering and execution with Story, Scene and Play. Verify browser and provider guarantees separately.
-- Prefer state machines for coordinated backend workflows. For human approval bind the exact proposal to the reviewer. Recheck permission and expiry at the writer. Verify the receipt after restart.
-- Show the before and after, affected callers, checks and risks for human review. Use disposable data. Before migrating existing data, follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
+Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review automatic fixes. Never bypass checks.
+
+Keep assessments and plans read-only. Require explicit approval for edits, installs and checks that write. Reuse it within scope. Use disposable test data. Get separate migration approval and follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
+
+A lost reply can hide a committed write. Reconcile before retrying unless replay is safe.
 
 ## Project skills
 
-Load the complete folder for the requested task. Start read-only. Reuse explicit approval for edits, installs and checks that write. Assessment and plan-only requests stop before changes.
+- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds in an empty directory.
+- [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) migrates one behavior.
+- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews standards and dependencies.
 
-- [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds the requested app in an empty directory.
-- [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) migrates one verified behavior at a time.
-- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews applicable standards and dependency compatibility.
-
-Current standards ID ${revision}. Check the changelog and open exceptions. Verify the implementation even when IDs match. Use pnpm, Changesets and pnpm check. Review automatic fixes and never bypass checks.
+Current standards ID ${revision}. Check implementation and open exceptions even when IDs match.
 
 ${sections.join("\n\n")}
 
 ## Source
 
 - [Guide and skills](https://github.com/urban/the-stack)
-- [The Stack Mono](https://github.com/urban/the-stack-mono) is a local example. Its layout and product rules apply only to that case.
+- [The Stack Mono](https://github.com/urban/the-stack-mono) illustrates one local design.
 `;
 };

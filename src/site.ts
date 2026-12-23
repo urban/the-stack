@@ -56,7 +56,7 @@ const articles = [
     title: entry.data.name,
     description: entry.data.role,
     section: "Technology references",
-    prepare: () => prepareTechnologyReference(entry, technologies),
+    prepare: () => prepareTechnologyReference(entry),
     parent: technologyCatalogHref,
   })),
 ];

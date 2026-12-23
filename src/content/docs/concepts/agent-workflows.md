@@ -34,10 +34,6 @@ Look up the receipt by request ID and show it only to authorized callers. For a 
 
 Race opposing decisions. Revoke access after approval. Force a receipt failure and check rollback. Stop after commit but before acknowledgment, then restart. The original request should find the committed outcome without repeating the action.
 
-[Mono's optional approval example](https://github.com/urban/the-stack-mono/blob/main/tests/review.test.ts) uses one local runner. An approved rename can still become stale. Only a `Renamed` receipt confirms the write. Both the workflow store and application store can retain proposed titles, even after decline. Restrict access and retention. Multiple runners need separate tests for competing deliveries and recovery.
+Even a declined proposal can leave private data behind. Check retention and access in every store. With multiple runners, test competing deliveries and recovery.
 
-```sh
-pnpm exec vitest run --project node tests/review.test.ts
-```
-
-[Adam Rankin on agent tools at Warp](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=1184s) illustrates how a host exposes selected operations.
+See [Mono’s approval test](/docs/concepts/local-first-application#check-an-approved-rename) and [Adam Rankin on agent tools at Warp](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=1184s).

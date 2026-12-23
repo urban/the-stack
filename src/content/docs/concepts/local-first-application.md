@@ -154,4 +154,33 @@ pnpm exec vitest run --project node tests/rpc-cli.test.ts
 3. Run `pnpm notes list` in the other terminal. Use the ID and revision in `pnpm notes rename <id> <revision> "Changed"`.
 4. Select **Save title** in the browser. Compare the draft and the saved title. Retry after review and reopen to check persistence.
 
-See [verification commands](https://github.com/urban/the-stack-mono#verify-the-implementation) and the optional [approval walkthrough](/docs/concepts/agent-workflows#verify-restart-and-replay). The ordinary app needs no workflow runner.
+## Compare a fixture with a real write
+
+Run `pnpm workbench` in Mono and open `StackNotes/rename-conflict`. Save the stale edit. The [fixture](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) should show both the draft and the newer revision. The [browser test](/docs/concepts/local-first-application#review-a-lost-reply) checks recovery against a real write.
+
+## Compare retry policies
+
+The [synthetic lookup](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/http-policy.test.ts) exercises retry and fallback. The Notes client makes one attempt because replaying a create could duplicate it.
+
+```sh
+pnpm exec vitest run --project node packages/core/src/http-policy.test.ts
+```
+
+## Check an approved rename
+
+The ordinary app needs no workflow runner. The [optional approval test](https://github.com/urban/the-stack-mono/blob/main/tests/review.test.ts) uses one local runner. An approved rename can become stale. Only a `Renamed` receipt confirms the write. The workflow and application stores can both retain proposed titles after decline. Review [access and recovery](/docs/concepts/agent-workflows#verify-restart-and-replay).
+
+```sh
+pnpm exec vitest run --project node tests/review.test.ts
+```
+
+## Inspect checks and traces
+
+The Stack and Mono require a pull request and the GitHub Actions `check` job on `main`. Run Mono’s [boundary checks](https://github.com/urban/the-stack-mono/blob/main/tests/boundaries.ts) and lint examples in its checkout.
+
+```sh
+pnpm exec vitest run --project node tests/boundaries.test.ts
+pnpm test:lint
+```
+
+Follow [backend traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) in Maple Local. The browser inspector is separate. See the [verification commands](https://github.com/urban/the-stack-mono#verify-the-implementation).

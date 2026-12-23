@@ -417,10 +417,10 @@ test("docs and Markdown remain readable without JavaScript", async ({ browser })
     await page.goto("/docs/references/technologies");
     await page.getByRole("article").getByRole("link", { name: "Effect", exact: true }).click();
     await expect(page).toHaveURL("/docs/references/technologies/effect");
-    await expect(page.getByRole("heading", { name: "Principles it supports" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "References", exact: true })).toBeVisible();
     await page.getByRole("link", { name: "View as Markdown" }).click();
     await expect(page).toHaveURL("/docs/references/technologies/effect.md");
-    await expect(page.locator("body")).toContainText("## Principles it supports");
+    await expect(page.locator("body")).toContainText("## References");
   } finally {
     await context.close();
   }
