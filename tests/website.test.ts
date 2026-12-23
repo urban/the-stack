@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
-import { parse } from "yaml";
-import { technologySchema, technologyHref } from "../src/data/technologies";
+import { readContent } from "../src/data/content";
+import { decodeTechnology, technologyHref } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
@@ -11,9 +11,7 @@ const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = readFileSync(new URL(name, technologyDirectory), "utf8");
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
-    if (!frontmatter) throw new Error(`Missing technology frontmatter: ${name}`);
-    return { slug: name.slice(0, -3), ...technologySchema.parse(parse(frontmatter[1])) };
+    return { slug: name.slice(0, -3), ...readContent(name, source, decodeTechnology).data };
   });
 
 describe("public static site", () => {
@@ -24,7 +22,9 @@ describe("public static site", () => {
       expect(read(notice)).toBe(readFileSync(`public/${notice}`, "utf8"));
     }
     for (const { path, $ } of pages) {
-      if (path === "404.html") continue;
+      if (path === "404.html") {
+        continue;
+      }
       expect($('footer a[rel="license"]').attr("href"), path).toBe("/license.txt");
     }
   });
@@ -55,20 +55,22 @@ describe("public static site", () => {
       const docsLink = $('header nav[aria-label="Main navigation"] a[href="/docs/introduction"]');
       expect(docsLink).toHaveLength(1);
       expect(docsLink.attr("aria-current")).toBe(path.startsWith("docs/") ? "true" : undefined);
-      const scripts = $("script");
-      if (path.startsWith("docs/")) {
-        expect(scripts).toHaveLength(1);
-        expect(scripts.attr("src")).toBe("/scripts/copy-markdown.js");
-        expect(scripts.attr("type")).toBe("module");
-        expect(scripts.text()).toBe("");
-      } else {
-        expect(scripts).toHaveLength(0);
-      }
-      for (const node of $("*").toArray()) {
-        if ("attribs" in node) {
-          expect(Object.keys(node.attribs).filter((name) => /^on/i.test(name))).toEqual([]);
-        }
-      }
+      const scripts = $("script")
+        .toArray()
+        .map((node) => ({
+          src: node.attribs.src,
+          type: node.attribs.type,
+          text: $(node).text(),
+        }));
+      expect(scripts).toEqual(
+        path.startsWith("docs/")
+          ? [{ src: "/scripts/copy-markdown.js", type: "module", text: "" }]
+          : [],
+      );
+      const attributes = $("*")
+        .toArray()
+        .flatMap((node) => ("attribs" in node ? Object.keys(node.attribs) : []));
+      expect(attributes.filter((name) => /^on/i.test(name))).toEqual([]);
       expect($("style, body link[rel='stylesheet']")).toHaveLength(0);
       expect($("head link[rel='stylesheet']").length).toBeGreaterThan(0);
     });
@@ -77,17 +79,20 @@ describe("public static site", () => {
   for (const { path, $ } of htmlPages) {
     test(`${path}: internal links and fragments resolve`, () => {
       for (const element of $("[href]").toArray()) {
-        const href = $(element).attr("href")!;
-        if (!href || /^(?:https?:|mailto:|tel:)/.test(href)) continue;
+        const href = $(element).attr("href");
+        if (!href || /^(?:https?:|mailto:|tel:)/.test(href)) {
+          continue;
+        }
         const url = new URL(href, `https://example.test/${path}`);
         const target = fileForPath(url.pathname);
         expect(files, `${path} → ${href}`).toContain(target);
-        if (url.hash) {
-          const ids = load(read(target))("[id]")
-            .map((_, node) => node.attribs.id)
-            .get();
-          expect(ids, `${path} → ${href}`).toContain(decodeURIComponent(url.hash.slice(1)));
+        if (!url.hash) {
+          continue;
         }
+        const ids = load(read(target))("[id]")
+          .map((_, node) => node.attribs.id)
+          .get();
+        expect(ids, `${path} → ${href}`).toContain(decodeURIComponent(url.hash.slice(1)));
       }
     });
   }
@@ -283,8 +288,9 @@ describe("public static site", () => {
       expect(read(`docs/${page}.md`), page).toContain(`](${mono})`);
     }
     for (const { path, $ } of pages) {
-      if (!path.startsWith("docs/concepts/") || path.endsWith("/local-first-application.html"))
+      if (!path.startsWith("docs/concepts/") || path.endsWith("/local-first-application.html")) {
         continue;
+      }
       const guide = read(path.replace(/\.html$/, ".md"));
       expect(guide, path).not.toMatch(
         /StackNotes|note_events|Renamed|packages\/core|tests\/review|pnpm workbench|pnpm test:lint/,
@@ -303,6 +309,20 @@ describe("public static site", () => {
     const capability = load(read("docs/concepts/local-first-application.html"));
     expect(capability("figure figcaption").text()).toBe("One notes capability, web and CLI");
     expect(capability("figure").text()).toContain("Requires the storage service contract");
+  });
+
+  test("the catalog shows the website's implementation to readers and agents", () => {
+    const path = "docs/references/technologies";
+    const catalog = load(read(path + ".html"));
+    const markdown = read(path + ".md");
+    const section = "how-this-site-uses-the-stack";
+    expect(read("llms.txt")).toContain(`](/${path}.md#${section})`);
+    expect(catalog("article #" + section).text()).toBe("How this site uses The Stack");
+    for (const file of ["data/technologies.ts", "data/content.ts", "site.ts"]) {
+      const href = "https://github.com/urban/the-stack/blob/main/src/" + file;
+      expect(catalog(`article a[href="${href}"]`)).toHaveLength(1);
+      expect(markdown).toContain(`](${href})`);
+    }
   });
 
   test("technology frontmatter drives the catalog and reference pages", () => {

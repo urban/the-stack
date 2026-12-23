@@ -41,7 +41,9 @@ export async function copyMarkdown(href, transport) {
 export const browserCopyTransport = {
   async readMarkdown(href) {
     const response = await fetch(href);
-    if (!response.ok) throw new Error("Markdown unavailable");
+    if (!response.ok) {
+      throw new Error("Markdown unavailable");
+    }
     return response.text();
   },
   writeText: (text) => navigator.clipboard.writeText(text),
@@ -49,13 +51,16 @@ export const browserCopyTransport = {
 
 // The links and article already work without this production enhancement.
 export function enhanceMarkdownCopy() {
-  if (!navigator.clipboard?.writeText) return;
+  if (!navigator.clipboard?.writeText) {
+    return;
+  }
 
-  for (const button of document.querySelectorAll("button[data-copy-markdown]")) {
-    if (!(button instanceof HTMLButtonElement)) continue;
+  for (const button of document.querySelectorAll("button")) {
     const href = button.getAttribute("data-copy-markdown");
     const status = button.parentElement?.querySelector('[role="status"]');
-    if (!href || !status) continue;
+    if (!href || !status) {
+      continue;
+    }
 
     /** @type {CopyState} */
     let state = initialCopyState;
@@ -69,7 +74,9 @@ export function enhanceMarkdownCopy() {
 
     button.hidden = false;
     button.addEventListener("click", () => {
-      if (state === "copying") return;
+      if (state === "copying") {
+        return;
+      }
       send({ _tag: "Pressed" });
       void copyMarkdown(href, browserCopyTransport).then((state) =>
         send({ _tag: "Finished", state }),

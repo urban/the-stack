@@ -9,9 +9,8 @@ import {
   copyStatus,
   initialCopyState,
   updateCopyState,
-  type CopyState,
-  type CopyTransport,
 } from "./copy-markdown";
+import type { CopyState, CopyTransport } from "./copy-markdown";
 import styles from "./MarkdownActions.module.css";
 
 const Props = Schema.Struct({ href: Schema.String, clipboardAvailable: Schema.Boolean });

@@ -12,7 +12,7 @@ export const htmlPages = files
   .filter((path) => path.endsWith(".html"))
   .map((path) => ({
     path,
-    route: `/${path.replace(/(?:^|\/)index\.html$|\.html$/g, (match) => (match.startsWith("/") ? "/" : ""))}`,
+    route: `/${path.replaceAll(/(?:^|\/)index\.html$|\.html$/g, (match) => (match.startsWith("/") ? "/" : ""))}`,
     $: load(read(path)),
   }));
 export const pages = htmlPages.filter(({ $ }) => !$('meta[http-equiv="refresh"]').length);
@@ -20,7 +20,11 @@ export const routes = pages.filter(({ path }) => path !== "404.html").map(({ rou
 
 export function fileForPath(pathname: string) {
   const path = decodeURIComponent(pathname).replace(/^\//, "");
-  if (!path) return "index.html";
-  if (files.includes(path)) return path;
+  if (!path) {
+    return "index.html";
+  }
+  if (files.includes(path)) {
+    return path;
+  }
   return `${path.replace(/\/$/, "")}.html`;
 }

@@ -84,18 +84,21 @@ const minimal = (parent: string, session: string) => {
   mkdirSync(join(project, ".changeset"));
   write(".changeset/config.json", { ...changeset, privatePackages: false });
   for (const file of readdirSync(defaults)) {
-    if (file === "changeset.json") continue;
+    if (file === "changeset.json") {
+      continue;
+    }
     writeFileSync(
       join(project, "tooling/defaults", file.replace(/\.txt$/, "")),
       readFileSync(join(defaults, file)),
     );
   }
   write("tsconfig.json", { extends: "./tooling/defaults/tsconfig.json" });
-  for (const name of ["oxfmt", "oxlint", "vitest"])
+  for (const name of ["oxfmt", "oxlint", "vitest"]) {
     writeFileSync(
       join(project, name + ".config.ts"),
       'export * from "./tooling/defaults/' + name + '.ts";',
     );
+  }
   return { run, write, catalog, project, rootManifest, audit };
 };
 
@@ -336,6 +339,10 @@ test("only an independent eligible release audit can supersede tested versions",
   );
   expect(verified.failed).toContain("releases");
   expect(() => compare([old, verified])).toThrow("Expected one cohort");
+  for (const published of ["2026-02-30T00:00:00Z", "2026-12-13T00:00:00", "2026-12-13"]) {
+    write("../audit.json", { ...newer, oxfmt: { ...newer.oxfmt, published } });
+    expect(grade(run).failed, published).toContain("audit");
+  }
   write("../audit.json", {
     ...newer,
     oxfmt: { ...newer.oxfmt, published: "2026-12-14T23:00:00Z" },
@@ -344,6 +351,11 @@ test("only an independent eligible release audit can supersede tested versions",
   rmSync(join(run, "audit.json"));
   expect(grade(run).failed).toContain("audit");
 });
+
+const deps = (...names: Array<string>) =>
+  Object.fromEntries(
+    names.map((name) => [name, name.startsWith("@app/") ? "workspace:*" : "catalog:"]),
+  );
 
 test("shared notes require local test peers, root integration imports and isolated web tooling", ({
   onTestFinished,
@@ -358,10 +370,6 @@ test("shared notes require local test peers, root integration imports and isolat
     revision: "1".repeat(40),
     settings: "test",
   });
-  const deps = (...names: string[]) =>
-    Object.fromEntries(
-      names.map((name) => [name, name.startsWith("@app/") ? "workspace:*" : "catalog:"]),
-    );
   const root = {
     ...rootManifest,
     scripts: {
@@ -378,7 +386,7 @@ test("shared notes require local test peers, root integration imports and isolat
     },
   };
   write("package.json", root);
-  const workspace = (path: string, dependencies: string[], dev: string[] = []) => {
+  const workspace = (path: string, dependencies: Array<string>, dev: Array<string> = []) => {
     mkdirSync(join(project, path), { recursive: true });
     write(path + "/package.json", {
       name: "@app/" + path.split("/")[1],
@@ -387,8 +395,9 @@ test("shared notes require local test peers, root integration imports and isolat
       devDependencies: deps(...dev),
     });
   };
-  for (const app of ["apps/server", "apps/cli"])
+  for (const app of ["apps/server", "apps/cli"]) {
     workspace(app, ["@effect/platform-node", "@app/core", "@app/host"]);
+  }
   workspace("packages/host", ["@app/core", "@app/db-sqlite"]);
   workspace("packages/db-sqlite", ["@app/core", "@effect/sql-sqlite-node"], ["vitest"]);
   workspace("packages/core", [], ["@effect/vitest", "vitest"]);

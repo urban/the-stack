@@ -43,14 +43,16 @@ test("Scene keeps manual Markdown available and announces progress and failure",
 test("Play reports a denied write and retries the real copy operation", async () => {
   const markdown = "# Introduction\n\nA principled way to build composable applications.\n";
   let permitClipboard = false;
-  const copied: string[] = [];
+  const copied: Array<string> = [];
   const transport = Layer.succeed(ClipboardTransport, {
     readMarkdown: async (requested) => {
       expect(requested).toBe(href);
       return markdown;
     },
     writeText: async (text) => {
-      if (!permitClipboard) throw new Error("Clipboard permission denied");
+      if (!permitClipboard) {
+        throw new Error("Clipboard permission denied");
+      }
       copied.push(text);
     },
   });

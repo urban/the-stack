@@ -1,5 +1,6 @@
 import { Schema } from "effect";
-import { requireTechnology, technologyHref, type TechnologyEntry } from "../data/technologies";
+import { requireTechnology, technologyHref } from "../data/technologies";
+import type { TechnologyEntry } from "../data/technologies";
 import { defineArticleBlocks } from "./ArticleDirectives";
 import styles from "./TechnologyCatalog.module.css";
 

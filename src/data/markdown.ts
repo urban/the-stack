@@ -16,7 +16,9 @@ export function documentationMarkdown(html: string, pageUrl: URL) {
     const element = $(node);
     const attribute = node.name === "a" ? "href" : "src";
     const href = element.attr(attribute);
-    if (!href || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return;
+    if (!href || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) {
+      return;
+    }
     const url = new URL(href, pageUrl);
     // No production domain is configured. Keep local links rooted at the site
     // instead of publishing the build server's localhost origin.
@@ -32,11 +34,17 @@ export function documentationMarkdown(html: string, pageUrl: URL) {
     replacement: (_, node) => {
       const rows = Array.from(node.querySelectorAll("tr"), (row) =>
         Array.from(row.children, (cell) =>
-          converter.turndown(cell.innerHTML).trim().replace(/\|/g, "\\|").replace(/\n+/g, "<br>"),
+          converter
+            .turndown(cell.innerHTML)
+            .trim()
+            .replaceAll("|", String.raw`\|`)
+            .replaceAll(/\n+/g, "<br>"),
         ),
       );
       const [heading, ...body] = rows;
-      if (!heading) return "";
+      if (!heading) {
+        return "";
+      }
       const separator = heading.map(() => "---");
       return `\n\n${[heading, separator, ...body].map((row) => `| ${row.join(" | ")} |`).join("\n")}\n\n`;
     },

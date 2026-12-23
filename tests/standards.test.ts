@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { expect, test } from "vitest";
+import { Schema } from "effect";
+import { expect, expectTypeOf, test } from "vitest";
 import { standardsHistory, standardsMarkdown } from "../src/data/standards";
 import { read } from "./site";
 
@@ -43,12 +44,33 @@ test("revisions preserve additions, changes, removals and a return to an earlier
   expect(() => standardsHistory(reverted.slice(1), original)).toThrow("Broken standards history");
 });
 
+test("stored revision IDs and content digests are distinct and survive a JSON round trip", () => {
+  const sources = { "/docs/intro": "first\r\nline" };
+  const history = standardsHistory([], sources);
+  const [revision] = history;
+  const digest = revision.changes["/docs/intro"];
+  expectTypeOf(revision.id).not.toExtend<typeof digest>();
+  expectTypeOf<Exclude<typeof digest, "removed">>().not.toExtend<typeof revision.id>();
+  const serialized = JSON.stringify(history);
+  const stored: unknown = JSON.parse(serialized);
+  expect(standardsHistory(stored, { "/docs/intro": "first\nline" })).toEqual(history);
+  for (const invalid of [
+    { ...revision, extra: true },
+    { ...revision, id: digest },
+    { ...revision, changes: { "/docs/intro": revision.id } },
+    { ...revision, changes: { ...revision.changes, "/outside": "removed" } },
+  ]) {
+    expect(() => standardsHistory([invalid], sources)).toThrow(Schema.SchemaError);
+  }
+  expect(() => standardsHistory(history, { "/outside": "invalid" })).toThrow(Schema.SchemaError);
+});
+
 test("the sync command records staged technology metadata while preserving local drafts", ({
   onTestFinished,
 }) => {
   const cwd = mkdtempSync(join(tmpdir(), "standards-"));
   onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
-  const run = (command: string, ...args: string[]) =>
+  const run = (command: string, ...args: Array<string>) =>
     execFileSync(command, args, {
       cwd,
       encoding: "utf8",

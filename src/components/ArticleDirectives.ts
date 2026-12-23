@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import type { View } from "effect/ui";
-import { Markdown, type Html } from "effect/ui/html";
+import { Markdown } from "effect/ui/html";
+import type { Html } from "effect/ui/html";
 import composition from "./Composition.module.css";
 import notes from "./Note.module.css";
 import diagram from "./CapabilityDiagram.module.css";

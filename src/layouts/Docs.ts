@@ -1,4 +1,5 @@
-import { ArticleOutline, type ArticleHeading } from "../components/ArticleOutline";
+import { ArticleOutline } from "../components/ArticleOutline";
+import type { ArticleHeading } from "../components/ArticleOutline";
 import { Container } from "../components/Container";
 import { DocsNavigation } from "../components/DocsNavigation";
 import { initialCopyState } from "../components/copy-markdown";
@@ -6,7 +7,8 @@ import { markdownActionsView } from "../components/MarkdownActions";
 import contentStyles from "../components/DocsContent.module.css";
 import noteStyles from "../components/Note.module.css";
 import type { Navigation } from "../data/navigation";
-import { renderPage, type PageContent, type PageMetadata } from "./Page";
+import { renderPage } from "./Page";
+import type { PageContent, PageMetadata } from "./Page";
 import styles from "./Docs.module.css";
 
 export interface DocsPage extends Pick<PageMetadata, "title" | "description"> {

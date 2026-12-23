@@ -1,36 +1,43 @@
+import { Schema } from "effect";
 import { parse } from "yaml";
-import { z } from "zod";
-import { technologySchema } from "./technologies";
+import { decodeTechnology } from "./technologies";
 
 export const sectionOrder = ["Start here", "Concepts", "In practice", "References"] as const;
 
-const docsSchema = z.object({
-  title: z.string(),
-  description: z.string(),
-  section: z.enum(sectionOrder),
-  order: z.number().int().nonnegative(),
+const Article = Schema.Struct({
+  title: Schema.String,
+  description: Schema.String,
+  section: Schema.Literals(sectionOrder),
+  order: Schema.Natural,
 });
 
-const collect = <T extends z.ZodType>(
+export const decodeArticle = Schema.decodeUnknownSync(Article);
+
+export function readContent<A>(path: string, source: string, decode: (input: unknown) => A) {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
+  if (!frontmatter) {
+    throw new Error(`Missing frontmatter in ${path}`);
+  }
+  try {
+    return {
+      body: source.slice(frontmatter[0].length),
+      data: decode(parse(frontmatter[1])),
+    };
+  } catch (error) {
+    throw new Error(`Invalid frontmatter in ${path}`, { cause: error });
+  }
+}
+
+const collect = <A>(
   sources: Record<string, string>,
   directory: string,
-  schema: T,
+  decode: (input: unknown) => A,
 ) =>
-  Object.entries(sources).map(([path, source]) => {
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source);
-    if (!frontmatter) throw new Error(`Missing frontmatter in ${path}`);
-    try {
-      const data: unknown = parse(frontmatter[1]);
-      return {
-        source,
-        id: path.slice(directory.length, -".md".length),
-        body: source.slice(frontmatter[0].length),
-        data: schema.parse(data),
-      };
-    } catch (cause) {
-      throw new Error(`Invalid frontmatter in ${path}`, { cause });
-    }
-  });
+  Object.entries(sources).map(([path, source]) => ({
+    source,
+    id: path.slice(directory.length, -".md".length),
+    ...readContent(path, source, decode),
+  }));
 
 export const docs = collect(
   import.meta.glob<string>("../content/docs/**/*.md", {
@@ -39,7 +46,7 @@ export const docs = collect(
     import: "default",
   }),
   "../content/docs/",
-  docsSchema,
+  decodeArticle,
 ).sort(
   (a, b) =>
     sectionOrder.indexOf(a.data.section) - sectionOrder.indexOf(b.data.section) ||
@@ -53,7 +60,7 @@ export const technologies = collect(
     import: "default",
   }),
   "../content/technologies/",
-  technologySchema,
+  decodeTechnology,
 ).sort((a, b) => a.data.name.localeCompare(b.data.name));
 
 export const documentationHref = (id: string) => `/docs/${id}`;

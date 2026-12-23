@@ -1,6 +1,31 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { routes } from "./site";
+
+const viewportWidth = (page: Page) => {
+  const viewport = page.viewportSize();
+  if (!viewport) {
+    throw new Error("Browser tests require an explicit viewport");
+  }
+  return viewport.width;
+};
+
+const bounds = async (locator: Locator) => {
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error(`Missing layout box for ${locator.toString()}`);
+  }
+  return box;
+};
+
+const gridSize = (nodes: Array<Element>) => {
+  const boxes = nodes.map((node) => node.getBoundingClientRect());
+  return {
+    columns: new Set(boxes.map((box) => box.x)).size,
+    rows: new Set(boxes.map((box) => box.y)).size,
+  };
+};
 
 const selected = [
   "/",
@@ -20,7 +45,7 @@ const selected = [
 
 for (const route of routes) {
   test(`${route}: readable without overflow and accessible`, async ({ page }, info) => {
-    const width = info.project.use.viewport!.width;
+    const width = viewportWidth(page);
     await page.goto(route);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -90,8 +115,8 @@ for (const route of ["/", "/docs/introduction"]) {
     const github = footer.getByRole("link", { name: "GitHub", exact: true });
     await expect(page.getByRole("banner").getByRole("link", { name: "GitHub" })).toHaveCount(0);
     await expect(github).toHaveAttribute("href", "https://github.com/urban/the-stack");
-    const iconBox = (await github.boundingBox())!;
-    const authorBox = (await footer.locator("p").boundingBox())!;
+    const iconBox = await bounds(github);
+    const authorBox = await bounds(footer.locator("p"));
     expect(iconBox.x).toBeGreaterThan(authorBox.x + authorBox.width);
     expect(iconBox.y + iconBox.height / 2).toBeCloseTo(authorBox.y + authorBox.height / 2, 0);
     await expect(github.locator("svg")).toBeVisible();
@@ -128,10 +153,10 @@ test("the homepage leads from the hero to the agent prompt, principles, and conc
   const prompt = page.getByRole("region", { name: "Ask your agent" });
   const principles = page.getByRole("region", { name: "How it works" });
   const concepts = page.getByRole("navigation", { name: "Core concepts" });
-  const heroBox = (await hero.boundingBox())!;
-  const promptBox = (await prompt.boundingBox())!;
-  const principlesBox = (await principles.boundingBox())!;
-  const conceptsBox = (await concepts.boundingBox())!;
+  const heroBox = await bounds(hero);
+  const promptBox = await bounds(prompt);
+  const principlesBox = await bounds(principles);
+  const conceptsBox = await bounds(concepts);
   expect(promptBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
   expect(principlesBox.y).toBeGreaterThanOrEqual(promptBox.y + promptBox.height);
   expect(conceptsBox.y).toBeGreaterThanOrEqual(principlesBox.y + principlesBox.height);
@@ -149,14 +174,7 @@ test("the homepage leads from the hero to the agent prompt, principles, and conc
   ]);
   const links = concepts.getByRole("link");
   await expect(links).toHaveCount(4);
-  const gridSize = (nodes: Element[]) => {
-    const boxes = nodes.map((node) => node.getBoundingClientRect());
-    return {
-      columns: new Set(boxes.map((box) => box.x)).size,
-      rows: new Set(boxes.map((box) => box.y)).size,
-    };
-  };
-  const width = page.viewportSize()!.width;
+  const width = viewportWidth(page);
   const columns = width >= 1120 ? 4 : width >= 600 ? 2 : 1;
   expect(await headings.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
   expect(await principles.locator("p").evaluateAll(gridSize)).toEqual({
@@ -216,12 +234,12 @@ test("shared header and article pagination keep their reading paths", async ({ p
         Number.parseFloat(getComputedStyle(nav, "::before").left),
     );
   const docs = mainNav.getByRole("link", { name: "Docs", exact: true });
-  const homePosition = await docs.boundingBox();
+  const homePosition = await bounds(docs);
   const homeDivider = await dividerPosition();
   await docs.click();
   await expect(page).toHaveURL("/docs/introduction");
-  const docsPosition = await docs.boundingBox();
-  expect(docsPosition!.x).toBeCloseTo(homePosition!.x, 0);
+  const docsPosition = await bounds(docs);
+  expect(docsPosition.x).toBeCloseTo(homePosition.x, 0);
   const docsDivider = await dividerPosition();
   expect(docsDivider).toBeCloseTo(homeDivider, 0);
   const sidebar = page.getByRole("complementary", { name: "Docs navigation", exact: true });
@@ -232,7 +250,7 @@ test("shared header and article pagination keep their reading paths", async ({ p
         Number.parseFloat(getComputedStyle(rail).borderRightWidth),
     );
     expect(docsDivider).toBeCloseTo(sidebarDivider, 0);
-    expect(docsPosition!.x).toBeGreaterThan(sidebarDivider);
+    expect(docsPosition.x).toBeGreaterThan(sidebarDivider);
   }
   const agentsGuide = mainNav.getByRole("link", { name: "Agents guide", exact: true });
   await expect(agentsGuide).toBeVisible();
@@ -254,8 +272,8 @@ test("shared header and article pagination keep their reading paths", async ({ p
   await expect(page).toHaveURL("/docs/skills");
 });
 
-test("wide reading rails stay visible and the outline tracks scrolling", async ({ page }, info) => {
-  test.skip(info.project.use.viewport!.width !== 1440, "Right outline is shown on wide screens.");
+test("wide reading rails stay visible and the outline tracks scrolling", async ({ page }) => {
+  test.skip(viewportWidth(page) !== 1440, "Right outline is shown on wide screens.");
   // Keep sections at distinct scroll positions even when the article is short.
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -276,21 +294,27 @@ test("wide reading rails stay visible and the outline tracks scrolling", async (
   await expect(page.getByRole("banner")).toBeInViewport();
   await expect(sidebar.locator(":scope > div")).toBeInViewport();
   await expect(outline).toBeInViewport();
-  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
+  if (supportsHighlight) {
+    await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
+  }
   await first.click();
-  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#start-with-one-action");
+  if (supportsHighlight) {
+    await expect(active).toHaveAttribute("href", "#start-with-one-action");
+  }
   // Scrolling must update the outline even when the fragment remains on the first section.
   await page.mouse.wheel(0, 2000);
   await expect(page).toHaveURL(/#start-with-one-action$/);
-  if (supportsHighlight) await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
+  if (supportsHighlight) {
+    await expect(active).toHaveAttribute("href", "#try-it-in-a-project");
+  }
   const docsLink = page
     .getByRole("navigation", { name: "Main navigation", exact: true })
     .getByRole("link", { name: "Docs", exact: true });
   await expect(docsLink).toBeInViewport();
 });
 
-test("the outline marker slides to the current section as you scroll", async ({ page }, info) => {
-  test.skip(info.project.use.viewport!.width !== 1440, "Right outline is shown on wide screens.");
+test("the outline marker slides to the current section as you scroll", async ({ page }) => {
+  test.skip(viewportWidth(page) !== 1440, "Right outline is shown on wide screens.");
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/docs/introduction");
@@ -315,7 +339,8 @@ test("the outline marker slides to the current section as you scroll", async ({ 
     list.setAttribute("data-slide-count", String(slides));
     list.addEventListener("transitionrun", (event) => {
       if (
-        event instanceof TransitionEvent &&
+        "pseudoElement" in event &&
+        "propertyName" in event &&
         event.pseudoElement === "::after" &&
         event.propertyName === "top"
       ) {
@@ -327,7 +352,9 @@ test("the outline marker slides to the current section as you scroll", async ({ 
   const markerOffset = () =>
     rail.evaluate((list) => {
       const item = list.querySelector("a:target-current");
-      if (!item) return Number.NaN;
+      if (!item) {
+        return Number.NaN;
+      }
       const markerTop = Number.parseFloat(getComputedStyle(list, "::after").top);
       return markerTop - (item.getBoundingClientRect().top - list.getBoundingClientRect().top);
     });

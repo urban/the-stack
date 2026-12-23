@@ -13,7 +13,9 @@ const withDevelopment = async (check: (origin: string) => Promise<void>) => {
   try {
     await server.listen();
     const origin = server.resolvedUrls?.local[0];
-    if (!origin) throw new Error("Development server did not publish a local URL");
+    if (!origin) {
+      throw new Error("Development server did not publish a local URL");
+    }
     await check(origin);
   } finally {
     await server.close();
@@ -108,7 +110,9 @@ test("a running preview serves the rebuilt 404 document and its stylesheet", asy
     const server = await preview({ root, build: { outDir: output }, preview: local });
     try {
       const origin = server.resolvedUrls?.local[0];
-      if (!origin) throw new Error("Preview did not publish a local URL");
+      if (!origin) {
+        throw new Error("Preview did not publish a local URL");
+      }
       const missingUrl = new URL("/not-a-page", origin);
       const before = await fetch(missingUrl);
       expect(before.status).toBe(404);

@@ -202,5 +202,12 @@
       "/docs/skills": "ded981a075fddf4b333812f5e08b4197e58f5e76987af3071cacfaf74f4839be",
       "/llms.txt": "da16c665da4d94468a1c6dbc8a397c7ce36ddca30f13a5649f9e3b512f0634c1"
     }
+  },
+  {
+    "id": "5d9ffedde182c525",
+    "changes": {
+      "/docs/references/technologies": "ca1ecc2255f3b85a775c791792c6a78dadd97ace3dca3a47124c48686e377e88",
+      "/llms.txt": "7858bf5522e6c54209242859640f76e53a1d4d9589e5b5d8752e560ea1ba70b3"
+    }
   }
 ]
