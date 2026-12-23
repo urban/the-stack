@@ -19,3 +19,9 @@ Put what to do and why in the guide. Explain how when the code leaves a conseque
 ### Scope
 
 Accept changes that help a reader choose or verify a design. Resist proposals that turn an example into a general requirement, repeat policy across skills or add detail readers can readily find in code.
+
+### Editorial test
+
+**If we changed the application or one important requirement, would this guidance help us recognize when to make a different decision?**
+
+Try both cases. Name the fact that changes the choice and a failure that would expose a mistake in each case. If the rule holds either way, explain what it protects. Keep product details in the case study and tool procedures in their references.

@@ -5,7 +5,7 @@ section: Concepts
 order: 0
 ---
 
-Start with one action. A capability is the behavior other parts of the application can rely on. Its contract describes the promise. A host is the program that connects the implementation to real services and resources.
+A capability is something a caller can rely on. Its contract describes the promise. A host connects the implementation to real services and owns their lifetime.
 
 :::Composition{caption="From a contract to a verified capability"}
 
@@ -45,23 +45,23 @@ If people edit Markdown directly, the files are authoritative. The search index 
 
 ## Name each domain operation
 
-Give each distinct intent a named, independently callable Effect. Keep inputs, success, failures and services specific. Searching an index and rebuilding it need different permissions and failure handling. Share the underlying rules.
+Keep deterministic rules in plain functions. Matching text needs only a query and a passage. Use a named Effect when an operation needs a service, resource cleanup or typed failure handling. Searching and rebuilding an index need different permissions and recovery, so expose them separately.
 
-Use tagged unions for messages, transitions, events and queued commands. Dispatch each command to its operation. Group changes that must succeed together. For a transfer between accounts, fail the credit and check that the debit rolls back.
+Use tagged unions when messages allow different actions. Dispatch each command to its operation. Group changes that must succeed together. For a transfer, fail the credit and check that the debit rolls back.
 
 ## Separate capability and transport contracts
 
-Use `effect/cli` for terminal commands. A CLI can call an operation directly when it owns the resources. If a daemon controls access to a shared store, go through the daemon. Falling back to a direct write after a timeout would skip its checks.
+Call the operation directly within a process. A terminal command built with `effect/cli` can open a database it owns. When a daemon alone enforces access, route requests through it. A direct write after a timeout would bypass its checks.
 
-Use Effect RPC for internal calls between application processes. Use a versioned Effect HTTP contract for public clients. Derive clients and validation from schemas where possible. Adapters authenticate the caller, translate messages and expose only the fields and failures that audience needs.
+Across processes, prefer Effect RPC when both ends share contracts and tooling. Prefer a versioned Effect HTTP API when clients need interoperability or release independently. Either way, authenticate callers and expose only the fields and failures they may see.
 
-Keep browser imports free of platform code. When clients update independently, test old and new messages together. Plan how to retire incompatible versions without stranding [offline work](/docs/concepts/local-and-distributed).
+Keep platform code out of browser imports. Derive validation from schemas. Test older messages before retiring a version so [offline work](/docs/concepts/local-and-distributed) can still arrive.
 
 ## Supply providers and own their lifetimes
 
-Validate configuration before accepting work. Use a Layer to build shared services once per intended scope. A request can borrow a database from the host. The transaction ends with the operation and the connection stays available for the next request. Wait for cleanup before replacing an exclusive resource.
+Validate configuration before accepting work. Build shared services once per scope with a Layer. A request can borrow a connection from the host. Its transaction ends with the operation. Wait for cleanup before replacing an exclusive resource.
 
-Keep operations independent of hosts, presentation and concrete providers. Start with modules. Extract a package when a real consumer needs a separate dependency or release boundary. Share host wiring when several programs use the same providers.
+Keep operations independent of hosts, presentation and concrete providers. Share host wiring when several programs use the same providers. Extract a package when a consumer needs a separate dependency or release boundary.
 
 ## Change stored data safely
 
@@ -69,7 +69,7 @@ Replacing a provider can change which data survives. Before migrating existing d
 
 Make a verified backup and test the restore. Rehearse the upgrade on a disposable copy. Compare records and history, interrupt an upgrade and reopen the result. Account for clients still using the old format. A rollback must also protect work accepted since the backup.
 
-For database startup, follow the [SQLite migration procedure](/docs/references/technologies/sqlite#run-ordered-migrations).
+For SQLite, follow the [migration procedure](/docs/references/technologies/sqlite#run-ordered-migrations) before startup.
 
 ::Anchor{id="preserve-authority-across-interactions"}
 

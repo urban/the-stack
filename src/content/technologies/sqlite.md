@@ -1,27 +1,13 @@
 ---
 name: SQLite through Effect SQL
 role: Persist local application data behind Effect service contracts.
-principles:
-  - id: specifications
-    reason: Review migrations alongside operations to see which data persists, including history and deleted records.
-  - id: contracts
-    reason: Domain operations request storage guarantees without importing a driver.
-  - id: explicit-behavior
-    reason: Transactions, migration readiness, and database lifetime have explicit owners.
-  - id: early-feedback
-    reason: Temporary file-backed databases give direct evidence of persistence and rollback.
 resources:
   - label: Effect Node SQLite client
     href: https://effect.website/docs/v4/api/sql-sqlite-node/SqliteClient
-    description: Check scoped construction, runtime requirements, and synchronous driver behavior.
   - label: Effect SQL client
     href: https://effect.website/docs/v4/api/effect/sql/SqlClient
-    description: Use parameterized statements and Effect-managed transactions.
   - label: Effect SQLite migrator
     href: https://effect.website/docs/v4/api/sql-sqlite-node/SqliteMigrator
-    description: Run ordered schema migrations before accepting operations.
-related:
-  - effect
 catalog:
   order: 11
   slugs:
@@ -42,4 +28,4 @@ For existing data, first follow [Change stored data safely](/docs/concepts/appli
 3. Await `SqliteMigrator.run({ loader: migrations })` on the scoped client. Verify the complete ledger and resulting schema before commit. On failure release resources and block readiness.
 4. Test fresh initialization, a seeded upgrade, competing starts, rollback and reopening without replay. Use temporary files and verify data and history through the actual host.
 
-See [Mono's migrations](https://github.com/urban/the-stack-mono/blob/main/packages/db-sqlite/src/migrations.ts) and [provider tests](https://github.com/urban/the-stack-mono/blob/main/packages/db-sqlite/src/notes.test.ts).
+See how [Mono checks startup](/docs/concepts/local-first-application#check-the-hosts).

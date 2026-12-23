@@ -7,7 +7,7 @@ order: 0
 
 Start with strict TypeScript, Effect, pnpm workspaces, Changesets and the [project checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop). Use Effect UI for frontends and SQLite through Effect SQL by default for local transactions. A CLI may need neither.
 
-Choose other tools by [responsibility](/docs/concepts/application-composition). A network boundary, a second writer or an operation that outlives a process each needs its own justification.
+Choose other tools by [responsibility](/docs/concepts/application-composition). Add a state machine when earlier events change the next permitted action. Add tracing when a failure is hard to locate across processes.
 
 ::TechnologyCatalog
 

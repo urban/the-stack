@@ -151,5 +151,35 @@
       "/docs/skills": "fe360ac83152c77589befaddf82544de4d9b9f2f52d0ac2406ccb48ae51d95dc",
       "/llms.txt": "53c68f39c8d886f4e513bed088ef7d569e229294b807ec108d146fc068eac6e6"
     }
+  },
+  {
+    "id": "b61097b737e5138c",
+    "changes": {
+      "/docs/concepts/agent-workflows": "314d8b8dce24fe255042d310b7081f8c0c2088465aaa7d94541e4c5279847fb7",
+      "/docs/concepts/application-composition": "342b8c5538161589754b10965ecb2a65ea0079f0dbbbc91ccb5e34c67ce27108",
+      "/docs/concepts/automated-checks": "e7138b37bd66af03795074f071a642ce892418cf99e228cbef69c69e51bf1034",
+      "/docs/concepts/effect-ui-integration": "f13414440fa4a4feafdd2834409060ee8cec737aa45e9ff80a85af7a572411a7",
+      "/docs/concepts/execution-policies": "db050bcbb7771663354a332df959c91f80142cbc19c2ce4c7ce21b768a3f0495",
+      "/docs/concepts/local-first-application": "cb415c7270c66cd90652cf914c275ebb278feb8ad74b2d11d3fbe860e7ff373f",
+      "/docs/concepts/values-and-principles": "1c647672c798b70134e3501d56697f613a36af9100a06cd8e8f7478631f62b83",
+      "/docs/references/changelog": "4c35064815d40a056bf4df9a91782b317cad32d5c9a513aa4b2720a3640e4dc8",
+      "/docs/references/technologies": "89e4220460f80f5105200eb433392118b5f089e08f3956da982ab7f62f2ff735",
+      "/docs/references/technologies/anti-slop": "be9d9cf459f44a35eb48f78c8c1f62338ee66de8933daced74d4e69f53792cd0",
+      "/docs/references/technologies/changesets": "8146de85f7104afd37252813abc71918517fc0bf683ad8098408d0ac355770bb",
+      "/docs/references/technologies/effect": "2e9063512b608e38847371258d12407b64f7d5b73c8fdf3495a166cb71ffa35a",
+      "/docs/references/technologies/effect-tsgo": "ccdaf83e25d6a452f00a683be527c01f9eb53661b9c9ab23240a52a601df0554",
+      "/docs/references/technologies/effect-ui": "451f6b28efacad955470ed2e2645d38a1347e60919a86153922ac81ac2fb97ba",
+      "/docs/references/technologies/lefthook": "ff330a0cabe6b07e982024cfd00da81fedf443c70eb9b89181b87c2a3a74fe73",
+      "/docs/references/technologies/maple": "187b957a5bd085f744cf287f867fed541cb6416d8aac563a94412502f7bd8db6",
+      "/docs/references/technologies/oxfmt": "bd34f54efe7ec0cdb589b7fa18ef49c7b7f303c3f6692eeefe9236b373e6d1b5",
+      "/docs/references/technologies/oxlint": "785a242627d5e94f6aae0d1719c31f859a4736cb54577664624aefc751c7bcb5",
+      "/docs/references/technologies/pnpm": "6ac26b7aa54c81f91a4cb5ce508f7f56c6cf09479926af0e9a36666f86fdf795",
+      "/docs/references/technologies/sqlite": "48c778db47c3868bb7b6c5d488aff6065b0c1afbbbe8af289441d77150ddb19e",
+      "/docs/references/technologies/state-machines": "1547166b763eba6fe17d5b19d44cc2c1cda7625c719d44417a2cf814f17c3794",
+      "/docs/references/technologies/tsrs": "7f3238707284d1655182aee164e3ca68dedf0bb64d50bf2c2cbab2303a11e727",
+      "/docs/references/technologies/typescript": "dd735d20c45c721b37761697c204b9ab1c27544d700ba5bf5a127a2eee2981a0",
+      "/docs/references/technologies/vitest": "26d807857950cb88f663cf476dfc9ab7946bdca14add7812ad37885b59ecf0e6",
+      "/llms.txt": "f33c9ef8e18f3956a43e8053669d83fc901411fbf875a558456c97ef8684d20f"
+    }
   }
 ]

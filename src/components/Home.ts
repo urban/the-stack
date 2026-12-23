@@ -47,12 +47,12 @@ const concepts = [
   {
     slug: "effect-ui-integration",
     icon: "M3 4h18v16H3zM3 9h18M8 9v11M6 6.5h.01M9 6.5h.01",
-    description: "Keep drafts safe when replies arrive late or out of order.",
+    description: "Decide which work survives navigation and how to handle late replies.",
   },
   {
     slug: "automated-checks",
     icon: "M2 12h5l3-8 4 16 3-8h5",
-    description: "Choose the right test for each failure and trace a real operation.",
+    description: "Choose a test that can expose a mistake. Decide when tracing helps.",
   },
 ].map(({ slug, ...concept }) => {
   const id = `concepts/${slug}`;
@@ -98,7 +98,7 @@ export const Home: PageContent = (h) =>
           h.code(
             "Read ",
             h.a.attr("href", agentGuide).children(agentGuide),
-            " and trace one operation in this project. What can the user rely on? Recommend a design, explain what would change your mind and give me a failure case to test. Leave files unchanged.",
+            " and trace one action. What can the user rely on? Who owns it? Recommend the simplest design. What would change your choice? How would you test it? Leave files unchanged.",
           ),
         ),
       h.section

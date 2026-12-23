@@ -1,58 +1,20 @@
-import { principles } from "../data/principles";
-import {
-  requireTechnology,
-  technologyCatalogHref,
-  technologyHref,
-  type TechnologyEntry,
-} from "../data/technologies";
+import { technologyCatalogHref, technologyHref, type TechnologyEntry } from "../data/technologies";
 import type { PageContent } from "../layouts/Page";
 import type { ArticleHeading } from "./ArticleOutline";
 import { prepareMarkdownArticle } from "./MarkdownArticle";
-import styles from "./TechnologyReference.module.css";
 
-const principlesHeading: ArticleHeading = {
-  depth: 2,
-  slug: "principles",
-  text: "Principles it supports",
-};
-const learnHeading: ArticleHeading = { depth: 2, slug: "learn", text: "Read further" };
-const relatedHeading: ArticleHeading = { depth: 2, slug: "related", text: "Related tools" };
+const references: ArticleHeading = { depth: 2, slug: "learn", text: "References" };
 
-export const prepareTechnologyReference = async (
-  { id, body, data }: TechnologyEntry,
-  technologies: ReadonlyArray<TechnologyEntry>,
-) => {
-  const related = data.related.map((slug) => requireTechnology(technologies, slug, id));
+export const prepareTechnologyReference = async ({ id, body, data }: TechnologyEntry) => {
   const markdown = await prepareMarkdownArticle(body, technologyHref(id));
   const article: PageContent = (h) => [
     h.p(h.a.attr("href", technologyCatalogHref).children("← Technology catalog")),
+    // Keep bookmarks to the former sections usable after moving links into the text.
+    h.span.id("principles"),
     ...markdown.article(h),
-    h.h2.id(principlesHeading.slug).children(principlesHeading.text),
-    h.ul(
-      data.principles.map(({ id, reason }) =>
-        h.li(
-          h.a.attr("href", `/docs/concepts/values-and-principles#${id}`).children(principles[id]),
-          " — ",
-          reason,
-        ),
-      ),
-    ),
-    h.h2.id(learnHeading.slug).children(learnHeading.text),
-    h.ul
-      .class(styles["guide-list"])
-      .children(
-        data.resources.map(({ label, href, description }) =>
-          h.li(h.a.attr("href", href).children(label), h.p(description)),
-        ),
-      ),
-    h.h2.id(relatedHeading.slug).children(relatedHeading.text),
-    h.ul(
-      related.map(({ id, data }) => h.li(h.a.attr("href", technologyHref(id)).children(data.name))),
-    ),
+    h.span.id("related"),
+    h.h2.id(references.slug).children(references.text),
+    h.ul(data.resources.map(({ label, href }) => h.li(h.a.attr("href", href).children(label)))),
   ];
-
-  return {
-    article,
-    headings: [...markdown.headings, principlesHeading, learnHeading, relatedHeading],
-  };
+  return { article, headings: [...markdown.headings, references] };
 };

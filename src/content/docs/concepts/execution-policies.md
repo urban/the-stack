@@ -47,10 +47,6 @@ Run dependent steps in sequence. For independent reads, set a finite concurrency
 
 ## Test what crosses the boundary
 
-With controlled time, count calls and interrupt backoff. With a real transport, stall the body after headers and check cleanup. [Mono's synthetic read](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/http-policy.test.ts) exercises retry and fallback separately from its [single-attempt client](/docs/concepts/local-first-application#handle-conflicts-late-results-and-uncertainty).
-
-```sh
-pnpm exec vitest run --project node packages/core/src/http-policy.test.ts
-```
+Use controlled time to count calls and interrupt backoff. With a real transport, stall the body after headers and check cleanup. Compare [Mono’s lookup test and single-attempt client](/docs/concepts/local-first-application#compare-retry-policies).
 
 Lucas Barake's [backup example](https://www.youtube.com/watch?v=Kb73OC6omIA&t=457s) and [export dashboard](https://www.youtube.com/watch?v=UfLe77hKFK0&t=143s) illustrate these choices.
