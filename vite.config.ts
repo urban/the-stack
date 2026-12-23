@@ -3,7 +3,11 @@ import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { defineConfig, type Connect, type EnvironmentModuleNode, type Plugin } from "vite";
+import { callbackify } from "node:util";
+import { Schema } from "effect";
+import { defineConfig } from "vite";
+import type { Connect, EnvironmentModuleNode, Plugin } from "vite";
+import type { renderDevelopmentFile, renderStaticFiles } from "./src/site.ts";
 
 const siteEntry = "/src/site.ts";
 const developmentAssetPrefixes = [
@@ -16,7 +20,17 @@ const developmentAssetPrefixes = [
   "node_modules/",
 ];
 
-type Site = typeof import("./src/site");
+const decodeSite = Schema.decodeUnknownSync(
+  Schema.Struct({
+    pendingStandards: Schema.Boolean,
+    renderStaticFiles: Schema.declare<typeof renderStaticFiles>(
+      (value): value is typeof renderStaticFiles => typeof value === "function",
+    ),
+    renderDevelopmentFile: Schema.declare<typeof renderDevelopmentFile>(
+      (value): value is typeof renderDevelopmentFile => typeof value === "function",
+    ),
+  }),
+);
 type ReadPage = (file: string) => Promise<string | undefined>;
 
 const requestPath = (url: string) => {
@@ -26,23 +40,36 @@ const requestPath = (url: string) => {
   } catch {
     return undefined;
   }
-  if (path === "/") return "";
-  if (!path.startsWith("/") || /[\\\0]/.test(path)) return undefined;
-  const file = path.slice(1);
-  if (file.split("/").some((part) => part === "" || part === "." || part === ".."))
+  if (path === "/") {
+    return "";
+  }
+  if (!path.startsWith("/") || /[\\\0]/.test(path)) {
     return undefined;
+  }
+  const file = path.slice(1);
+  if (file.split("/").some((part) => part === "" || part === "." || part === "..")) {
+    return undefined;
+  }
   return file;
 };
 
 const pageFile = (path: string) => {
-  if (path === "") return "index.html";
+  if (path === "") {
+    return "index.html";
+  }
   return extname(path) ? path : `${path}.html`;
 };
 
 const pageType = (file: string) => {
-  if (file.endsWith(".html")) return "text/html; charset=utf-8";
-  if (file.endsWith(".md")) return "text/markdown; charset=utf-8";
-  if (file === "llms.txt" || file === "license.txt") return "text/plain; charset=utf-8";
+  if (file.endsWith(".html")) {
+    return "text/html; charset=utf-8";
+  }
+  if (file.endsWith(".md")) {
+    return "text/markdown; charset=utf-8";
+  }
+  if (file === "llms.txt" || file === "license.txt") {
+    return "text/plain; charset=utf-8";
+  }
 };
 
 const sendPage = (response: ServerResponse, status: number, type: string, body: string) => {
@@ -66,19 +93,30 @@ const servePages =
       response.end();
       return;
     }
-    if (request.method !== "GET" && request.method !== "HEAD") return next();
-    if (file === undefined) return invalidPath ? invalidPath(request, response, next) : next();
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return next();
+    }
+    if (file === undefined) {
+      return invalidPath ? invalidPath(request, response, next) : next();
+    }
     const type =
       mode === "development" && file === "scripts/copy-markdown.js"
         ? "text/javascript; charset=utf-8"
         : pageType(file);
-    if (!type) return next();
+    if (!type) {
+      return next();
+    }
 
-    void read(file).then((body) => {
-      if (body === undefined) return next();
+    callbackify(read)(file, (error, body) => {
+      if (error) {
+        return next(error);
+      }
+      if (body === undefined) {
+        return next();
+      }
       const status = mode === "development" && file === "404.html" ? 404 : 200;
       sendPage(response, status, type, body);
-    }, next);
+    });
   };
 
 const serveNotFound =
@@ -94,15 +132,21 @@ const devStyles = (entry: EnvironmentModuleNode | undefined) => {
   const visited = new Set<EnvironmentModuleNode>();
   const styles: Array<string> = [];
   const visit = (module: EnvironmentModuleNode) => {
-    if (visited.has(module)) return;
+    if (visited.has(module)) {
+      return;
+    }
     visited.add(module);
     if (module.url.endsWith(".css")) {
       styles.push(`${module.url}?direct`);
       return;
     }
-    for (const dependency of module.importedModules) visit(dependency);
+    for (const dependency of module.importedModules) {
+      visit(dependency);
+    }
   };
-  if (entry) visit(entry);
+  if (entry) {
+    visit(entry);
+  }
   return styles;
 };
 
@@ -128,7 +172,7 @@ const staticSite = (): Plugin => ({
       try {
         const modulePath = join(directory, "site.mjs");
         await writeFile(modulePath, entry.code);
-        const site = (await import(pathToFileURL(modulePath).href)) as Site;
+        const site = decodeSite(await import(pathToFileURL(modulePath).href));
         if (site.pendingStandards && (process.env.CI || process.env.VERCEL)) {
           this.error("Stale standards.json. Stage policy sources and run pnpm standards:sync.");
         }
@@ -143,7 +187,7 @@ const staticSite = (): Plugin => ({
   },
   configureServer(server) {
     const read: ReadPage = async (file) => {
-      const site = (await server.ssrLoadModule(siteEntry)) as Site;
+      const site = decodeSite(await server.ssrLoadModule(siteEntry));
       const entry = await server.environments.ssr.moduleGraph.getModuleByUrl(siteEntry);
       return site.renderDevelopmentFile(file, devStyles(entry));
     };
@@ -155,16 +199,23 @@ const staticSite = (): Plugin => ({
         request.headers["sec-fetch-dest"] === "document" ||
         request.headers.accept?.includes("text/html");
       const url = request.url ?? "";
-      if (!document || url.includes("?")) return next();
-      const file = requestPath(url);
-      if (!file || developmentAssetPrefixes.some((prefix) => file.startsWith(prefix)))
+      if (!document || url.includes("?")) {
         return next();
+      }
+      const file = requestPath(url);
+      if (!file || developmentAssetPrefixes.some((prefix) => file.startsWith(prefix))) {
+        return next();
+      }
 
       // Let Vite serve assets while keeping project files outside the site's document routes.
       const projectFile = statSync(join(root, file), { throwIfNoEntry: false });
-      if (!projectFile?.isFile()) return next();
+      if (!projectFile?.isFile()) {
+        return next();
+      }
       const publicFile = publicDir && statSync(join(publicDir, file), { throwIfNoEntry: false });
-      if (publicFile && publicFile.isFile()) return next();
+      if (publicFile && publicFile.isFile()) {
+        return next();
+      }
       missing(request, response, next);
     });
     return () => server.middlewares.use(missing);
@@ -181,8 +232,9 @@ const staticSite = (): Plugin => ({
           error &&
           "code" in error &&
           (error.code === "ENOENT" || error.code === "ENOTDIR")
-        )
+        ) {
           return undefined;
+        }
         throw error;
       }
     };

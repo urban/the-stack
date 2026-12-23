@@ -1,5 +1,6 @@
 import { Effect, Schema } from "effect";
-import { Head, type View } from "effect/ui";
+import { Head } from "effect/ui";
+import type { View } from "effect/ui";
 import { Html, HtmlHead, HtmlServer } from "effect/ui/html";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
@@ -59,11 +60,10 @@ export const renderPage = (metadata: PageMetadata, content?: PageContent) => {
   });
 
   return HtmlServer.renderToHtml(Page, metadata, { static: true }).pipe(
-    Effect.map(({ head, html, failures }) => {
-      if (failures.length > 0) {
-        throw new AggregateError(failures, `Effect UI could not render ${metadata.title}`);
-      }
-      return { head, html };
-    }),
+    Effect.flatMap(({ head, html, failures }) =>
+      failures.length > 0
+        ? Effect.fail(new AggregateError(failures, `Effect UI could not render ${metadata.title}`))
+        : Effect.succeed({ head, html }),
+    ),
   );
 };
