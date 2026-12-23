@@ -17,6 +17,4 @@ related:
   - lefthook
 ---
 
-**Required:** Oxfmt as the shared formatter. `pnpm format` writes repairs; the root gate runs it before linting and normalizes safe lint fixes afterward. Review automatic changes before handoff.
-
-Keep one configuration for maintained source and verify support for its formats. The documentation website uses Effect UI and TypeScript. Exact configuration belongs with each executable repository.
+Run Oxfmt through `pnpm format` before linting and again after automatic lint fixes. Share one config across maintained source files. Inspect the resulting diff so unrelated edits stay out of the change.

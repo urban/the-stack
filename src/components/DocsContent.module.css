@@ -81,14 +81,6 @@
   background: light-dark(#f7f8f6, #1b2531);
 }
 
-.doc-content :global(table a) {
-  text-decoration: none;
-}
-
-.doc-content :global(table a:hover) {
-  text-decoration: underline;
-}
-
 .doc-content :global(code) {
   padding: 0.1rem 0.3rem;
   background: var(--paper);

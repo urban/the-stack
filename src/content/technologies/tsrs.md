@@ -20,14 +20,8 @@ related:
   - oxlint
 ---
 
-**Required checking path:** run `tsrs --noEmit --fast` for every owned tsconfig, with compatible Effect-aware tooling. Lint selection alone does not cover a full program. Preserve framework-specific checks where needed.
+Run `tsrs --noEmit --fast` for each owned tsconfig. Keep any framework checks the project needs. A file selected for linting may cover only part of a TypeScript program.
 
-Use the same supported Rust version for standalone checking and the Effect-patched Oxlint backend with `TSRS_FAST=1` and an explicit `--tsrs-lint` version. The currently selected path requires a documented prerelease/version exception. Resolve the published wrapper's supported versions together and revisit the exception when compatible stable releases ship.
+Match the supported TSRS and Oxlint versions in the Effect wrapper. Use the same backend for checking and patched linting. Document any prerelease exception and revisit it on upgrades.
 
-Fast mode can change diagnostics in recursive-type and checking-order cases. Investigate discrepancies with `--fast false` and `TSRS_FAST=0`; measure actual feedback time rather than assuming a benchmark gain. Check [Mono's dependency pins](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml) alongside its [root scripts](https://github.com/urban/the-stack-mono/blob/main/package.json).
-
-Mono runs this root `lint` script in a POSIX shell with the tested pins. Match `--tsrs-lint` to the compatible backend in your own toolchain and verify the complete command again whenever the pins change.
-
-```sh
-TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-rc.3 oxlint --type-aware --fix . && pnpm format
-```
+Set `--tsrs-lint` to your verified backend. Compare [Mono's scripts](https://github.com/urban/the-stack-mono/blob/main/package.json) with [its pins](https://github.com/urban/the-stack-mono/blob/main/pnpm-workspace.yaml). Investigate differences in recursive types or checking order with `--fast false` and `TSRS_FAST=0`.

@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Adopt"
-  short_description: "Migrate one behavior at a time and preserve its specification"
+  short_description: "Migrate one action at a time while protecting existing data"
 policy:
   allow_implicit_invocation: false

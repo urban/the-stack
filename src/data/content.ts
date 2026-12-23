@@ -2,7 +2,7 @@ import { parse } from "yaml";
 import { z } from "zod";
 import { technologySchema } from "./technologies";
 
-export const sectionOrder = ["Start here", "Concepts", "References"] as const;
+export const sectionOrder = ["Start here", "Concepts", "In practice", "References"] as const;
 
 const docsSchema = z.object({
   title: z.string(),

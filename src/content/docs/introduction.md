@@ -1,58 +1,47 @@
 ---
 title: Introduction
-description: One Effect-first path from a product requirement to a verified local application.
+description: Make design decisions for local-first and distributed applications with TypeScript and Effect.
 section: Start here
 order: 0
 ---
 
-The Stack is an opinionated blueprint for building local-first applications with agents. **Separate specifications from implementations.** Review an operation's inputs, outcomes, dependencies and data changes in one place. Compose its behavior through Effect and select implementations at the application host. Clear ownership, automated checks, and inspectable runtime evidence make changes easier to understand and verify.
+A user saves a report on a train. The connection drops. Can they close the app? Will a teammate see the report?
 
-:::Audience{label="Who this is for"}
-TypeScript engineers developing applications with agents. The docs explain the Effect-specific concepts as they arise.
-:::
+Those are two different promises. **A device can confirm a local save. Sharing needs evidence from the recipient.** The distinction changes the interface, the work that runs in the background and the tests worth writing.
 
-## The problem it addresses
+::Anchor{id="the-problem-it-addresses"}
 
-An agent can produce working code with hidden dependencies, competing state models, or fragile recovery. Repeated prompting does not enforce an architecture. Give people and agents one development path, with checks that expose mistakes while the change is still local.
+## Start with one action
 
-## The prescribed stack
+Describe what the user can rely on, even when something fails.
 
-| Responsibility              | Choice                                                                   |
-| --------------------------- | ------------------------------------------------------------------------ |
-| Domain rules and contracts  | Strict TypeScript, pure functions, and Effect Schema.                    |
-| Operations and dependencies | Effect services, Layers, scopes, and typed failures.                     |
-| Frontend                    | Effect UI, its headless kit, and internal Effect RPC.                    |
-| Local data                  | SQLite through Effect SQL and its Migrator.                              |
-| Coordinated lifecycles      | Explicit state transitions; Effect executes the requested work.          |
-| Verification                | Vitest, Effect-aware helpers, Story/Scene/Play, and real-browser checks. |
-| Runtime feedback            | Effect instrumentation, OTLP export, and Maple Local.                    |
-| Workspace and releases      | pnpm workspaces, a shared catalog and Changesets.                        |
-| Development gate            | pnpm, Oxfmt, type-aware Oxlint, Effect diagnostics, and Lefthook.        |
+> Once the app says “saved on this device,” I can close it and reopen my report even if the train stays offline.
 
-Conditions determine whether a responsibility exists: a CLI needs no frontend, and a pure tool may need no database. The prescribed approach stays consistent when those responsibilities appear. Public HTTP is a versioned external surface; internal RPC can expose richer application capabilities.
+Follow the action through three questions.
 
-## Make one verified change
+1. **What counts as success?** If the report must survive a restart, an in-memory draft is insufficient.
+2. **Who can confirm it?** The device can confirm storage. The team service can confirm receipt. Neither can say a teammate has read it.
+3. **What could prove us wrong?** Quit offline and reopen the report. Reconnect, lose a reply and check for duplicate submissions.
 
-1. **Write the specification.** Name the capability, its branded domain values, expected failures, required services and guarantees. Show one success and one failure before writing the implementation.
-2. **Implement shared behavior.** Keep decisions pure and operational dependencies explicit. Put executable hosts in `apps/` and reusable code in `packages/`.
-3. **Assemble at the host.** Supply providers and declare resource scopes. Complete migrations before accepting database operations.
-4. **Verify and inspect.** Test supported outcomes, exercise real integrations, and retrieve a trace of an actual operation and expected failure.
-5. **Pass the gate.** Run `pnpm check`, review automatic repairs, correct failures, and retain the evidence needed to review the change.
+Use [Values and principles](/docs/concepts/values-and-principles) to weigh tradeoffs. See [Local and distributed work](/docs/concepts/local-and-distributed) when several people or machines can act independently.
+
+::Anchor{id="the-prescribed-stack"}
+::Anchor{id="make-one-verified-change"}
+
+## What The Stack chooses
+
+Use strict TypeScript to describe the agreement, Effect Schema to check incoming data and Effect to run work that can fail or needs a service. Keep deterministic rules in plain functions. A [host](/docs/concepts/application-composition) supplies the services and owns their lifetime.
+
+The [technology catalog](/docs/references/technologies) separates shared standards from tools for particular needs. For example, SQLite is the default for local transactions. A tool that searches a folder can leave the files in charge.
 
 ## Work with an agent
 
-Supply the [agent overview](/llms.txt), the product outcome, and repository instructions. Have the agent identify the existing contract, callers, state authority, host wiring, and relevant checks. Expand the investigation when a change crosses those boundaries. Preserve behavior and data during migration, then remove the displaced path.
+Give the agent the [guide](/llms.txt), your project's instructions and a user action. Try this before changing code.
 
-> Show me the specification before and after. Who can invoke this operation? What data can it return, store or disclose on failure? Show me what happens if the reply is lost and link the test that proves it.
+> Show what the user can rely on today. Recommend the smallest change that meets the new requirement. Which fact would change your choice? Show a failure case and the check that would catch it.
 
-Use the [review checklist](/docs/concepts/automated-checks#review-the-change-with-an-agent) to focus human review on the consequential decisions.
+::Anchor{id="what-this-release-provides"}
 
-For a new workspace, a staged migration, or a review of standards and dependencies, [choose a skill](/docs/skills). For everyday changes, start with the guide and the checks already in your repository.
+## Try it in a project
 
-## What this release provides
-
-This guide explains the architecture. [The Stack Mono](https://github.com/urban/the-stack-mono) is the runnable reference implementation. Its Notes app lets you create, list, and rename notes from a browser and a CLI backed by the same SQLite database.
-
-Follow the [quick start](https://github.com/urban/the-stack-mono#quick-start), then [try a conflicting edit](/docs/concepts/local-first-application#run-the-notes-app). The browser should keep your unsaved draft when the CLI changes the same note.
-
-Continue through the reading path: [Principles](/docs/concepts/values-and-principles), [Architecture](/docs/concepts/application-composition), [Local-first application](/docs/concepts/local-first-application), [Effect UI](/docs/concepts/effect-ui-integration), then [Checks and feedback](/docs/concepts/automated-checks). For work that can fail or outlive a request, continue with [Execution policies](/docs/concepts/execution-policies) and [Agent workflows](/docs/concepts/agent-workflows). Use the [technology catalog](/docs/references/technologies) and [glossary](/docs/references/glossary) as references.
+[The Stack Mono](https://github.com/urban/the-stack-mono) is a working example. [Follow a save](/docs/concepts/local-first-application) through a browser, a CLI and a shared database. For your own project, [choose a skill](/docs/skills) to build, migrate or review it.

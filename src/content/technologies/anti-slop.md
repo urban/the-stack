@@ -22,6 +22,6 @@ related:
   - oxfmt
 ---
 
-The notes reference replaced its vendored anti-slop plugin with `@cloudflare/oxlint-config`, the recommended Effect preset, and explicit safety rules. New projects use this combination with type-aware Oxlint. Check for unexecuted Effects, lost promises, unsafe assertions, and missing service requirements through the actual project command.
+The [Oxlint policy](/docs/references/technologies/oxlint) grew out of work on recurring mistakes in agent-written code. It replaced a vendored plugin.
 
-The presets do not guarantee identical coverage to an older plugin. Before retiring a local rule, run a representative violation and a valid correction through the proposed configuration. Check overrides for test files as well as application code. Preserve any local enforcement that still catches a distinct problem.
+Before retiring a local rule, try a representative violation and its correction under the new configuration. Keep any protection that catches a distinct problem. Include test overrides.

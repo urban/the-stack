@@ -8,7 +8,6 @@ import {
 import type { PageContent } from "../layouts/Page";
 import type { ArticleHeading } from "./ArticleOutline";
 import { prepareMarkdownArticle } from "./MarkdownArticle";
-import notes from "./Note.module.css";
 import styles from "./TechnologyReference.module.css";
 
 const principlesHeading: ArticleHeading = {
@@ -39,7 +38,6 @@ export const prepareTechnologyReference = async (
       ),
     ),
     h.h2.id(learnHeading.slug).children(learnHeading.text),
-    h.p("Check the documentation and compatibility for the releases you actually adopt."),
     h.ul
       .class(styles["guide-list"])
       .children(
@@ -51,11 +49,6 @@ export const prepareTechnologyReference = async (
     h.ul(
       related.map(({ id, data }) => h.li(h.a.attr("href", technologyHref(id)).children(data.name))),
     ),
-    h.p
-      .class(notes.note)
-      .children(
-        "This catalog explains target application choices. It is not a verified compatibility matrix or a list of this website’s dependencies.",
-      ),
   ];
 
   return {

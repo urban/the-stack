@@ -116,10 +116,31 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
-  test("review guidance survives HTML and Markdown publication and reaches agents", () => {
+  test("the guide indexes decisions and keeps implementation details on the linked pages", () => {
     const overview = read("llms.txt");
+    expect(overview).toContain("Separate specifications from implementations");
+    expect(overview).toContain("what would change your choice");
+    expect(overview).toContain("what works offline and what needs agreement");
+    expect(overview).toContain("retry, fallback, deadline");
+    expect(overview).toContain("reviewer");
+    expect(overview).toContain("receipt");
+    expect(overview).not.toMatch(/NoteId|NoteTitle|NoteRevision|StackNotes|Renamed|note_events/);
     for (const [topic, terms] of [
       ["values-and-principles", ["Separate specifications from implementations"]],
+      [
+        "local-and-distributed",
+        [
+          "offline",
+          "independent contributions",
+          "exclusive decisions",
+          "lost reply",
+          "older supported request",
+        ],
+      ],
+      [
+        "application-composition",
+        ["verified backup", "test the restore", "daemon", "independently"],
+      ],
       ["local-first-application", ["NoteId", "NoteRevision", "NoteTitle"]],
       ["effect-ui-integration", ["StackNotes/rename-conflict", "Query"]],
       ["automated-checks", ["Maple Local", "GitHub Actions"]],
@@ -128,12 +149,30 @@ describe("public static site", () => {
     ] as const) {
       const article = load(read(`docs/concepts/${topic}.html`))("article").text();
       const markdown = read(`docs/concepts/${topic}.md`);
+      expect(overview).toContain(`](/docs/concepts/${topic}.md)`);
       for (const term of terms) {
         expect(article).toContain(term);
         expect(markdown).toContain(term);
-        expect(overview).toContain(term);
       }
     }
+  });
+
+  test("the decision path leads to the case study as an example", () => {
+    const overview = read("llms.txt");
+    const concepts = overview.split("## Concepts\n")[1].split("## In practice\n")[0];
+    const practice = overview.split("## In practice\n")[1].split("## References\n")[0];
+    expect(concepts).toContain(
+      "[Local and distributed work](/docs/concepts/local-and-distributed.md)",
+    );
+    expect(concepts).not.toContain("local-first-application");
+    expect(practice).toContain("[Mono case study](/docs/concepts/local-first-application.md)");
+    const shared = load(read("docs/concepts/local-and-distributed.html"));
+    expect(
+      shared('article a[href="/docs/concepts/local-first-application#review-a-lost-reply"]'),
+    ).toHaveLength(1);
+    expect(read("docs/concepts/local-and-distributed.md")).toContain(
+      "A local transaction cannot confirm another service's side effects",
+    );
   });
 
   test("readers and agents can reach the public Notes implementation", () => {
@@ -199,7 +238,7 @@ describe("public static site", () => {
         expect(gateway("#principles + ul").text()).toContain(reason);
       }
       expect(
-        gateway("#learn + p + ul li")
+        gateway("#learn + ul li")
           .map((_, node) => {
             const resource = gateway(node);
             return {

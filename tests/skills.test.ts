@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { z } from "zod";
-import { read } from "./site";
+import { files, pages, read } from "./site";
 
 test("the published task links point to standalone skill entrypoints", () => {
   for (const name of ["stack-setup", "stack-adopt", "stack-update"]) {
@@ -34,6 +34,20 @@ test("the published task links point to standalone skill entrypoints", () => {
     });
     expect(source).toContain("https://the-stack.urbanfaubion.com/llms.txt");
     expect(source).toContain("https://github.com/urban/the-stack-mono");
+    expect(source).toContain(
+      "https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md",
+    );
+    for (const [, href] of source.matchAll(
+      /\]\((https:\/\/the-stack\.urbanfaubion\.com\/docs\/[^)]+)\)/g,
+    )) {
+      const { pathname, hash } = new URL(href);
+      expect(pathname, name).toMatch(/\.md$/);
+      expect(files, name).toContain(pathname.slice(1));
+      if (hash) {
+        const page = pages.find(({ route }) => route === pathname.slice(0, -3));
+        expect(page?.$(`article ${hash}`), href).toHaveLength(1);
+      }
+    }
   }
 });
 
@@ -46,8 +60,26 @@ test("each standalone skill carries the specification review into its own task",
     const source = readFileSync(`skills/${name}/SKILL.md`, "utf8");
     expect(source).toContain("Separate specifications from implementations");
     expect(source).toContain(focus);
-    for (const term of ["NoteId", "NoteRevision", "NoteTitle", "lost reply", "DurableDeferred"]) {
-      expect(source, name).toContain(term);
+    expect(source).toContain("lost reply");
+    expect(source).toContain("read-only");
+    expect(source).toContain("approval");
+    expect(source).toContain("offline");
+    expect(source).toMatch(/what would change|justify a different design/);
+    expect(source).not.toMatch(/NoteId|NoteRevision|NoteTitle|note_events|StackNotes/);
+    for (const [topic, details] of [
+      ["local-first-application", ["NoteId", "NoteRevision", "NoteTitle"]],
+      ["agent-workflows", ["DurableDeferred", "expiry", "receipt"]],
+      ["local-and-distributed", ["offline", "stable identity", "exclusive decisions"]],
+      ["application-composition", ["typed", "services", "failure"]],
+    ] as const) {
+      const path = `docs/concepts/${topic}.md`;
+      expect(source, name).toContain(`](https://the-stack.urbanfaubion.com/${path})`);
+      for (const detail of details) expect(read(path), topic).toContain(detail);
+    }
+    if (name !== "stack-setup") {
+      const procedure = "docs/concepts/application-composition.md#change-stored-data-safely";
+      expect(source).toContain(`](https://the-stack.urbanfaubion.com/${procedure})`);
+      expect(read("llms.txt")).toContain(`](/${procedure})`);
     }
     for (const [topic, command] of [
       ["effect-ui-integration", "pnpm workbench"],
@@ -67,6 +99,48 @@ test("each standalone skill carries the specification review into its own task",
       const guide = read(path);
       expect(guide).toMatch(/^# /);
       expect(guide, path).toContain(command);
+    }
+  }
+});
+
+test("setup separates design advice from implementation planning and filesystem changes", () => {
+  const skill = readFileSync("skills/stack-setup/SKILL.md", "utf8");
+  const [advice, implementation] = skill.split("## Plan the implementation");
+  const [plan, workspace] = implementation.split("## Create the workspace");
+
+  expect(advice).toContain("trace to a requested outcome");
+  expect(advice).toMatch(/shared writes.*competing edits.*retries.*lost reply/);
+  expect(advice).toMatch(/design advice.*stop here/i);
+  expect(advice).toMatch(/deciding fact.*tradeoff.*what would change/);
+  expect(advice).toMatch(/failure test.*observable result/);
+  expect(advice).not.toMatch(/inspect\.mjs|pnpm |files, dependencies|assets\/defaults/);
+  expect(plan).toMatch(/explicit implementation plan or build.*side effects/);
+  expect(plan).toMatch(/stop here for a plan/i);
+  expect(workspace).toMatch(/explicit approval.*before writing.*scripts\/inspect\.mjs/);
+});
+
+test("adoption and update reviews stop before plans and preserve approval boundaries", () => {
+  for (const name of ["stack-adopt", "stack-update"]) {
+    const skill = readFileSync(`skills/${name}/SKILL.md`, "utf8");
+    const [review, execution] = skill.split("## Plan or apply");
+    expect(review, name).toMatch(/brief.*local evidence/);
+    expect(review, name).toMatch(/stop without a rollout plan/i);
+    expect(execution, name).toMatch(/rollback.*stop .*plan/i);
+    expect(execution, name).toMatch(/explicit approval.*edits, installs or checks that write/);
+    expect(execution, name).toContain("Reuse approval within scope");
+    expect(execution, name).toMatch(/disposable data.*stop dependent work/);
+    if (name === "stack-adopt") {
+      expect(review).toContain("#change-stored-data-safely");
+      expect(review).toContain("separate migration approval");
+      expect(review).toContain("pending requests and older clients");
+    } else {
+      expect(review).toContain("even when IDs match");
+      expect(review).toContain("declared, resolved, latest stable and proposed versions");
+      expect(review).toContain("unverifiable groups pending");
+      expect(execution).toContain(
+        "Package approval excludes restructuring, data migration, releases and remote changes",
+      );
+      expect(execution).toContain("verify a frozen install");
     }
   }
 });

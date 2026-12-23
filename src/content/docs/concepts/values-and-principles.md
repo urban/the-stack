@@ -1,79 +1,68 @@
 ---
 title: Values and principles
-description: Separate specifications from implementations so people can review the system as it changes.
-section: Concepts
-order: 0
+description: Choose a design you can explain, change and verify.
+section: Start here
+order: 1
 ---
 
-The Stack aims for software people and agents can understand, change, and verify. Its conventions create a **pit of success**: the ordinary development path helps preserve the intended guarantees.
+We value clarity, confidence, fast feedback and simplicity. When these compete, **protect what the user relies on first**. Rule out choices that lose work, expose private data or claim success too soon. Prefer the simplest remaining design you can test and reverse.
 
-| Value             | Consequence                                                     |
-| ----------------- | --------------------------------------------------------------- |
-| Understandability | Learn a capability through its contract and ownership.          |
-| Confidence        | State guarantees and verify them through supported boundaries.  |
-| Fast feedback     | Return actionable evidence while a change is still local.       |
-| Simplicity        | Give each responsibility one model and one authoritative owner. |
+When the options still look equal, follow the project's convention. Ask the people affected before changing what they can lose, disclose or rely on.
 
 ::Anchor{id="specifications"}
 
 ## Separate specifications from implementations
 
-When an agent writes a feature, a person should be able to review what will change without tracing every line of code. Start with the **specification**. Read the operation's inputs, success value, expected failures and required services. Then check who may call it, which records it changes, what leaves the system and what a caller may safely do after a failure.
+Write down what an operation accepts, returns, changes and exposes. Show who may call it, what can fail and which services it needs. Keep [declarations and examples](/docs/concepts/application-composition#write-the-specification-first) readable without opening the implementation.
 
-Keep that agreement in [independently readable declarations and examples](/docs/concepts/application-composition#write-the-specification-first). A schema shows a note's current title. The database schema reveals that history retains each previous title. A conflict response can disclose the current title even when the write fails. Each is a decision a reviewer should be able to find.
-
-Ask the agent to show the [before and after](/docs/concepts/automated-checks#review-the-change-with-an-agent) and the checks that establish each promise. Spend implementation review where mistakes are costly or the evidence is incomplete, especially around permissions, data loss, transaction boundaries and replay. An unchanged signature can hide a new retry policy.
-
-[Adam Rankin's account of reviewing Warp changes](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=520s) informed this emphasis on system boundaries and database schemas.
+A new retry can duplicate a purchase without changing a type. Review behavior as well as signatures. A private helper usually needs only its inferred type.
 
 ## Preserve the ability to change
 
-Expect product understanding and providers to evolve. Keep a capability's supported behavior independent of private implementation machinery. Revise contracts deliberately with their callers, providers, and checks. Judge a boundary by a real change: can another interface reuse it, can its provider be replaced, and can the result be verified?
+Test a boundary against a real change. Could a second interface use the same rule? Could a storage provider change without altering the result? If a replacement changes what success means, review the contract with its callers first.
 
 ::Anchor{id="contracts"}
 ::Anchor{id="shared-understanding"}
 
 ## Program against contracts and compose implementations
 
-Describe what a capability **does, guarantees, and owns** in product language. Include the inputs, outcomes, dependencies, and relevant ordering, acceptance, cancellation, and cleanup obligations. Types express part of the agreement; behavior completes it.
-
-Callers use that contract. Hosts supply providers. Share operation names and correlated evidence so people and agents can follow the same execution when diagnosing a failure.
+Name a capability in the user's language. A search caller needs to know how fresh the results are. The host chooses the index. This lets a reviewer compare providers against the same promise.
 
 ::Anchor{id="functional-composition"}
 ::Anchor{id="deep-modules"}
 
 ## Compose deep capabilities
 
-Keep deterministic decisions as plain functions. Put coherent operational behavior behind Effect services with small semantic APIs. Hide substantial implementation detail, following the deep-module idea in John Ousterhout's _A Philosophy of Software Design_.
-
-Reuse domain behavior across UI, RPC handlers, and CLI commands. Reuse complete interactions through supported inputs and outcomes, keeping private controllers and event sequences encapsulated.
+Give callers a small API that hides work they would otherwise repeat. A player can own buffering and cleanup behind play, pause and stop. Keep calculations such as playback position in plain functions.
 
 ::Anchor{id="explicit-behavior"}
 ::Anchor{id="bounded-work"}
 
 ## Give behavior and resources clear owners
 
-The [architecture](/docs/concepts/application-composition) assigns decisions, state, providers, and resource lifetimes. Each policy has one owner at its declared scope. Bound concurrency, queues, payloads, deadlines, and retries. Distinguish a requested change from accepted state, and requested cancellation from completed cleanup.
+Choose the shortest lifetime that covers the work. A window can own playback. A download that continues after the window closes needs a longer-lived owner. Give that owner limits on time, retries and concurrent work.
+
+For [shared state](/docs/concepts/local-and-distributed), identify who can accept each change or how independent changes combine.
 
 ::Anchor{id="valid-states"}
 
 ## Make illegal states unrepresentable
 
-Use [branded domain types](/docs/references/technologies/typescript#brand-domain-values) for identities and validated values. Express valid alternatives with precise types and explicit transitions. Decode untrusted data with Schema. Check that accepted values survive encoding, storage and decoding unchanged. A reviewed title that changes on disk breaks the agreement even if both values pass validation. Preserve expected failure, defect, interruption, and uncertain write outcomes as distinct facts. Valid data shapes alone do not establish permission or transaction correctness.
+Use [branded types](/docs/references/technologies/typescript#brand-domain-values) to keep distinct IDs and units apart. Model states that permit different actions. A queued report can be cancelled before dispatch. A delivered report needs a separate withdrawal policy.
 
 ::Anchor{id="early-feedback"}
 ::Anchor{id="trustworthy-system"}
 
 ## Build discipline into the feedback loop
 
-Use types for incompatible contracts, import checks for forbidden dependencies, tests for behavior, and traces for executed work. Give people and agents access to the same runtime evidence. Verify that a check rejects a representative mistake and accepts its correction.
-
-Run focused checks during development and the full gate before commits and handoffs. Review remains necessary for requirements and guarantees that automated checks cannot establish. Reduce feature scope before weakening correctness.
+Choose the [fastest check](/docs/concepts/automated-checks) that can catch the mistake. A type check catches swapped IDs. Recovering a file after a crash takes a real restart. If the release is too large to verify, reduce its scope.
 
 ::Anchor{id="earned-complexity"}
 
 ## Make complexity earn its place
 
-Use the Effect ecosystem first. Start with cohesive core modules; extract packages for actual ownership, dependencies, reuse, or verification. Add process boundaries for execution or isolation needs. Size alone does not determine the split.
+Start with a module. Add a package to enforce a dependency boundary, a process to isolate work or a service when other participants need an independent owner. Name the new failure each boundary introduces and who will handle it.
 
-Evolve through runnable slices that preserve behavior and data. Remove obsolete exports, wiring, flags, and instructions when a new owner takes over. Keep one current convention in the code and guidance. Add dependencies only for a demonstrated gap and account for their configuration, upgrade, and debugging costs.
+## Further reading
+
+[Adam Rankin on reviewing changes](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=520s) informed the focus on specifications. John Ousterhout's _A Philosophy of Software Design_ describes deep modules.

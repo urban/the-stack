@@ -1,72 +1,54 @@
 ---
 title: Checks and feedback
-description: One gate and shared runtime evidence for people and agents.
+description: Choose evidence that can expose the failure you care about.
 section: Concepts
-order: 4
+order: 5
 ---
 
-Make the architecture observable and enforceable. Contracts explain supported behavior, import checks protect boundaries, tests verify outcomes, and traces expose executed work. Keep focused feedback close to the capability and run the full gate before commits and handoffs.
+A fast test is useful when it can catch the mistake. A simulated client can show that a draft survives a timeout. To find out whether a retry writes twice, inspect the real store.
 
 ## Review the change with an agent
 
-Start with a short comparison of the [specification](/docs/concepts/values-and-principles#specifications) before and after the change. Link the source declarations and tests. For a private refactor, identify the preserved promise and its regression check.
+Start with the [specification](/docs/concepts/application-composition#write-the-specification-first) before and after. Link the declarations and tests. For a private refactor, name the promise that stays the same.
 
-1. **What can callers do?** Show who is authorized, the branded inputs, success, reachable errors, required services and affected interfaces.
-2. **What can survive or leave?** Review storage, migrations, retained history, responses, error fields, tool outputs and trace attributes. Explain any new disclosure.
-3. **What can happen more than once?** Identify changes to provider selection, deadlines, retries, concurrency, fallback or approval, even with identical types.
-4. **What proves it?** Show one accepted case and one failure with observable results. Name any remaining uncertainty. Have a person choose a difficult case and inspect the code behind high-impact guarantees.
-
-For example, an agent suggests retrying every failed Notes request. The RPC declarations are unchanged. The server gives each create a fresh ID. A lost reply followed by a replay can save two notes. Keep that write out of the retry policy and [test the lost reply](/docs/concepts/local-first-application#review-a-lost-reply).
+1. Who can call it? Check inputs, success, reachable failures, services and affected callers.
+2. What survives or leaves? Include stored history, errors, tool output and telemetry.
+3. What can run twice? Check deadlines, retries, cancellation and recovery even if the types match.
+4. What proves it? Show a success, a failure and what remains uncertain. Ask a person to inspect high-impact changes to permissions, transactions and data loss.
 
 ## Choose the check that matches the failure
 
-| Check                                     | Useful for                                                                                      |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Strict TypeScript and Effect diagnostics  | Incompatible contracts, missing requirements, floating work, and unsafe error/context handling. |
-| Type-aware linting and Effect diagnostics | Recurring source mistakes and supported architectural rules.                                    |
-| Pure and property tests                   | Domain rules, invariants, and transition properties.                                            |
-| Controlled service tests                  | Failure handling, ordering, deadlines, cancellation, and cleanup obligations.                   |
-| Story, Scene, and Play                    | UI transitions, rendered interactions, and composed runtime behavior.                           |
-| Real integration/browser tests            | Persistence, actual process release, navigation, focus, and accessibility.                      |
+| Check                    | Useful for                                                       |
+| ------------------------ | ---------------------------------------------------------------- |
+| Type tests               | Swapped brands, changed failures or missing services.            |
+| Pure and property tests  | Rules that must hold across many inputs.                         |
+| Controlled services      | Delays, ordering, interruption and cleanup.                      |
+| Story, Scene and Play    | UI transitions, rendering and command execution.                 |
+| Real browser or provider | Focus, media, transactions, restarts and process exit.           |
+| Independent clients      | Conflicts, duplicate delivery and compatibility across versions. |
 
-Use Vitest and Effect-aware helpers as the shared application test path. Use Effect UI's test modalities for their assigned responsibilities and Playwright through Vitest Browser Mode for browser guarantees. Use Effect's schema-derived Arbitrary for generated cases where invariants benefit from them. Avoid module mocks that conceal dependencies; supply controlled service implementations through production contracts.
+Use [Vitest](/docs/references/technologies/vitest) and Effect helpers. Supply controlled services through the production contract. Prove each check rejects a representative mistake and accepts its correction.
 
 ## Verify the promises at their owner
 
-Give each capability focused checks for its guarantees. A controlled service should expose the readiness, progress, failures, completion order, and release acknowledgment its consumers need. Shared contract scenarios compare substitutable implementations; real-provider evidence establishes properties a substitute cannot prove.
+- **Boundary.** Reject malformed input. Round-trip accepted values through the wire and storage. Compare the original and decoded values.
+- **Host.** Reject invalid configuration before startup. Report the key without its value. Check CLI output, stderr and exit status separately. Test concurrent startup, contention and cleanup.
+- **Storage.** Use disposable data. Check [migration readiness](/docs/references/technologies/sqlite#run-ordered-migrations), rollback and reopen. Interrupt delivery after commit and inspect the result after restart.
+- **Distributed work.** Disconnect one client, change the same fact elsewhere and reconnect. Test delayed, duplicate and out-of-order messages against the [agreement rule](/docs/concepts/local-and-distributed#choose-a-rule-for-concurrent-changes).
 
-For the notes application, verify shared title rules through UI/RPC and CLI, revision conflicts, migrations, transaction rollback, and persistence after reopening. Exercise trimmed titles at 0, 1, 120 and 121 UTF-16 code units, including internal newlines and supplementary characters. Force an audit insert failure for each mutation and inspect both tables. Verify that a stale write preserves history and the browser draft survives a conflict.
+::Anchor{id="evaluate-probabilistic-providers"}
 
-Use temporary file-backed SQLite for [migration evidence](/docs/references/technologies/sqlite#run-ordered-migrations). For notes, verify fresh initialization, upgrade a seeded first migration with notes and events intact, inspect the new index and ledger, reopen without replay and force a failed migration that blocks readiness. Test lock/busy handling and migration readiness when separate hosts share a file.
-
-Exercise difficult boundaries deliberately:
-
-- Wait for explicit readiness before advancing controlled time; a clock change does not establish that I/O reached the intended milestone.
-- Retry a rename at the same revision. Deliver a reply from the earlier attempt while the retry is pending. The pending attempt and draft stay unchanged.
-- Accept a write but withhold acknowledgment. Expire the response deadline and verify reconciliation rather than blind repetition.
-- Block release, request cancellation, and attempt replacement. The new owner waits for completed cleanup.
-
-Check exact public success, error and required service types. Prove that raw strings and mismatched brands cannot reach a store that expects a validated title. Pair this with invalid input at runtime. See [Mono's specification tests](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/contract.test.ts). Exercise [execution policies](/docs/concepts/execution-policies) with controlled time and [approved writes](/docs/concepts/agent-workflows#verify-restart-and-replay) with a fresh runner.
-
-A shared contract change needs affected-consumer checks. A private provider change can use focused verification during iteration while retaining the full gate at handoff.
+For model output, compare versions with the same inputs and explicit quality criteria. Measure failures, latency and cost. A valid schema alone says little about usefulness.
 
 ## Make runtime evidence part of the capability
 
-For backend operations, use stable Effect spans around core work and child spans around storage. Each Node host owns its scoped native OTLP/HTTP JSON tracer, service identity and shutdown flush. In [The Stack Mono](https://github.com/urban/the-stack-mono), both hosts [export traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) using `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with a default of `http://127.0.0.1:4318/v1/traces`. Mono's [loopback test](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts) checks that sample titles are absent from the full exported payloads and verifies failure status and parentage. Prefer bounded reason tags such as `storage.reason` over raw driver messages and rejected row values.
+Trace backend operations and failures with Effect spans so a caller can follow work across processes. Hosts own OTLP export and flush at shutdown. Exclude user content and secrets. Limit access and retention.
 
-Verify retrieval separately from export. Follow [Mono's Maple Local example](https://github.com/urban/the-stack-mono#inspect-backend-traces) with disposable data and the same loopback destination for export and queries. Retrieve a successful `notes.create` and a failed `notes.rename` for `stack-cli`. Follow each to its `sqlite.notes.*` child. Scope access and retention to the project and exclude secrets and user content. The browser inspector shows Messages and Commands separately. Mono does not provide browser-to-server trace propagation, exported logs or metrics. Add those only for a concrete diagnostic need. A pure calculation needs no telemetry service.
+Check export and retrieval separately. Capture a payload locally, then find a successful operation and an expected failure in [Maple Local](/docs/references/technologies/maple). Follow a trace across services only where context propagates. [The Stack Mono](https://github.com/urban/the-stack-mono) demonstrates [backend tracing](https://github.com/urban/the-stack-mono#inspect-backend-traces). Its browser inspector is separate.
 
 ## One command owns the feedback loop
 
-Every maintained Stack project has the same root scripts:
-
-| Script           | Required behavior                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `pnpm format`    | Write Oxfmt repairs.                                                                 |
-| `pnpm lint`      | Apply safe type-aware fixes, normalize formatting, and fail on unresolved errors.    |
-| `pnpm typecheck` | Check every owned tsconfig with the supported TSRS/Effect toolchain.                 |
-| `pnpm test`      | Build web assets when applicable, then run behavior, integration and browser checks. |
-| `pnpm check`     | Run the four stages in sequence and stop on failure.                                 |
+Run focused checks while editing. Run `pnpm check` before commits and handoffs.
 
 ```json
 {
@@ -76,41 +58,23 @@ Every maintained Stack project has the same root scripts:
 }
 ```
 
-In a maintained project, Lefthook runs that gate before commits. CI runs it again and rejects unapplied automatic repairs. Follow the [hook installation rules](/docs/references/technologies/lefthook) for new projects. Preserve partial staging by adding repairs only to already-staged paths and stopping on restoration conflicts. Review automatic edits, fix failures, and rerun. Never bypass hooks, weaken tests, disable rules, or suppress failures to obtain a passing result.
+Apply Oxfmt and safe type-aware Oxlint fixes. Check every owned TypeScript program with the supported TSRS and Effect tooling. Build web assets before browser tests. Review repairs, correct failures and rerun. Never bypass hooks, weaken tests or suppress diagnostics.
 
-For The Stack and Mono, changes to `main` require a pull request and the GitHub Actions `check` job. The rules for `main` block bypass, force pushes and deletion. No minimum approval count is configured. Check the target's actual branch rules separately from its CI file. Changing remote settings requires separate explicit authorization.
-
-Keep correctness diagnostics blocking and migration/style advice advisory. Preserve full-program compiler checks: lint-selected file coverage is insufficient. Verify exact supported compiler/backend versions together. See [how to run Mono's checks](https://github.com/urban/the-stack-mono#verify-the-implementation) and the [tests for shared behavior across RPC and CLI](https://github.com/urban/the-stack-mono/blob/main/tests/rpc-cli.test.ts).
+Maintained projects use [Lefthook](/docs/references/technologies/lefthook) and CI. Preserve partial staging. CI should reject unapplied fixes. Check actual branch rules. The Stack and Mono require a pull request and the GitHub Actions `check` job on `main`. Changing remote settings requires separate authorization.
 
 ## Enforce supported architectural boundaries
 
-Check the [catalog and dependency declarations](/docs/references/technologies/pnpm#declare-dependencies-where-they-run) against production, test and configuration imports in each workspace. Verify a frozen install, private package versions and [Changesets configuration](/docs/references/technologies/changesets).
+Resolve imports through workspace exports, relative paths and re-exports, including tests and configuration. Check [dependency ownership](/docs/references/technologies/pnpm#declare-dependencies-where-they-run). Ensure a browser can load its contract without bringing in a database driver and a fixture cannot reach the live transport.
 
-Reject forbidden imports, including those reached through relative paths, re-exports, and indirect dependencies:
+Run valid and invalid examples through the patched lint command without fixes. Match the file, severity and rule for dropped Effects, promises, missing services and unsafe assignments. Include tests as well as production code. An unrelated error proves nothing.
 
-- Core cannot import hosts, SQLite implementations, or UI internals.
-- Browser-consumed protocol exports cannot load platform code or initialize live providers.
-- Consumers use supported contracts and exports; only designated hosts select concrete providers.
-- Contract and testing entries remain safe independently of provider initialization.
-- A fixture or demo cannot reach a live side effect. Test the consumer with a controlled provider and verify the real provider separately.
-
-Check that supported paths pass and forbidden paths fail. Keep exceptions narrow and justified. Run both checks from Mono's root.
+To inspect [Mono's boundary checks](https://github.com/urban/the-stack-mono/blob/main/tests/boundaries.ts), run these commands in Mono.
 
 ```sh
 pnpm exec vitest run --project node tests/boundaries.test.ts
 pnpm test:lint
 ```
 
-The [dependency checker](https://github.com/urban/the-stack-mono/blob/main/tests/boundaries.ts) parses imports, re-exports, literal dynamic imports and direct `require` calls. It resolves each edge from its importer through workspace exports and follows local files, including tests and configs. Runtime code cannot depend on development entries. A Workbench case can use `NotesClient` with a fixture. A re-export that leads it to the live HTTP adapter must fail. The graph stops at external packages and cannot detect every side effect, such as calling global `fetch`. Keep real provider checks in the root integration suite.
+::Anchor{id="keep-iteration-fast-without-losing-coverage"}
 
-Mono combines the Cloudflare Oxlint configuration, the recommended Effect preset and explicit safety rules. The [lint probes](https://github.com/urban/the-stack-mono/blob/main/scripts/test-lint.sh) run the same patched `pnpm lint:types` without repairs on a temporary project. Valid source and tests must pass. Check the exact file, error severity and rule code for floating Effects, lost promises, missing services and hidden failures in source, plus unsafe assignments in both source and tests. A configuration error or unrelated diagnostic cannot prove enforcement. Check the [lint policy](/docs/references/technologies/anti-slop) before replacing any local rules.
-
-## Keep iteration fast without losing coverage
-
-Use focused tasks during development. Distinguish affected-task selection, filtering within a task, and reuse of cached results. Shared contracts, configuration, toolchains, generated prerequisites, and environment inputs affect what must run. Validate selection/invalidation before relying on them and retain a fresh full-run fallback. Direct package scripts are the baseline; add task coordination only for a demonstrated execution or caching need.
-
-Compare representative changes at equivalent confidence, including diagnosis, corrections, review, and integration evidence. Faster commands, more packages, and passing types alone do not establish an architectural improvement.
-
-## Evaluate probabilistic providers
-
-When adding model integration, keep versioned evaluation inputs and explicit quality criteria with the capability. Compare model/prompt versions on useful outputs, failures, latency, and relevant resource cost. Schema compatibility alone cannot establish output quality. Real subprocess lifecycle checks and controlled consumer tests remain separate evidence.
+Include affected callers whenever a contract changes. If you cache checks, verify invalidation for toolchain, environment and configuration changes. Keep a fresh full run available.
