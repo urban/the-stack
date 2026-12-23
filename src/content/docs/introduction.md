@@ -7,23 +7,18 @@ order: 0
 
 A user saves a report on a train. The connection drops. Can they close the app? Will a teammate see the report?
 
-Those are two different promises. **A device can confirm a local save. Sharing needs evidence from the recipient.** The distinction changes the interface, the work that runs in the background and the tests worth writing.
+**Saving and sharing are two promises.** Decide [what must survive, what works offline and what needs agreement](/docs/concepts/local-and-distributed) for each.
 
 ::Anchor{id="the-problem-it-addresses"}
 
 ## Start with one action
 
-Describe what the user can rely on, even when something fails.
+1. **Define the promise.** “Saved on this device” means the user can quit and reopen the report offline.
+2. **Identify the owner.** The device confirms storage. The team service can confirm receipt. Neither knows whether a teammate read it.
+3. **Choose the simplest design.** Keep a private report on the device. If the user wants automatic delivery, keep a pending request with the saved report.
+4. **Verify the result.** Reopen offline. For delivery, drop the reply after acceptance and retry. Check that the team received the report once.
 
-> Once the app says “saved on this device,” I can close it and reopen my report even if the train stays offline.
-
-Follow the action through three questions.
-
-1. **What counts as success?** If the report must survive a restart, an in-memory draft is insufficient.
-2. **Who can confirm it?** The device can confirm storage. The team service can confirm receipt. Neither can say a teammate has read it.
-3. **What could prove us wrong?** Quit offline and reopen the report. Reconnect, lose a reply and check for duplicate submissions.
-
-Use [Values and principles](/docs/concepts/values-and-principles) to weigh tradeoffs. See [Local and distributed work](/docs/concepts/local-and-distributed) when several people or machines can act independently.
+Use [Values and principles](/docs/concepts/values-and-principles) when more than one design fits.
 
 ::Anchor{id="the-prescribed-stack"}
 ::Anchor{id="make-one-verified-change"}
@@ -36,9 +31,9 @@ The [technology catalog](/docs/references/technologies) separates shared standar
 
 ## Work with an agent
 
-Give the agent the [guide](/llms.txt), your project's instructions and a user action. Try this before changing code.
+Give the agent the [guide](/llms.txt), your project's instructions and a user action.
 
-> Show what the user can rely on today. Recommend the smallest change that meets the new requirement. Which fact would change your choice? Show a failure case and the check that would catch it.
+> Show what the user can rely on and who confirms it. Recommend the simplest change. What would change your choice? How would we verify the result? Leave files unchanged.
 
 ::Anchor{id="what-this-release-provides"}
 

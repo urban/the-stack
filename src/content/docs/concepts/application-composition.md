@@ -9,22 +9,20 @@ A capability is something a caller can rely on. Its contract describes the promi
 
 :::Composition{caption="From a contract to a verified capability"}
 
-1. **Define the contract**\
-   Name what the capability does, guarantees, and owns.
-2. **Compose the behavior**\
-   Keep decisions pure and operational dependencies explicit.
-3. **Supply implementations**\
-   The host selects providers and resource scopes.
-4. **Verify the agreement**\
-   Exercise behavior through controlled dependencies and real integrations.
+1. **Define the promise**\
+   State the contract callers can rely on.
+2. **Identify the owner**\
+   Decide who enforces the rules and owns resources.
+3. **Choose the simplest design**\
+   Keep calculations pure. Make dependencies explicit.
+4. **Verify the result**\
+   Test each risk where its consequences are visible.
 
 :::
 
 ## Write the specification first
 
-For a shared operation, put the public declaration beside its behavioral examples. Read `Effect<A, E, R>` as three questions. What does success return? Which typed failures can the caller handle? What services must the host provide?
-
-Consider a search tool for a folder of documents.
+Put the public declaration beside its behavioral examples. For an indexed search, read `Effect<A, E, R>` as three questions. What does success return? Which typed failures can callers handle? Which services must the host supply?
 
 ```ts
 type Search = (query: SearchQuery) => Effect.Effect<SearchResults, IndexUnavailable, SearchIndex>;
@@ -34,20 +32,22 @@ type Search = (query: SearchQuery) => Effect.Effect<SearchResults, IndexUnavaila
 
 ## Give each responsibility one owner
 
-| Decision                               | Owner                                                                    |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Which passages match?                  | A pure function applies rules to explicit inputs.                        |
-| Which documents may the caller see?    | The operation enforces permission, including what errors reveal.         |
-| How are records read?                  | An Effect service exposes a narrow contract. Its provider implements it. |
-| Which provider runs, and for how long? | The host supplies a Layer and owns its scope.                            |
+| Decision                            | Owner                                                            |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Which passages match?               | A pure function applies rules to explicit inputs.                |
+| Which documents may the caller see? | The operation enforces permission, including what errors reveal. |
+| How are records read?               | A single-file CLI can call a file helper directly.               |
+| Who supplies a shared index?        | The host builds it with a Layer and owns cleanup.                |
 
-If people edit Markdown directly, the files are authoritative. The search index can be rebuilt. If the app owns a transactional ledger, the store must preserve accepted records through upgrades. Choose [storage](/docs/references/technologies/sqlite) after deciding what can be lost.
+Introduce an Effect service when callers need the same contract across providers or share a resource with its own lifetime. A CLI and a remote worker can then use different indexes under the same freshness rule.
+
+If people edit Markdown directly, the files are authoritative. An index is rebuildable. A [transactional store](/docs/references/technologies/sqlite) that owns the records must preserve them across upgrades.
 
 ## Name each domain operation
 
-Keep deterministic rules in plain functions. Matching text needs only a query and a passage. Use a named Effect when an operation needs a service, resource cleanup or typed failure handling. Searching and rebuilding an index need different permissions and recovery, so expose them separately.
+Keep deterministic rules in plain functions. Matching needs only a query and a passage. Use a named Effect for services, cleanup or typed failure handling. Expose search and index rebuild separately when their permissions or failures differ.
 
-Use tagged unions when messages allow different actions. Dispatch each command to its operation. Group changes that must succeed together. For a transfer, fail the credit and check that the debit rolls back.
+Use tagged unions for messages that allow different actions. Group changes that must succeed together. [Test rollback and replay separately](/docs/concepts/automated-checks#what-could-go-wrong).
 
 ## Separate capability and transport contracts
 
@@ -59,9 +59,9 @@ Keep platform code out of browser imports. Derive validation from schemas. Test 
 
 ## Supply providers and own their lifetimes
 
-Validate configuration before accepting work. Build shared services once per scope with a Layer. A request can borrow a connection from the host. Its transaction ends with the operation. Wait for cleanup before replacing an exclusive resource.
+Validate configuration before accepting work. Build services once per scope. A request can borrow a database connection. Its transaction ends with the operation. Wait for cleanup before replacing an exclusive resource.
 
-Keep operations independent of hosts, presentation and concrete providers. Share host wiring when several programs use the same providers. Extract a package when a consumer needs a separate dependency or release boundary.
+Keep operations independent of hosts, presentation and concrete providers. Share wiring when hosts use the same providers. Extract a package for a separate dependency or release boundary.
 
 ## Change stored data safely
 

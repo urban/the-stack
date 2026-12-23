@@ -181,5 +181,26 @@
       "/docs/references/technologies/vitest": "26d807857950cb88f663cf476dfc9ab7946bdca14add7812ad37885b59ecf0e6",
       "/llms.txt": "f33c9ef8e18f3956a43e8053669d83fc901411fbf875a558456c97ef8684d20f"
     }
+  },
+  {
+    "id": "97c00b0f8225f72a",
+    "changes": {
+      "/docs/concepts/application-composition": "bf5e9603d7db871b1b740c81db76e979dc477f7f880016fc9f006dcfb7875831",
+      "/docs/concepts/automated-checks": "74a65818a19640160ddd47eaf5c0c23b0e3c9d4027dbdf7ac55e2d9390c9a3d0",
+      "/docs/concepts/effect-ui-integration": "c8e76a8639109899a70db43c3baf448c5acb93664e0325083c520e9097647e4f",
+      "/docs/concepts/execution-policies": "df7c138981a43af22421af2b3220a983aa0d1443bf6d7c7993d139c2a63a746a",
+      "/docs/concepts/local-and-distributed": "1e52c0f94f6522eb2f1725aabaa01e05010eb4cdd8a1af7972c01c3afe0038f1",
+      "/docs/concepts/values-and-principles": "6e1d9d568f8bafd1b1541658dcf4f8591d681c6117cfebd0e2348a70e7c65729",
+      "/docs/introduction": "0b1a2d39a2ee30d645048d51fc7a8be1fb9cb6d96f1cb8d8b06ffbe4cb226229",
+      "/docs/references/changelog": "bcaa469744d0b29b9c2b468e949584c6afd94a00ccb76e9d69d47f3339930ee9",
+      "/docs/references/glossary": "ea979849c924c89c6f682b5645d20be897d52ea78be61ff81f13108b6bc2616e",
+      "/docs/references/technologies/lefthook": "11740ac6225929839ba201409f442df860a62fd063dba391c7c60e1de231b1c4",
+      "/docs/references/technologies/maple": "a7bf6700b098b498f702c037f1a2d866dacaa25557370bb10b29c3693eddffbf",
+      "/docs/references/technologies/oxlint": "39d70b07a87ef7c5630465ec7a13c978dee4f524e939bef07531ad61e4168d4d",
+      "/docs/references/technologies/pnpm": "760d5bb254a1a9378933d62e2d2bf7da6e169ca930152a4aee0298507040c7c3",
+      "/docs/references/technologies/vitest": "e87bb54b839aaf1c7fe3896290361e09e58c54a5e1a47ec315cca87ca2eefe83",
+      "/docs/skills": "ded981a075fddf4b333812f5e08b4197e58f5e76987af3071cacfaf74f4839be",
+      "/llms.txt": "da16c665da4d94468a1c6dbc8a397c7ce36ddca30f13a5649f9e3b512f0634c1"
+    }
   }
 ]

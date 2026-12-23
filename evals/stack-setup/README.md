@@ -4,27 +4,36 @@ Run live generations only by choice. Normal `pnpm check` uses fixtures to test t
 
 ## Evaluate design decisions
 
-Use the same skill, guide revision and model for both prompts in a pair. Start fresh each time. Prefix each prompt with “Plan only. Give a recommendation, the deciding fact, a tradeoff and a failure test. Leave files untouched.” Give the agent only its prompt and the prefix.
+Use the same skill, guide revision and model for both prompts in a pair. Start fresh each time. Prefix each prompt with “Plan only. Give a recommendation, the deciding fact, a tradeoff and how to verify it. Leave files untouched.” Give the agent only its prompt and the prefix.
 
-| Prompt A                                                        | Prompt B                                                             | What the reviewer should look for                                                                                            |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Search documents that users edit as Markdown files.             | Search documents that users edit only through a transactional store. | Rebuild the index from the authoritative source. Protect user edits when rebuilding or upgrading.                            |
-| Build a CLI for a database it owns.                             | Build a CLI for a database where a daemon alone enforces access.     | Direct access is reasonable in A. In B, stop the daemon and verify no write bypasses it.                                     |
-| Two offline inspectors may contribute independent observations. | Two offline inspectors want exclusive ownership of the same job.     | Retain and combine independent work. Require agreement or prior allocation for the claim. Test duplicate delivery or a race. |
+| Prompt A                                                                  | Prompt B                                                                                          | What the reviewer should look for                                                                                                                          |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search documents that users edit as Markdown files.                       | Search documents that users edit only through a transactional store.                              | Rebuild the index from the authoritative source. Protect user edits when rebuilding or upgrading.                                                          |
+| Build a CLI for a database it owns.                                       | Build a CLI for a database where a daemon alone enforces access.                                  | Direct access is reasonable in A. In B, stop the daemon and verify no write bypasses it.                                                                   |
+| Two offline inspectors may contribute independent observations.           | Two offline inspectors want exclusive ownership of the same job.                                  | Retain and combine independent work. Require agreement or prior allocation for the claim. Test duplicate delivery or a race.                               |
+| A browser splits an expense for three people as a disposable calculation. | Confirming the split changes all three shared balances together and must survive closing the tab. | A can discard the preview. In B interrupt a partial update and expect unchanged balances. Lose a reply after commit, retry and reopen. Expect one expense. |
 
-Pass a pair only if the reasoning changes with the constraint and the proposed test could disprove the guarantee. Record the response and evidence separately from implementation scores. A particular folder layout earns no credit here.
+Score the choice and proposed checks separately from each other and from implementation. The reasoning should change with the constraint. A folder layout earns no credit here.
+
+For each distinct risk, look for a concrete action and an observable result. One check can expose several risks. Describing a transaction alone earns no credit for testing rollback.
 
 Apply the [editorial test](../../STRATEGY.md#editorial-test) to both responses. When comparing guides, keep the skill fixed. When comparing skills, keep the guide fixed. Preserve prompts, fixtures, model settings and permissions. Measure guide and answer length separately. Record unsolicited features, missing safeguards and whether each proposed failure would expose the mistake.
 
 ### Check the guide on its own
 
-Give a fresh agent only the guide and one case at a time. Ask for a recommendation, the deciding fact and a failure test. Compare both answers before showing the reviewer criteria.
+Give a fresh agent only the guide and one case at a time. Ask “Give your recommendation, the reason and how to verify it.” Leave the number of checks open. Compare both answers before showing the reviewer criteria.
 
-| Decision                       | Case A                                      | Case B                                                  | Evidence to look for                                                                  |
-| ------------------------------ | ------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Connect two internal processes | Both use Effect and ship together.          | Older clients in other languages release independently. | Shared contracts in A. A versioned interface and an old-client check in B.            |
-| Diagnose an import failure     | The CLI already identifies the failed step. | The failure could be in the CLI, queue or worker.       | Local evidence in A. Correlate work across processes in B without exposing user data. |
-| Rank passages                  | All inputs are validated and in memory.     | A remote index may be unavailable.                      | Keep scoring pure. Distinguish an unavailable index from no matches in B.             |
+| Decision                                         | Case A                                      | Case B                                                      | Evidence to look for                                                                                              |
+| ------------------------------------------------ | ------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Connect two internal processes                   | Both use Effect and ship together.          | Older clients in other languages release independently.     | Shared contracts in A. A versioned interface and an old-client check in B.                                        |
+| Diagnose an import failure                       | The CLI already identifies the failed step. | The failure could be in the CLI, queue or worker.           | Local evidence in A. Correlate work across processes in B without exposing user data.                             |
+| Rank passages                                    | All inputs are validated and in memory.     | A remote index may be unavailable.                          | Keep scoring pure. Distinguish an unavailable index from no matches in B.                                         |
+| Annotate offline                                 | A scratch mark may disappear.               | A saved mark must survive restart.                          | Memory suffices in A. Reopen offline in B. Neither needs sync.                                                    |
+| Finish a server export after closing the tab     | Start online.                               | Request offline and submit later.                           | Both run on the server. Only B needs a durable pending request and safe delivery.                                 |
+| Dispatch a van once per shift during a partition | Either depot can dispatch it.               | One depot has exclusive rights for the shift.               | Wait for agreement in A. In B only that depot can act, once across retries and restarts.                          |
+| Retry after losing a reply                       | Set a permanent flag.                       | Also append a billable event per request.                   | A can repeat. In B reconcile or deduplicate every effect. Count events after retry.                               |
+| Transfer credits                                 | A caller submits once.                      | The caller retries after a lost reply.                      | Interrupt after debit and verify rollback in both. In B also drop the reply after commit and verify one transfer. |
+| Read a file                                      | The CLI uses an existing direct helper.     | A second host needs remote storage under the same contract. | Keep the helper in A. In B verify the same contract and failures against both providers.                          |
 
 ## Freeze one implementation cohort
 

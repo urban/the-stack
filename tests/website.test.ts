@@ -121,26 +121,58 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
-  test("the editorial test keeps different choices visible for different requirements", () => {
+  test("the guide and agent overview follow the same four decisions in order", () => {
     const principles = load(read("docs/concepts/values-and-principles.html"));
     const headings = principles("article h2")
       .map((_, node) => principles(node).text())
       .get();
     expect(headings).toEqual([
       "Define the promise",
-      "Make ownership explicit",
+      "Identify the owner",
+      "Choose the simplest design",
+      "Verify the result",
+    ]);
+    const subheadings = principles("article h3")
+      .map((_, node) => principles(node).text())
+      .get();
+    expect(subheadings).toEqual([
       "Make invalid states difficult to express",
       "Make complexity earn its place",
-      "Verify what matters",
     ]);
     for (const heading of headings) {
       expect(read("docs/concepts/values-and-principles.md")).toContain(`## ${heading}`);
     }
+    for (const heading of subheadings) {
+      expect(read("docs/concepts/values-and-principles.md")).toContain(`### ${heading}`);
+    }
+    for (const page of ["introduction", "concepts/application-composition"]) {
+      const article = load(read(`docs/${page}.html`));
+      const steps = article("article ol")
+        .first()
+        .find("li strong")
+        .map((_, node) => article(node).text().replace(/\.$/, ""))
+        .get();
+      expect(steps, page).toEqual(headings);
+    }
+    const decisions = Array.from(
+      read("llms.txt").matchAll(/^\d\. ([^.]+)\./gm),
+      (match) => match[1],
+    );
+    expect(decisions).toEqual(headings);
+  });
+
+  test("the editorial test keeps different choices visible for different requirements", () => {
     for (const [page, first, second] of [
       ["application-composition", "plain functions", "named Effect"],
       ["application-composition", "share contracts and tooling", "release independently"],
+      ["application-composition", "file helper directly", "same contract across providers"],
       ["effect-ui-integration", "document owns playback", "window or session owns playback"],
       ["automated-checks", "exit status", "crosses boundaries"],
+      ["automated-checks", "Partial write", "Duplicate write"],
+      ["execution-policies", "permanent flag", "appends an event"],
+      ["local-and-distributed", "scratch calculation", "saved annotation"],
+      ["local-and-distributed", "open a document offline", "accepted export"],
+      ["local-and-distributed", "one authority", "exclusive rights"],
       ["local-and-distributed", "independent contributions", "exclusive decisions"],
     ] as const) {
       const path = `docs/concepts/${page}`;
@@ -155,7 +187,11 @@ describe("public static site", () => {
     const overview = read("llms.txt");
     expect(overview).toContain("Separate specifications from implementations");
     expect(overview).toContain("what would change your choice");
-    expect(overview).toContain("what works offline and what needs agreement");
+    expect(overview).toContain(
+      "what must survive restart, what works offline and what needs agreement",
+    );
+    expect(overview).toContain("Break ties with project conventions");
+    expect(overview).toContain("smallest set of checks covering distinct risks");
     expect(overview.match(/^\d\. .*\?/gm)).toHaveLength(4);
     expect(overview).toContain("Reconcile before retrying unless replay is safe");
     expect(overview).toContain("assessments and plans read-only");
@@ -216,6 +252,13 @@ describe("public static site", () => {
     );
     expect(concepts).not.toContain("local-first-application");
     expect(practice).toContain("[Mono case study](/docs/concepts/local-first-application.md)");
+    const changelog = read("docs/references/changelog.md");
+    expect(changelog).toContain(
+      "/docs/concepts/local-first-application#choose-workspaces-from-requirements",
+    );
+    expect(changelog).not.toContain("#use-the-standard-layout");
+    const example = load(read("docs/concepts/local-first-application.html"));
+    expect(example("article #use-the-standard-layout")).toHaveLength(1);
     const shared = load(read("docs/concepts/local-and-distributed.html"));
     expect(
       shared('article a[href="/docs/concepts/local-first-application#review-a-lost-reply"]'),
@@ -349,7 +392,7 @@ describe("public static site", () => {
   test("Markdown preserves generated components, reference metadata, and code blocks", () => {
     const composition = read("docs/concepts/application-composition.md");
     expect(composition).toContain("From a contract to a verified capability");
-    expect(composition).toContain("Define the contract");
+    expect(composition).toContain("Define the promise");
     const example = read("docs/concepts/local-first-application.md");
     expect(example).toContain("One notes capability, web and CLI");
     expect(example).toContain("Requires the storage service contract");
@@ -367,8 +410,10 @@ describe("public static site", () => {
       }
     }
     const checks = read("docs/concepts/automated-checks.md");
-    expect(checks).toMatch(/```json\n/);
-    expect(checks).toContain('"check": "pnpm run format');
+    expect(checks).toContain("](/docs/references/technologies/pnpm#share-one-check)");
+    const pnpm = read("docs/references/technologies/pnpm.md");
+    expect(pnpm).toMatch(/```json\n/);
+    expect(pnpm).toContain('"check": "pnpm run format');
     expect(checks).toContain("| Check | Useful for |");
     expect(checks).toContain("| --- | --- |");
   });

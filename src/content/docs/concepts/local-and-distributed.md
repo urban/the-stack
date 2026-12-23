@@ -1,47 +1,47 @@
 ---
 title: Local and distributed work
-description: Decide what can finish offline and what needs agreement across machines.
+description: Decide what must survive a restart, work offline or require agreement.
 section: Concepts
 order: 1
 ---
 
-Two inspectors open the same job. Both lose their connection. Can each record an observation? Can both claim sole responsibility for the visit?
+Two inspectors lose their connection. Both can record observations. Can both claim sole responsibility for the visit?
 
-**Keep both observations. Confirm only one assignment.** The same application can be local-first for fieldwork and coordinate assignments through a shared service.
-
-Local-first design asks what people can do with their own copy of the data. Distributed design asks how participants cooperate when messages arrive late, arrive twice or never arrive.
+**Keep both observations. Confirm at most one assignment.** The same product can support local work and require agreement for a shared decision.
 
 ## Decide what can finish offline
 
-Ask what the user must be able to do after closing the app or losing a connection. Keep that work on the device. Show what still depends on another participant.
+Ask three independent questions about each action.
 
-| Action                     | When it succeeds                           | What the user sees offline |
-| -------------------------- | ------------------------------------------ | -------------------------- |
-| Save a private observation | The device commits it.                     | Saved on this device       |
-| Share it with the team     | The team service accepts it.               | Waiting to share           |
-| Claim an exclusive job     | The assignment service confirms the claim. | Unable to confirm          |
+| Question                                          | What changes the design?                                                                                                 |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Durability.** What must survive a restart?      | A scratch calculation can stay in memory. A saved annotation needs durable storage.                                      |
+| **Availability.** What must work offline?         | A reader needs a local copy to open a document offline. A server can finish an accepted export after the browser closes. |
+| **Coordination.** Which decisions need agreement? | Independent observations can merge later. Two people cannot both hold the same exclusive assignment.                     |
 
-A cached schedule may be good enough to plan a route. Show when it was last checked. Require a current decision before promising an exclusive assignment.
+A cached schedule may suffice to plan a route. Show when it was last checked. It cannot prove a job is still available.
 
 ## Choose a rule for concurrent changes
 
-**Combine independent contributions.** Give each observation a stable ID. Two inspectors can add entries in either order. If they edit the same passage and the changes conflict, keep both versions for review unless the product defines a safe merge.
+**Combine independent contributions.** Give observations stable IDs so repeated delivery adds each once. When edits conflict, preserve both versions for review unless the product defines a safe merge.
 
-**Coordinate exclusive decisions.** Have one authority check eligibility and availability and grant the claim in one transaction. All writers must follow that rule, even if the service runs on several machines. A disconnected inspector has to wait. If offline assignment is essential, consider reserving jobs in advance and decide when a lost device's reservation can safely expire.
+**Coordinate exclusive decisions.** At most one claimant can succeed. By default, one authority checks eligibility and grants an available job atomically. Disconnected clients must wait.
+
+If claims must work offline, allocate exclusive rights before disconnection. Only the designated holder can grant the claim, once, even after restart. Reassign only when the previous holder can no longer act. Every writer must enforce the same rule.
 
 ## Separate a local save from delivery
 
-Keep `recordObservation` and `shareObservation` distinct. A rejected share should leave the private copy intact. If the user requests background delivery, store the destination and pending request with the local change. Only send content the user agreed to share.
+A private save succeeds when the device commits it. Sharing succeeds when the intended recipient accepts it. A rejected share leaves the private copy intact. For background delivery, save the approved content, destination and pending request together. Show pending work separately.
 
-A lost reply may follow a successful delivery. Give the request a stable identity. The receiver checks permission and records the identity with the result in one transaction. An identical retry can recover that result. Reject reuse for a different author, destination or submission. Define how long the receiver recognizes duplicates. Beyond that window, reconcile before sending again.
+For a delivery that could create duplicates after a lost reply, give the request a stable identity. The receiver checks permission and records the change and outcome together. Return the original result for an authorized identical retry. Reject reuse for a different author, destination or submission. Define when duplicate recognition expires. Reconcile beyond that window.
 
-A local transaction cannot confirm another service's side effects. If further work follows receipt, expose its status separately. Give each step a [deadline and recovery policy](/docs/concepts/execution-policies).
+A local transaction cannot confirm another service's side effects. Expose later steps separately and bound [waiting and retries](/docs/concepts/execution-policies).
 
 ## Verify the agreement
 
-- Quit offline and reopen. Private work remains readable and stays private.
-- Reconnect two devices. Deliver contributions twice and out of order. Both views converge without duplicates.
-- Race two claims and drop the winner's reply. Both clients can discover the single accepted assignment. After reassignment, reject work submitted under the old claim.
-- Upgrade the service while a device is offline. Replay an older supported request. If the protocol is incompatible, preserve pending work and explain how to recover.
+- Reopen offline. Private work remains readable and private.
+- Reconnect two devices. Deliver observations twice and out of order. Both views converge without duplicates.
+- Race claims and drop the winner's reply. Recover one winner. Reject old rights after reassignment.
+- Replay an older supported request after upgrade. Preserve pending work if versions are incompatible.
 
-For a smaller system, [Mono's two local interfaces](/docs/concepts/local-first-application#review-a-lost-reply) show how a lost reply can matter even on one machine.
+[Mono's two local interfaces](/docs/concepts/local-first-application#review-a-lost-reply) show how a lost reply can matter on one machine.

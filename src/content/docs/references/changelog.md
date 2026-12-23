@@ -23,8 +23,8 @@ The Stack moved from a vendored plugin to Cloudflare and Effect presets with exp
 
 ### Shared host configuration
 
-When hosts share configuration and providers, consider extracting the common wiring. [Mono](/docs/concepts/local-first-application#use-the-standard-layout) uses a host package. A single CLI can keep its wiring local.
+When hosts share configuration and providers, consider extracting the common wiring. [Mono](/docs/concepts/local-first-application#choose-workspaces-from-requirements) uses a host package. A single CLI can keep its wiring local.
 
 ## Current standards to check
 
-Review [who owns the work](/docs/concepts/values-and-principles#make-ownership-explicit) before choosing a transport, playback lifetime or tracing setup. New workspaces follow [Effect’s release model](/docs/references/technologies/changesets#choose-what-gets-a-version). Keep existing release controls.
+Review [durability, availability and coordination](/docs/concepts/local-and-distributed#decide-what-can-finish-offline) separately. Check [each risk](/docs/concepts/automated-checks#what-could-go-wrong) before enabling retries. New workspaces follow [Effect’s release model](/docs/references/technologies/changesets#choose-what-gets-a-version). Keep existing release controls.

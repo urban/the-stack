@@ -17,4 +17,8 @@ catalog:
 
 Use type-aware Oxlint with the [supported Effect backend](/docs/references/technologies/tsrs). Extend `@cloudflare/oxlint-config` and the recommended Effect preset. Add a rule when it catches a distinct failure. Apply safe fixes and fail on remaining errors.
 
-[Check the actual diagnostics](/docs/concepts/automated-checks#enforce-supported-architectural-boundaries) in source and tests. Linting selected files cannot replace checking the full TypeScript program.
+## Verify diagnostics
+
+Run valid and invalid examples through the patched command without fixes, including tests. Check the file, rule and severity for dropped Effects, lost promises, missing services and unsafe assignments. An unrelated error proves nothing.
+
+For [workspace boundaries](/docs/references/technologies/pnpm#declare-dependencies-where-they-run), resolve relative imports, exports and re-exports in source, tests and configuration. Check that browser contracts exclude database drivers and fixtures cannot reach live transports. Keep full type checking separate.

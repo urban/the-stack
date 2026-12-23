@@ -21,4 +21,4 @@ Use Vitest for application tests. Plain assertions cover pure rules. Use schema-
 
 For [UI behavior](/docs/concepts/effect-ui-integration#hand-off-and-verify-workbench-changes), choose the check that exercises the relevant transition, rendering or command. Use Vitest Browser Mode with Playwright for real browser behavior.
 
-[Match the test to the failure](/docs/concepts/automated-checks#choose-the-check-that-matches-the-failure). Verify provider guarantees against the real provider and include affected consumers when contracts change.
+[Match the test to the failure](/docs/concepts/automated-checks#which-check-would-expose-it). Verify provider guarantees against the real provider and include affected consumers when contracts change.

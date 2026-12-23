@@ -1,11 +1,11 @@
 ---
 title: Values and principles
-description: Five principles for choosing a design you can explain, change and verify.
+description: Choose a design you can explain, change and verify.
 section: Start here
 order: 1
 ---
 
-**Protect what the user relies on first.** Rule out choices that lose work, expose private data or claim success too soon. Prefer the simplest remaining design you can test and reverse. Break ties with the project's conventions. Ask the people affected before changing what they can lose, disclose or rely on.
+**Protect what the user relies on first.** Ask the people affected before changing what they can lose, disclose or rely on.
 
 ::Anchor{id="specifications"}
 ::Anchor{id="separate-specifications-from-implementations"}
@@ -15,22 +15,27 @@ order: 1
 
 ## Define the promise
 
-Separate specifications from implementations. Describe what callers can do, what changes, what stays private and what can fail. Keep [declarations and examples](/docs/concepts/application-composition#write-the-specification-first) together. A search contract should tell callers how fresh the results are. The implementation chooses the index.
+Separate specifications from implementations. Keep [declarations and examples](/docs/concepts/application-composition#write-the-specification-first) together. Describe what changes, what stays private and what can fail. A search contract states how fresh results are. The implementation chooses the index.
 
 ::Anchor{id="explicit-behavior"}
 ::Anchor{id="bounded-work"}
 ::Anchor{id="give-behavior-and-resources-clear-owners"}
+::Anchor{id="make-ownership-explicit"}
 
-## Make ownership explicit
+## Identify the owner
 
-Choose the shortest lifetime that covers the work. A window can own playback. A download that survives closing the window needs a longer-lived owner responsible for limits and cleanup. For [shared data](/docs/concepts/local-and-distributed), decide who can confirm a change or how independent contributions combine.
+Choose the shortest lifetime that covers the work. A window can own playback. An export that continues after the window closes needs a longer-lived owner. For [shared data](/docs/concepts/local-and-distributed), decide who can confirm a change or how contributions combine.
+
+## Choose the simplest design
+
+Prefer designs you can verify and reverse. Break ties with the project's conventions.
 
 ::Anchor{id="valid-states"}
 ::Anchor{id="make-illegal-states-unrepresentable"}
 
-## Make invalid states difficult to express
+### Make invalid states difficult to express
 
-Use [distinct types](/docs/references/technologies/typescript#brand-domain-values) for values people could confuse. Model states by the actions they permit. A queued report can be cancelled before dispatch. Withdrawing a delivered report takes a different operation.
+Use [distinct types](/docs/references/technologies/typescript#brand-domain-values) for values people could confuse. Model states by the actions they permit. A queued report can be cancelled. Withdrawing a delivered report takes a different operation.
 
 ::Anchor{id="earned-complexity"}
 ::Anchor{id="functional-composition"}
@@ -38,17 +43,18 @@ Use [distinct types](/docs/references/technologies/typescript#brand-domain-value
 ::Anchor{id="compose-deep-capabilities"}
 ::Anchor{id="preserve-the-ability-to-change"}
 
-## Make complexity earn its place
+### Make complexity earn its place
 
-Start with a module. Hide work callers would otherwise repeat, like buffering and cleanup behind a player's controls. Add a package for a dependency boundary or a process for isolation. Name the new failure it introduces. If changing providers changes the promise, review the contract with callers first.
+Start with a module. Hide repeated work behind a small API. Add a package for a dependency boundary or a process for isolation. Name the new failure it introduces. Review any change to the promise with callers.
 
 ::Anchor{id="early-feedback"}
 ::Anchor{id="trustworthy-system"}
 ::Anchor{id="build-discipline-into-the-feedback-loop"}
+::Anchor{id="verify-what-matters"}
 
-## Verify what matters
+## Verify the result
 
-Pick the [fastest check](/docs/concepts/automated-checks) that can expose the mistake. Types catch swapped IDs. Recovering a file after a crash takes a real restart. If a release is too large to verify, reduce its scope.
+Choose the [smallest set of checks](/docs/concepts/automated-checks) that exposes each distinct risk. Types catch swapped IDs. Recovering a file after a crash takes a real restart.
 
 ::Anchor{id="further-reading"}
 

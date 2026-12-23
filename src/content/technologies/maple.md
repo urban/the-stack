@@ -18,3 +18,5 @@ catalog:
 Choose Maple Local when people and agents need to inspect the same development traces. The dashboard and structured queries share a store. Skip the exporter when a local result explains the failure.
 
 Verify [retrieval separately from export](/docs/concepts/automated-checks#make-runtime-evidence-part-of-the-capability). Check network settings for offline use. Hosted MCP is separate. Review the license before distributing Maple.
+
+The host owns OTLP export and flushing at shutdown. Capture a payload locally, then retrieve a successful operation and an expected failure from the store.

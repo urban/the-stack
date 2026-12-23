@@ -141,7 +141,12 @@ test("the homepage leads from the hero to the agent prompt, principles, and conc
   }
 
   const headings = principles.getByRole("heading", { level: 3 });
-  await expect(headings).toHaveCount(3);
+  await expect(headings).toHaveText([
+    "Define the promise.",
+    "Identify the owner.",
+    "Choose the simplest design.",
+    "Verify the result.",
+  ]);
   const links = concepts.getByRole("link");
   await expect(links).toHaveCount(4);
   const gridSize = (nodes: Element[]) => {
@@ -152,10 +157,12 @@ test("the homepage leads from the hero to the agent prompt, principles, and conc
     };
   };
   const width = page.viewportSize()!.width;
-  expect(await headings.evaluateAll(gridSize)).toEqual(
-    width >= 900 ? { columns: 3, rows: 1 } : { columns: 1, rows: 3 },
-  );
   const columns = width >= 1120 ? 4 : width >= 600 ? 2 : 1;
+  expect(await headings.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
+  expect(await principles.locator("p").evaluateAll(gridSize)).toEqual({
+    columns,
+    rows: 4 / columns,
+  });
   expect(await links.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
 });
 
