@@ -1,0 +1,48 @@
+src/components/ActionLink.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/View#Content	) => View.Content<never>;
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#InlineContent	content: Markdown.InlineContent<never>,
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#IslandDefinitions	readonly definitions: Markdown.IslandDefinitions;
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Islands	readonly views: Markdown.Islands<never>;
+src/components/ArticleDirectives.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#islandsFor	views: Markdown.islandsFor<Definitions, never, Views>(definitions, views),
+src/components/ArticleOutline.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/Container.ts	effecttsgo(experimental-api-usage)	effect/ui/View#Input	children: View.Input<never>,
+src/components/Container.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#Attributes	{ class: className, ...attributes }: Html.Attributes,
+src/components/Container.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/DocsNavigation.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/Eyebrow.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/Hero.ts	effecttsgo(experimental-api-usage)	effect/ui/View#Input	readonly children: View.Input<never>;
+src/components/Hero.ts	effecttsgo(experimental-api-usage)	effect/ui/View#Input	readonly title: View.Input<never>;
+src/components/Hero.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<never>,
+src/components/Home.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	const workflowSteps = (h: Html.H<never>) => [
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/Component#provide	const actions = MarkdownActions.pipe(Component.provide(CopyArticle.layer));
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/html/testing/HtmlLocator#role	const copy = HtmlLocator.role("button", { name: "Copy as Markdown" });
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/html/testing/HtmlLocator#role	const manualCopy = HtmlLocator.role("link", { name: "View as Markdown" });
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/html/testing/HtmlLocator#role	const status = HtmlLocator.role("status");
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/html/testing/HtmlPlay#make	const play = yield* HtmlPlay.make(actions, props);
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/html/testing/HtmlScene#make	const scene = yield* HtmlScene.make(MarkdownActions, props);
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/testing/Story#make	const story = yield* Story.make(MarkdownActions, props);
+src/components/MarkdownActions.test.ts	effecttsgo(experimental-api-usage)	effect/ui/testing/TestHost#layer	Effect.provide(transport.pipe(Layer.provideMerge(TestHost.layer()))),
+src/components/MarkdownActions.ts	effecttsgo(experimental-api-usage)	effect/ui/Command#Service	export class CopyArticle extends Command.Service<CopyArticle>()("docs/CopyArticle", {
+src/components/MarkdownActions.ts	effecttsgo(experimental-api-usage)	effect/ui/UiSchema#TaggedEnum	export const CopyMessage = UiSchema.TaggedEnum({
+src/components/MarkdownActions.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	h: Html.H<Msg>,
+src/components/MarkdownActions.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#component	export const MarkdownActions = Html.component({
+src/components/MarkdownActions.ts	effecttsgo(experimental-api-usage)	effect/ui/kit/Button#Button	Button(h, { onPress, props: { disabled: state === "copying" } })
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Block	function* walkBlocks(blocks: ReadonlyArray<Markdown.Block>): Iterable<Markdown.Block> {
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Block	function* walkBlocks(blocks: ReadonlyArray<Markdown.Block>): Iterable<Markdown.Block> {
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Document	let document: Markdown.Document;
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Heading	const headings = new Map<Markdown.Heading, ArticleHeading>();
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#Inline	const inlineText = (inlines: ReadonlyArray<Markdown.Inline>): string =>
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Markdown#viewBlocks	Markdown.viewBlocks(h, document, {
+src/components/MarkdownArticle.ts	effecttsgo(experimental-api-usage)	effect/ui/html/MarkdownParser#parseMarkdown	document = MarkdownParser.parseMarkdown(source, {
+src/components/SiteFooter.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	export const SiteFooter = (h: Html.H<never>) =>
+src/components/SiteHeader.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	export const SiteHeader = (h: Html.H<never>, docs: boolean) =>
+src/dev/markdown-actions.ts	effecttsgo(experimental-api-usage)	@effect/ui-devtools/DevTools#layer	Layer.provide([commands, DevTools.layer({ webMcp: false })]),
+src/dev/markdown-actions.ts	effecttsgo(experimental-api-usage)	effect/ui/html/BrowserHost#mount	BrowserHost.mount(
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/Head#title	Head.title(pageTitle),
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/View#Input	export type PageContent = (h: Html.H<never>) => View.Input<never>;
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#H	export type PageContent = (h: Html.H<never>) => View.Input<never>;
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/html/Html#component	const Page = Html.component({
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/html/HtmlHead#link	HtmlHead.link({ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }),
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/html/HtmlHead#meta	...tags.map(HtmlHead.meta),
+src/layouts/Page.ts	effecttsgo(experimental-api-usage)	effect/ui/html/HtmlServer#renderToHtml	return HtmlServer.renderToHtml(Page, metadata, { static: true }).pipe(

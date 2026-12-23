@@ -59,5 +59,8 @@ the published site.
   Preserve partial staging. Never bypass protection, force-push or delete `main`.
   Changes to remote settings need separate explicit authorization.
 - Run `pnpm check` after completing changes and before handing work back.
+- Keep Effect warnings visible. Fix new warnings and remove resolved rows from
+  [the inventory](effect-warnings.txt). For a retained use, review any source text change
+  against the original site. Never add allowances or regenerate the inventory to pass.
 - Review its automatic edits, fix any failures, and rerun until it passes.
 - Never bypass checks or commit hooks, weaken tests, or suppress diagnostics to obtain a passing result.
