@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import manifest from "../package.json" with { type: "json" };
 import { routes } from "./site";
 
 const viewportWidth = (page: Page) => {
@@ -115,9 +116,14 @@ for (const route of ["/", "/docs/introduction"]) {
     const github = footer.getByRole("link", { name: "GitHub", exact: true });
     await expect(page.getByRole("banner").getByRole("link", { name: "GitHub" })).toHaveCount(0);
     await expect(github).toHaveAttribute("href", "https://github.com/urban/the-stack");
+    const version = footer.getByText(`v${manifest.version}`, { exact: true });
+    await expect(version).toBeVisible();
+    const versionBox = await bounds(version);
     const iconBox = await bounds(github);
     const authorBox = await bounds(footer.locator("p"));
-    expect(iconBox.x).toBeGreaterThan(authorBox.x + authorBox.width);
+    expect(versionBox.x).toBeGreaterThan(authorBox.x + authorBox.width);
+    expect(iconBox.x).toBeGreaterThan(versionBox.x + versionBox.width);
+    expect(iconBox.y + iconBox.height / 2).toBeCloseTo(versionBox.y + versionBox.height / 2, 0);
     expect(iconBox.y + iconBox.height / 2).toBeCloseTo(authorBox.y + authorBox.height / 2, 0);
     await expect(github.locator("svg")).toBeVisible();
     await expect(github).toHaveText("");

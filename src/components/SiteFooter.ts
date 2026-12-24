@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html";
+import manifest from "../../package.json" with { type: "json" };
 import { Container } from "./Container";
 import styles from "./SiteFooter.module.css";
 
@@ -8,9 +9,10 @@ export const SiteFooter = (h: Html.H<never>) =>
       h.p(
         "© 2026 ",
         h.a.attr("href", "https://urban.faubion.com").children("Urban Faubion"),
-        " · ",
+        h.span.class(styles.separator).children(" · "),
         h.a.attrs({ href: "/license.txt", rel: "license" }).children("MIT License"),
       ),
+      h.span.class(styles.version).children(`v${manifest.version}`),
       h.a
         .class(styles.github)
         .attrs({ href: "https://github.com/urban/the-stack", "aria-label": "GitHub" })
