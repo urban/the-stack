@@ -53,8 +53,9 @@ Build the applicable checks into `pnpm check` and CI. Agents must run them and r
 
 - **Unfamiliar Effect API.** Check the [installed version, source and tests](/docs/references/technologies/effect#check-the-installed-version). Verify the project can resolve its references. Cite the behavior you relied on.
 - **Backend operation.** Set up [Maple Local](/docs/references/technologies/maple) for development. Verify export and retrieval separately. Retrieve a success and an expected failure. Show how the parent and child spans connect, including when work crosses boundaries. Check that user content and secrets stay out of both the payload and the stored trace. Limit access and retention.
+- **Effect UI behavior.** Reproduce the interaction in [Effect UI DevTools](/docs/concepts/effect-ui-integration#inspect-an-interaction). Report the Messages, Model changes, Command outcomes and visible result. Record when a transition issues no Command.
 
-A browser-only calculator, static page or pure library needs no trace store. Saving a calculation to a service adds the backend check.
+A browser-only calculator needs the UI check. Saving a calculation to a service adds the backend check. Static pages and pure libraries need neither runtime tool.
 
 ::Anchor{id="one-command-owns-the-feedback-loop"}
 ::Anchor{id="enforce-supported-architectural-boundaries"}

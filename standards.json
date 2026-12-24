@@ -238,5 +238,16 @@
       "/docs/references/technologies/maple": "a3346164bb16492ec7e81e47564e269bf8bf74dd2b63ca988f117820fff6f38f",
       "/llms.txt": "d69c2f7bfd33bbbedfc0c1e7ac985881ee219f6a37bc176f7ff595116efdb358"
     }
+  },
+  {
+    "id": "72f4398b215754d2",
+    "changes": {
+      "/docs/concepts/automated-checks": "b30b3045c3f92e6f54e67ffaac721654d9687b7f002cfd2f180ec511a178c261",
+      "/docs/concepts/effect-ui-integration": "fa3c69b226d7012f2f4f8b92035c156aed906f812424d2ba84ee16ac8126914c",
+      "/docs/concepts/local-first-application": "69e9dd6bcadefe8e501e92129b36bf05898279103d2f5ffd7b57c13e5978b630",
+      "/docs/references/technologies": "29108a7c21f5473aff209af8c7674edb6601d11fd174f7d7123f2729a70b4bcb",
+      "/docs/references/technologies/effect-ui": "4517e30c269a8bcaf7bf6d192c8367d80649374ba09c32fa21e8840b5d11ee83",
+      "/llms.txt": "2c4629b6b36a949f72d506ac1c835b57aa30907dca2edb6dc8f554982a5046ad"
+    }
   }
 ]

@@ -160,6 +160,13 @@ describe("public static site", () => {
     expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:maple");
   });
 
+  test("the guide scopes DevTools to Effect UI behavior changes", () => {
+    const checks = read("docs/concepts/automated-checks.md");
+    expect(checks).toContain("Static pages and pure libraries need neither runtime tool");
+    expect(checks).toContain("Effect UI DevTools");
+    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:devtools");
+  });
+
   test("the guide and agent overview follow the same four decisions in order", () => {
     const principles = load(read("docs/concepts/values-and-principles.html"));
     const headings = principles("article h2")

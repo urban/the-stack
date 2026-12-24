@@ -156,7 +156,9 @@ pnpm exec vitest run --project node tests/rpc-cli.test.ts
 
 ## Compare a fixture with a real write
 
-Run `pnpm workbench` in Mono and open `StackNotes/rename-conflict`. Save the stale edit. The [fixture](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) should show both the draft and the newer revision. The [browser test](/docs/concepts/local-first-application#review-a-lost-reply) checks recovery against a real write.
+Run `pnpm workbench` in Mono and open `StackNotes/rename-conflict`. Save the stale edit. In Effect UI DevTools follow `SubmittedRename` into `Saving`. The `notes/Rename` Command returns `RenameFailed` with a conflict. The editor keeps the draft based on revision 1 and displays revision 2.
+
+Run `pnpm test:devtools` to check that sequence in Chromium through the inspector. The [fixture](https://github.com/urban/the-stack-mono/blob/main/apps/web/src/NotesApp.cases.ts) runs in memory. The [browser test](/docs/concepts/local-first-application#review-a-lost-reply) checks recovery against a real write.
 
 ## Compare retry policies
 
@@ -185,4 +187,4 @@ pnpm test:lint
 
 Install [Maple Local](https://github.com/urban/the-stack-mono#inspect-backend-traces) before running Mono's `pnpm check`. The cross-host test captures outgoing OTLP payloads. Run `pnpm test:maple` to retrieve the successful and stale renames from a disposable store. Each `notes.rename` span must have a `sqlite.notes.rename` child with the same outcome. Neither trace should contain the test titles.
 
-[Mono’s checks](https://github.com/urban/the-stack-mono#verify-the-implementation) include `pnpm test:maple`. For a different operation, show the evidence from that operation too.
+[Mono’s checks](https://github.com/urban/the-stack-mono#verify-the-implementation) include both `pnpm test:maple` and `pnpm test:devtools`. For a different operation, show the evidence from that operation too.

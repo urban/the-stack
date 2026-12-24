@@ -40,9 +40,17 @@ The host owns shared clients and [cleanup](/docs/concepts/application-compositio
 
 Use Effect UI Kit controls for supported keyboard, focus and accessibility behavior. Check them with the actual labels, layout and input devices.
 
+## Inspect an interaction
+
+For every Effect UI behavior change, reproduce the interaction in [Effect UI DevTools](https://effect.website/docs/v4/api/ui-devtools/node/DevToolsVite). Enable the inspector only in development. Use disposable data and keep agent dispatch disabled.
+
+Give the agent a route or case URL, actions and expected result. Use the overlay or local MCP read tools to follow the initiating Message, the Model before and after, and each Command through its reply. Report the sequence and the visible result. If no Command should run, verify that none ran.
+
+For a rejected edit, follow the save Message to its Command and back to the conflict Message. Compare the draft and revision in the Model with the editor. Include an automated inspector check in the [project checks](/docs/concepts/automated-checks#require-evidence-for-the-changed-action). A screenshot alone cannot show which attempt produced the reply.
+
 ## Set up a workbench
 
-When a timing bug is hard to reproduce, mount the interaction with a controlled client in [Effect UI DevTools](https://effect.website/docs/v4/api/ui-devtools/node/DevToolsVite). Define a [case](https://effect.website/docs/v4/api/effect/ui/testing/Case) beside the component. Keep synthetic fixtures away from live transports.
+For a timing bug, mount the interaction with a controlled client. Define a [case](https://effect.website/docs/v4/api/effect/ui/testing/Case) beside the component. Keep synthetic fixtures away from live transports.
 
 ::Anchor{id="choose-a-component-matrix-or-fixture-backed-vignette"}
 
