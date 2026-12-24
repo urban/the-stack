@@ -54,6 +54,9 @@ export const standardsHistory = (stored: unknown, sources: Record<string, string
 
   const changes: Record<string, string> = {};
   for (const path of Object.keys(sources).sort()) {
+    if (!sources[path].isWellFormed()) {
+      throw new Error(`Invalid Unicode in standards source: ${path}`);
+    }
     const digest = sha(sources[path].replaceAll("\r\n", "\n"));
     if (known.get(path) !== digest) {
       changes[path] = digest;

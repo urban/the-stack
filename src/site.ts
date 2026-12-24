@@ -50,7 +50,7 @@ const articles = [
       prepareMarkdownArticle(
         href === changelog ? `${body}\n\n${changes}` : body,
         id,
-        id === technologyCatalogId ? technologyCatalogBlocks(technologies) : undefined,
+        id === technologyCatalogId ? () => technologyCatalogBlocks(technologies) : undefined,
       ),
     parent: undefined,
   })),
@@ -129,10 +129,11 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
       const file = href.slice(1);
       const failed = (cause: unknown) => new ArticleError({ href, cause });
       const page = yield* Effect.cached(
-        Effect.tryPromise({ try: prepare, catch: failed }).pipe(
+        prepare().pipe(
           Effect.flatMap(({ article, headings }) =>
             renderDocs({ title, description, path: href, parent, headings }, navigation, article),
           ),
+          Effect.mapError(failed),
         ),
       );
       routes.set(

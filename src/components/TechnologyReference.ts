@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { technologyCatalogHref, technologyHref } from "../data/routes";
 import type { TechnologyEntry } from "../data/technologies";
 import type { PageContent } from "../layouts/Page";
@@ -6,8 +7,12 @@ import { prepareMarkdownArticle } from "./MarkdownArticle";
 
 const references: ArticleHeading = { depth: 2, slug: "learn", text: "References" };
 
-export const prepareTechnologyReference = async ({ id, body, data }: TechnologyEntry) => {
-  const markdown = await prepareMarkdownArticle(body, technologyHref(id));
+export const prepareTechnologyReference = Effect.fn("prepareTechnologyReference")(function* ({
+  id,
+  body,
+  data,
+}: TechnologyEntry) {
+  const markdown = yield* prepareMarkdownArticle(body, technologyHref(id));
   const article: PageContent = (h) => [
     h.p(h.a.attr("href", technologyCatalogHref).children("← Technology catalog")),
     // Keep bookmarks to the former sections usable after moving links into the text.
@@ -18,4 +23,4 @@ export const prepareTechnologyReference = async ({ id, body, data }: TechnologyE
     h.ul(data.resources.map(({ label, href }) => h.li(h.a.attr("href", href).children(label)))),
   ];
   return { article, headings: [...markdown.headings, references] };
-};
+});

@@ -111,10 +111,22 @@ test("the sync command records staged technology metadata while preserving local
   expect(readFileSync(file, "utf8")).toBe("role: draft");
 });
 
+test("reject unpaired surrogates before UTF-8 encoding replaces them", () => {
+  expect(() => standardsHistory([], { "/docs/article": String.fromCharCode(0xd8_00) })).toThrow(
+    "Invalid Unicode",
+  );
+});
+
 it.prop(
   "published revisions round-trip and rechecking identical content is a no-op",
   [Schema.String, Schema.String],
   ([first, second]) => {
+    for (const text of [first, second]) {
+      if (!text.isWellFormed()) {
+        expect(() => standardsHistory([], { "/docs/article": text })).toThrow("Invalid Unicode");
+        return;
+      }
+    }
     const original = standardsHistory([], { "/docs/article": first });
     const sources = { "/docs/article": second };
     const next = standardsHistory(original, sources);
