@@ -1,15 +1,15 @@
 {
-  "revision": "2de3169e2921f9c831676affad34aef2a891ff03",
+  "revision": "a2819bc9ff5d27d587c24c4c479e3249fa571c0d",
   "node": "26.13.0",
   "packageManager": "pnpm@12.29.0",
   "dependencies": {
-    "@effect/platform-node": "4.2.1",
-    "effect": "4.2.1",
-    "@effect/sql-sqlite-node": "4.2.1"
+    "@effect/platform-node": "4.2.2",
+    "effect": "4.2.2",
+    "@effect/sql-sqlite-node": "4.2.2"
   },
   "devDependencies": {
-    "@effect/ui-devtools": "4.2.1",
-    "@effect/vitest": "4.2.1",
+    "@effect/ui-devtools": "4.2.2",
+    "@effect/vitest": "4.2.2",
     "vite": "8.4.3",
     "vitest": "5.1.2",
     "@changesets/cli": "3.2.0",
