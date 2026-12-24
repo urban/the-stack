@@ -18,6 +18,14 @@ catalog:
 
 Use Effect for operations that need services, typed failure handling or resource cleanup. Leave deterministic rules in plain functions.
 
+## Check the installed version
+
+Before using an unfamiliar API, resolve Effect from the package that will import it. Run `node -p "require.resolve('effect/package.json')"` there and check the version against the lockfile.
+
+Start with the installed `AGENTS.md`. Follow the relevant examples under `ai-docs/`, including the linked `LLMS.md` guides for Effect UI. Read the implementation under `src/` and check the tests for the behavior you rely on. If tests or source are missing, consult the corresponding release tag in the upstream repository. A Git subtree is optional.
+
+Keep reference files read-only. Import through public package exports. Report the version, files consulted and a local check that demonstrates the behavior. On upgrades, verify the references still resolve.
+
 ## Read the agreement before running it
 
 Read `Effect<A, E, R>` as a contract. Callers receive `A`, can handle the expected failures in `E` and must supply the services in `R`. Use [distinct types](/docs/concepts/values-and-principles#valid-states) so a caller cannot mistake a failed lookup for an empty result.

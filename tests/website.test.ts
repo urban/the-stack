@@ -136,6 +136,22 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
+  test("the agent guide points to the installed Effect source and examples", () => {
+    const overview = read("llms.txt");
+    expect(overview).toContain("effect.md#check-the-installed-version");
+    const reference = read("docs/references/technologies/effect.md");
+    const root = new URL(".", import.meta.resolve("effect/package.json"));
+    const guidance = readFileSync(new URL("AGENTS.md", root), "utf8");
+    const ui = guidance.match(/\]\((\.\/ai-docs\/[\w/-]+\/LLMS\.md)\)/)?.[1];
+    if (!ui) {
+      throw new Error("Effect's agent guide must link to its packaged UI examples");
+    }
+    expect(readFileSync(new URL(ui, root), "utf8").trim()).not.toBe("");
+    expect(readFileSync(new URL("src/Effect.ts", root), "utf8")).toContain("export ");
+    expect(reference).toContain("AGENTS.md");
+    expect(reference).toContain("LLMS.md");
+  });
+
   test("the guide and agent overview follow the same four decisions in order", () => {
     const principles = load(read("docs/concepts/values-and-principles.html"));
     const headings = principles("article h2")

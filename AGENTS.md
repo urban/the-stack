@@ -4,6 +4,8 @@ This repository builds a static documentation site and distributes three standal
 skills. Use the root pnpm package for development. The application layouts described in the
 guide are examples for readers. Keep the site build and skills independent of sibling checkouts.
 
+For Effect API questions, start with `node_modules/effect/AGENTS.md` and follow the
+[installed package guidance](src/content/technologies/effect.md#check-the-installed-version).
 For changes to the site's copy interaction, inspect Messages, Model changes and Commands
 in development with Effect UI DevTools. Verify the published clipboard behavior separately.
 The static site has no backend operations and needs no Maple installation.

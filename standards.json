@@ -221,5 +221,12 @@
     "changes": {
       "/docs/references/technologies": "e00e1a91e55fbbe14a6e51d5b9f11a0b5ab14c4e7de621b0e16857fb1def6fbe"
     }
+  },
+  {
+    "id": "f2085dc4861fa75c",
+    "changes": {
+      "/docs/references/technologies/effect": "56ad9a2c49adaf2d9e74f8d6fe306426fbdaaaab8f29c034d59328bf00ad0998",
+      "/llms.txt": "6fd5ed5644a54d29081e9c882f8aadced4ece677f3e81e26155a662bbe17e777"
+    }
   }
 ]
