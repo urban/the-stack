@@ -255,5 +255,13 @@
     "changes": {
       "/docs/skills": "d076a498511a0019f7ffb47006e20f809dd915c325a3f41bfce5ddc3f834d9b7"
     }
+  },
+  {
+    "id": "4e516a11cbea4540",
+    "changes": {
+      "/docs/references/technologies/effect": "7959eebc7b68e8b03643894ee1120f0c6c8487db1cf436a124dff5b6c475b3f8",
+      "/docs/skills": "a3ae41e65d14b4b3bfceb0b8b569be736e01c1bb122faaaf9041cdec3b9fe450",
+      "/llms.txt": "cac393b90fa7b155cdfe40f7d484160307e1b673924a272a03d2d409d076aa80"
+    }
   }
 ]

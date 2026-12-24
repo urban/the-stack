@@ -82,7 +82,7 @@ const Skills = (h: Html.H<never>) =>
         h.h3("Keep a project current"),
         h.p(
           h.a.attr("href", "/docs/skills#update-a-stack-project").children(h.code("stack-update")),
-          " checks your project against The Stack’s standards and flags dependency upgrades that could break your app.",
+          " checks standards, upgrades workspace dependencies and refreshes your local Effect checkout.",
         ),
       ),
     );

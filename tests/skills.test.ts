@@ -33,6 +33,16 @@ test("the published task links point to standalone skill entrypoints", () => {
       policy: { allow_implicit_invocation: false },
     });
     expect(source).toContain("https://the-stack.urbanfaubion.com/llms.txt");
+    const helper = "scripts/sync-effect.mjs";
+    expect(source).toContain(`/${name}/${helper}`);
+    expect(source.indexOf(`/${name}/${helper}`)).toBeGreaterThan(
+      source.indexOf("explicit approval"),
+    );
+    expect(source).toContain("/.agents/context/repos/");
+    expect(source).toContain(".agents/context/repos/effect/LLMS.md");
+    expect(readFileSync(`skills/${name}/${helper}`, "utf8")).toBe(
+      readFileSync(`skills/stack-setup/${helper}`, "utf8"),
+    );
     expect(source).toContain("https://github.com/urban/the-stack-mono");
     expect(source).toContain(
       "https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md",
@@ -178,6 +188,8 @@ test("update review separates package approval from other changes", () => {
     "Package approval excludes restructuring, data migration, releases and remote changes",
   );
   expect(execution).toContain("verify a frozen install");
+  expect(execution).toMatch(/upgrade all dependencies.*root and every workspace/);
+  expect(execution).toContain("even if every package is current");
 });
 
 test("a standalone destination check preserves agent files and rejects links and partial setups", ({
@@ -196,17 +208,18 @@ test("a standalone destination check preserves agent files and rejects links and
     });
 
   writeFileSync(join(target, "AGENTS.md"), "preserve");
+  writeFileSync(join(target, ".gitignore"), "/.agents/context/repos/\n");
   const allowed = inspect();
   expect(allowed.stderr).toBe("");
   expect(allowed.status).toBe(0);
   expect(allowed.stdout.trim()).toBe(realpathSync(target));
-  expect(readdirSync(target)).toEqual(["AGENTS.md"]);
+  expect(readdirSync(target).sort()).toEqual([".gitignore", "AGENTS.md"]);
 
   symlinkSync(folder, join(target, ".agents"));
   const conflict = inspect();
   expect(conflict.status).toBe(1);
   expect(conflict.stderr).toContain(".agents");
-  expect(readdirSync(target).sort()).toEqual([".agents", "AGENTS.md"]);
+  expect(readdirSync(target).sort()).toEqual([".agents", ".gitignore", "AGENTS.md"]);
   expect(readFileSync(join(target, "AGENTS.md"), "utf8")).toBe("preserve");
 
   rmSync(join(target, ".agents"));

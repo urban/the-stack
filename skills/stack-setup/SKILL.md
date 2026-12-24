@@ -25,7 +25,17 @@ Only for an explicit implementation plan or build, identify the destination, fil
 
 Keep this skill outside the target. Inspect the Git root, status, tracked files and hidden entries. For a missing directory check its parents first. Stop on existing projects, missing tracked files, nested workspaces or ambiguous links. Never clear a directory.
 
-Require explicit approval covering the destination, writes and installs. Reuse prior approval. Immediately before writing, run `node /absolute/path/to/stack-setup/scripts/inspect.mjs` in the target and verify its printed path, including after directory creation. Preserve metadata and instructions. Create files exclusively. Stop on symlinks or collisions. Inspect interrupted work before resuming.
+Require explicit approval covering the destination, writes and installs. Reuse prior approval. Immediately before writing, run `node /absolute/path/to/stack-setup/scripts/inspect.mjs` in the target and verify its printed path, including after directory creation. Preserve metadata. Create new files exclusively. Merge additions to existing `AGENTS.md` and `.gitignore` files. Stop on symlinks or collisions. Inspect interrupted work before resuming.
+
+Add `/.agents/context/repos/` to the root `.gitignore` if needed. From the project root run `node /absolute/path/to/stack-setup/scripts/sync-effect.mjs` using [this skill’s helper](scripts/sync-effect.mjs). The helper clones or refreshes the latest Effect commit at depth one. Report the commit or any refresh failure.
+
+Merge this section into the root `AGENTS.md`, preserving existing instructions.
+
+```md
+## Effect
+
+When writing Effect code, inspect `.agents/context/repos/effect/` for idiomatic usage, tests, module structure and API design. Treat `.agents/context/repos/effect/LLMS.md` as authoritative for Effect patterns. Verify API availability against the installed version.
+```
 
 1. Follow [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md) for version selection, ownership and frozen installs. The [snapshot](assets/defaults/versions.json) records tested versions.
 2. Adapt [changeset.json](assets/defaults/changeset.json) into `.changeset/config.json` per [Changesets](https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md). Copy the other six [defaults](assets/defaults) unchanged into `tooling/defaults/`, stripping only the final `.txt` from `.ts.txt` names.

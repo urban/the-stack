@@ -11,6 +11,9 @@ test-results/
 playwright-report/
 .vitest/attachments/
 
+# Local reference checkouts
+/.agents/context/repos/
+
 # Local planning and evaluation artifacts
 /specs/
 /evals/stack-setup/runs/

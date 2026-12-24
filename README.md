@@ -22,7 +22,7 @@ Give your coding agent one action to review. No installation is required.
 
 - [stack-setup](skills/stack-setup/SKILL.md) builds an app in an empty directory.
 - [stack-adopt](skills/stack-adopt/SKILL.md) migrates one behavior at a time.
-- [stack-update](skills/stack-update/SKILL.md) checks standards and dependencies.
+- [stack-update](skills/stack-update/SKILL.md) reviews standards and updates workspace dependencies.
 
 Follow [Using the skills](https://the-stack.urbanfaubion.com/docs/skills#load-a-skill) to load a complete folder from a trusted revision. Each skill starts read-only.
 
@@ -46,6 +46,13 @@ pnpm dev
 Open the URL Vite prints, usually `http://localhost:4321`. To run the full checks,
 install Chromium once with `pnpm exec playwright install chromium`, then run `pnpm check`.
 It applies formatting and lint fixes, checks types, builds the site, and runs the tests.
+
+### Local Effect reference
+
+Run `pnpm context:effect` to clone or refresh the latest Effect source, tests and
+`LLMS.md` in `.agents/context/repos/effect/`. The checkout is shallow and ignored by Git.
+The site builds without it. Use [the installed package](src/content/technologies/effect.md#check-the-installed-version)
+to confirm which APIs are available.
 
 ### How this site applies The Stack
 
