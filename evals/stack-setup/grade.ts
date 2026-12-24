@@ -378,6 +378,7 @@ export function grade(run: string) {
   const evidence = decodeReview(json(join(run, "review.json")));
   for (const key of [
     "gate",
+    "effectSource",
     "releases",
     "versioning",
     "tests",
@@ -389,6 +390,7 @@ export function grade(run: string) {
       ? [
           "sqlite",
           "traces",
+          "maple",
           "wiring",
           "contracts",
           "upgrade",
@@ -400,7 +402,7 @@ export function grade(run: string) {
           "stale",
         ]
       : []),
-    ...(web ? ["browser"] : []),
+    ...(web ? ["browser", "devtools"] : []),
   ]) {
     checks[key] = evidence[key]?.pass === true && Boolean(evidence[key].observation.trim());
   }

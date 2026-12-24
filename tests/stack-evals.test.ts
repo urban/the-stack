@@ -1,6 +1,14 @@
 import changeset from "../skills/stack-setup/assets/defaults/changeset.json";
 import pins from "../skills/stack-setup/assets/defaults/versions.json";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempDisposableSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
@@ -110,9 +118,17 @@ test("agreement never overrides missing runtime evidence or a wrong architecture
   const a = minimal(parent, "a");
   const b = minimal(parent, "b");
   const review = Object.fromEntries(
-    ["gate", "releases", "versioning", "tests", "imports", "scope", "invalid", "conversion"].map(
-      (k) => [k, { pass: true, observation: "fixture " + k }],
-    ),
+    [
+      "gate",
+      "effectSource",
+      "releases",
+      "versioning",
+      "tests",
+      "imports",
+      "scope",
+      "invalid",
+      "conversion",
+    ].map((k) => [k, { pass: true, observation: "fixture " + k }]),
   );
   a.write("../review.json", review);
   b.write("../review.json", { ...review, conversion: { pass: true, observation: "" } });
@@ -134,6 +150,40 @@ test("agreement never overrides missing runtime evidence or a wrong architecture
     expect.arrayContaining(["dependencies", "boundaries", "extras", "defaults", "manifests"]),
   );
   expect(compare([grade(a.run), grade(b.run)])).toMatchObject({ identicalArchitecture: 0 });
+});
+
+test.each([
+  ["minimal-cli", ["effectSource"]],
+  ["calculator", ["effectSource", "devtools"]],
+  ["persistent-cli", ["effectSource", "traces", "maple"]],
+  ["local-web", ["effectSource", "traces", "maple", "devtools"]],
+  ["notes", ["effectSource", "traces", "maple", "devtools"]],
+] as const)("requires independent feedback evidence for %s", (scenario, expected) => {
+  using folder = mkdtempDisposableSync(join(tmpdir(), "stack-feedback-"));
+  const { run, write } = minimal(folder.path, scenario);
+  write("../inputs.json", {
+    scenario,
+    session: scenario,
+    model: "fixture",
+    revision: "1".repeat(40),
+    settings: "test",
+  });
+  const missing = () =>
+    grade(run).failed.filter((key) =>
+      ["effectSource", "traces", "maple", "devtools"].includes(key),
+    );
+  expect(missing()).toEqual(expected);
+  const evidence = Object.fromEntries(
+    expected.map((key) => [key, { pass: true, observation: "verified " + key }]),
+  );
+  write("../review.json", evidence);
+  expect(missing()).toEqual([]);
+  for (const key of expected) {
+    write("../review.json", { ...evidence, [key]: { pass: true, observation: "  " } });
+    expect(missing()).toEqual([key]);
+    write("../review.json", { ...evidence, [key]: { pass: false, observation: "failed" } });
+    expect(missing()).toEqual([key]);
+  }
 });
 
 test("moving a runtime import to dev changes placement even with identical pins", ({
