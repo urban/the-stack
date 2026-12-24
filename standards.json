@@ -228,5 +228,15 @@
       "/docs/references/technologies/effect": "56ad9a2c49adaf2d9e74f8d6fe306426fbdaaaab8f29c034d59328bf00ad0998",
       "/llms.txt": "6fd5ed5644a54d29081e9c882f8aadced4ece677f3e81e26155a662bbe17e777"
     }
+  },
+  {
+    "id": "7abe8c99e4ec3973",
+    "changes": {
+      "/docs/concepts/automated-checks": "c4beca959597db647b2cbeee36696c725ff4d9528c9b593e232ccf5c32c1c562",
+      "/docs/concepts/local-first-application": "940ce9fdc843e18bd106877657084e880518f51ff87e83fe974fe0bd8ff7720f",
+      "/docs/references/technologies": "930156ca1ad6636ba17f5c6ce5afaf55f54c649e6aac6211c5897c85feb699a2",
+      "/docs/references/technologies/maple": "a3346164bb16492ec7e81e47564e269bf8bf74dd2b63ca988f117820fff6f38f",
+      "/llms.txt": "d69c2f7bfd33bbbedfc0c1e7ac985881ee219f6a37bc176f7ff595116efdb358"
+    }
   }
 ]

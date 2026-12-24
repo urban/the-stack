@@ -47,11 +47,20 @@ Compare model versions on fixed inputs with explicit quality criteria. Measure f
 
 ::Anchor{id="make-runtime-evidence-part-of-the-capability"}
 
-If a failure crosses boundaries and the cause is unclear, propagate trace context with Effect spans. Exclude user content and secrets. Limit retention and access. Verify export and retrieval separately in [Maple Local](/docs/references/technologies/maple) or your trace store.
+## Require evidence for the changed action
+
+Build the applicable checks into `pnpm check` and CI. Agents must run them and report what happened on the changed path. Missing tools, missing evidence or a failed check block completion. In a read-only review, identify gaps without installing tools or starting services.
+
+- **Unfamiliar Effect API.** Check the [installed version, source and tests](/docs/references/technologies/effect#check-the-installed-version). Verify the project can resolve its references. Cite the behavior you relied on.
+- **Backend operation.** Set up [Maple Local](/docs/references/technologies/maple) for development. Verify export and retrieval separately. Retrieve a success and an expected failure. Show how the parent and child spans connect, including when work crosses boundaries. Check that user content and secrets stay out of both the payload and the stored trace. Limit access and retention.
+
+A browser-only calculator, static page or pure library needs no trace store. Saving a calculation to a service adds the backend check.
 
 ::Anchor{id="one-command-owns-the-feedback-loop"}
 ::Anchor{id="enforce-supported-architectural-boundaries"}
 ::Anchor{id="keep-iteration-fast-without-losing-coverage"}
+
+## Run the checks
 
 Run focused checks while editing and the [root `pnpm check`](/docs/references/technologies/pnpm#share-one-check) before commits and handoffs. Review automatic fixes and rerun after repairs. Never bypass hooks, weaken tests or suppress diagnostics.
 

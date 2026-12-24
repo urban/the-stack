@@ -6,6 +6,7 @@ guide are examples for readers. Keep the site build and skills independent of si
 
 For Effect API questions, start with `node_modules/effect/AGENTS.md` and follow the
 [installed package guidance](src/content/technologies/effect.md#check-the-installed-version).
+Require [evidence for the changed action](src/content/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action).
 For changes to the site's copy interaction, inspect Messages, Model changes and Commands
 in development with Effect UI DevTools. Verify the published clipboard behavior separately.
 The static site has no backend operations and needs no Maple installation.

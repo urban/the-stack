@@ -152,6 +152,14 @@ describe("public static site", () => {
     expect(reference).toContain("LLMS.md");
   });
 
+  test("the guide requires retrieval for backend operations", () => {
+    expect(read("llms.txt")).toContain(
+      "automated-checks.md#require-evidence-for-the-changed-action",
+    );
+    expect(read("docs/concepts/automated-checks.md")).toContain("Maple Local");
+    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:maple");
+  });
+
   test("the guide and agent overview follow the same four decisions in order", () => {
     const principles = load(read("docs/concepts/values-and-principles.html"));
     const headings = principles("article h2")

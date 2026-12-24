@@ -183,4 +183,6 @@ pnpm exec vitest run --project node tests/boundaries.test.ts
 pnpm test:lint
 ```
 
-Follow [backend traces](https://github.com/urban/the-stack-mono#inspect-backend-traces) in Maple Local. The browser inspector is separate. See the [verification commands](https://github.com/urban/the-stack-mono#verify-the-implementation).
+Install [Maple Local](https://github.com/urban/the-stack-mono#inspect-backend-traces) before running Mono's `pnpm check`. The cross-host test captures outgoing OTLP payloads. Run `pnpm test:maple` to retrieve the successful and stale renames from a disposable store. Each `notes.rename` span must have a `sqlite.notes.rename` child with the same outcome. Neither trace should contain the test titles.
+
+[Mono’s checks](https://github.com/urban/the-stack-mono#verify-the-implementation) include `pnpm test:maple`. For a different operation, show the evidence from that operation too.

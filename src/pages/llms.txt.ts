@@ -30,7 +30,7 @@ Follow project instructions. Read selectively. Lead with the decision. Aim for a
 
 Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review fixes. Never bypass checks.
 
-Check unfamiliar APIs against the [installed Effect source and tests](/docs/references/technologies/effect.md#check-the-installed-version).
+Check unfamiliar APIs against the [installed Effect source and tests](/docs/references/technologies/effect.md#check-the-installed-version). Build [feedback checks](/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action) into pnpm check and CI. Retrieve successful and failed backend traces locally. Report evidence from the changed action. Missing evidence blocks completion.
 
 Keep assessments and plans read-only. Require explicit approval for edits, installs and checks that write. Reuse it within scope. Use disposable data. Require separate migration approval. Follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
 
