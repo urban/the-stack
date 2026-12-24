@@ -4,6 +4,7 @@ import { Schema } from "effect";
 const RevisionId = Schema.String.check(Schema.isPattern(/^[a-f0-9]{16}$/)).pipe(
   Schema.brand("RevisionId"),
 );
+export type RevisionId = typeof RevisionId.Type;
 const ContentDigest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)).pipe(
   Schema.brand("ContentDigest"),
 );

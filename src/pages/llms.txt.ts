@@ -1,15 +1,14 @@
 import { sectionOrder } from "../data/content";
+import type { ArticleHref } from "../data/routes";
+import type { RevisionId } from "../data/standards";
 
 interface DocumentationPage {
   readonly title: string;
-  readonly href: string;
+  readonly href: ArticleHref;
   readonly section: string;
 }
 
-export const agentOverview = (
-  entries: ReadonlyArray<DocumentationPage>,
-  revision: string | undefined,
-) => {
+export const agentOverview = (entries: ReadonlyArray<DocumentationPage>, revision: RevisionId) => {
   const sections = [...sectionOrder, "Technology references"].map((label) => {
     const links = entries.flatMap(({ section, title, href }) =>
       section === label ? [`- [${title}](${href}.md)`] : [],

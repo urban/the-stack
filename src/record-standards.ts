@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Data, Effect, Schema } from "effect";
+import { publicationRoutes } from "./data/routes.ts";
 import { standardsHistory } from "./data/standards.ts";
 
 class StandardsError extends Data.TaggedError("StandardsError")<{
@@ -44,11 +45,8 @@ const sync = Effect.fn("standards.sync")(function* () {
   }
   const inputs = yield* git("ls-files", "-z", "src/content/docs", "src/content/technologies");
   const topics: Record<string, string> = {};
-  for (const path of inputs.split("\0").filter((name) => name.endsWith(".md"))) {
-    const href = path
-      .replace(/^src\/content\/technologies\//, "/docs/references/technologies/")
-      .replace(/^src\/content\//, "/")
-      .slice(0, -3);
+  const paths = inputs.split("\0").filter((name) => name.endsWith(".md"));
+  for (const { path, href } of yield* publicationRoutes(paths)) {
     topics[href] = yield* git("show", `:${path}`);
   }
   topics["/llms.txt"] = yield* git("show", ":src/pages/llms.txt.ts");

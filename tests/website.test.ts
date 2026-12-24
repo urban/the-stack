@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
+import { Effect } from "effect";
+import { TechnologySlug, technologyHref } from "../src/data/routes";
 import { readContent } from "../src/data/content";
-import { decodeTechnology, technologyHref } from "../src/data/technologies";
+import { decodeTechnology } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
@@ -11,7 +13,10 @@ const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = readFileSync(new URL(name, technologyDirectory), "utf8");
-    return { slug: name.slice(0, -3), ...readContent(name, source, decodeTechnology).data };
+    return {
+      slug: TechnologySlug.make(name.slice(0, -3)),
+      ...Effect.runSync(readContent(name, source, decodeTechnology)).data,
+    };
   });
 
 describe("public static site", () => {
