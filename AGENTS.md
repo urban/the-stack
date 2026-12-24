@@ -62,9 +62,10 @@ the published site.
 - Changes to `main` require a pull request and the GitHub Actions `check` job.
   Preserve partial staging. Never bypass protection, force-push or delete `main`.
   Changes to remote settings need separate explicit authorization.
+- Unstable and experimental Effect APIs are allowed. Keep both API usage rules
+  disabled in Oxlint. Fix all reported Effect warnings and lint errors.
+- Use `it.effect` from `@effect/vitest` for tests that run Effect programs. Let the
+  runner manage their scope.
 - Run `pnpm check` after completing changes and before handing work back.
-- Keep Effect warnings visible. Fix new warnings and remove resolved rows from
-  [the inventory](effect-warnings.txt). For a retained use, review any source text change
-  against the original site. Never add allowances or regenerate the inventory to pass.
-- Review its automatic edits, fix any failures, and rerun until it passes.
+  Review its automatic edits, fix any failures, and rerun until it passes.
 - Never bypass checks or commit hooks, weaken tests, or suppress diagnostics to obtain a passing result.

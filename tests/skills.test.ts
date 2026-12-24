@@ -124,6 +124,9 @@ test("setup separates design advice from implementation planning and filesystem 
   expect(plan).toMatch(/explicit implementation plan or build.*side effects/);
   expect(plan).toMatch(/stop here for a plan/i);
   expect(workspace).toMatch(/explicit approval.*before writing.*scripts\/inspect\.mjs/);
+  expect(workspace).toContain("](assets/defaults/oxlint.ts.txt)");
+  expect(workspace).toContain("`@effect/vitest` and `vitest` in `devDependencies`");
+  expect(workspace).toContain("`it.effect` from `@effect/vitest`");
 });
 
 test("adoption and update reviews stop before plans and preserve approval boundaries", () => {
@@ -222,6 +225,6 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
     hash.update(readFileSync(join(root, file)));
   }
   expect(hash.digest("hex")).toBe(
-    "c8701d1878150de372bcb3a86a92a1a1bdb1aabf91d2aa34deaf8c4863bf1aa9",
+    "cd1b54906246339461825614178e7a7f1046bd50d90c7b4b36eefbf1918ff4d4",
   );
 });

@@ -32,6 +32,7 @@
     "@cloudflare/oxlint-config": "catalog:",
     "@effect/tsgo": "catalog:",
     "@effect/ui-devtools": "catalog:",
+    "@effect/vitest": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/turndown": "catalog:",

@@ -40,6 +40,8 @@ export default defineConfig({
     "effecttsgo/missing-effect-context": "error",
     "effecttsgo/missing-effect-error": "error",
     "effecttsgo/missing-layer-context": "error",
+    "effecttsgo/unstable-api-usage": "off",
+    "effecttsgo/experimental-api-usage": "off",
     "effecttsgo/effect-try-without-catch": "warn",
     "effecttsgo/global-json-in-effect": "warn",
     "effecttsgo/leaking-requirements": "warn",
@@ -52,8 +54,12 @@ export default defineConfig({
     "vitest/valid-expect": ["error", { maxArgs: 2 }],
     "vitest/expect-expect": [
       "error",
-      { assertFunctionNames: ["expect", "expectTypeOf", "assert", "scene.expect", "play.expect"] },
+      {
+        additionalTestBlockFunctions: ["it.effect"],
+        assertFunctionNames: ["expect", "expectTypeOf", "assert", "scene.expect", "play.expect"],
+      },
     ],
+    "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["it.effect"] }],
     "typescript/no-unsafe-assignment": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-call": "error",

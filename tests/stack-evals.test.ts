@@ -382,7 +382,15 @@ test("shared notes require local test peers, root integration imports and isolat
     },
     devDependencies: {
       ...rootManifest.devDependencies,
-      ...deps("@vitest/browser-playwright", "playwright", "@app/core", "effect", "vite", "yaml"),
+      ...deps(
+        "@effect/vitest",
+        "@vitest/browser-playwright",
+        "playwright",
+        "@app/core",
+        "effect",
+        "vite",
+        "yaml",
+      ),
     },
   };
   write("package.json", root);
@@ -399,13 +407,19 @@ test("shared notes require local test peers, root integration imports and isolat
     workspace(app, ["@effect/platform-node", "@app/core", "@app/host"]);
   }
   workspace("packages/host", ["@app/core", "@app/db-sqlite"]);
-  workspace("packages/db-sqlite", ["@app/core", "@effect/sql-sqlite-node"], ["vitest"]);
-  workspace("packages/core", [], ["@effect/vitest", "vitest"]);
-  const web = ["vite", "vitest", "@effect/ui-devtools", "@effect/platform-node", "@app/host"];
+  const effectTests = ["@effect/vitest", "vitest"];
+  workspace("packages/db-sqlite", ["@app/core", "@effect/sql-sqlite-node"], effectTests);
+  workspace("packages/core", [], effectTests);
+  const web = ["vite", ...effectTests, "@effect/ui-devtools", "@effect/platform-node", "@app/host"];
   workspace("apps/web", ["@app/core"], web);
   expect(grade(run).failed).not.toContain("placement");
   expect(grade(run).failed).not.toContain("scripts");
-  for (const dev of [web.slice(0, -1), [...web, "@types/node"], [...web, "yaml"]]) {
+  for (const dev of [
+    web.filter((name) => name !== "@effect/vitest"),
+    web.slice(0, -1),
+    [...web, "@types/node"],
+    [...web, "yaml"],
+  ]) {
     workspace("apps/web", ["@app/core"], dev);
     expect(grade(run).failed).toContain("placement");
   }

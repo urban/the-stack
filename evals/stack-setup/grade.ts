@@ -224,10 +224,17 @@ export function grade(run: string) {
     "packages/db-sqlite": ["effect", "@effect/sql-sqlite-node"],
   };
   const notesDev: Record<string, Array<string>> = {
-    ".": [...rootTools, "packages/core", "effect", "vite", "yaml"],
-    "apps/web": ["vite", "vitest", "@effect/ui-devtools", "@effect/platform-node", "packages/host"],
+    ".": [...rootTools, "@effect/vitest", "packages/core", "effect", "vite", "yaml"],
+    "apps/web": [
+      "vite",
+      "vitest",
+      "@effect/vitest",
+      "@effect/ui-devtools",
+      "@effect/platform-node",
+      "packages/host",
+    ],
     "packages/core": ["@effect/vitest", "vitest"],
-    "packages/db-sqlite": ["vitest"],
+    "packages/db-sqlite": ["@effect/vitest", "vitest"],
   };
   const placement = allDeclarations
     .map((d) => [d.path, d.field, d.target ?? d.name, d.spec].join(" "))
