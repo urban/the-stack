@@ -6,6 +6,7 @@ import { initialCopyState } from "../components/copy-markdown";
 import { markdownActionsView } from "../components/MarkdownActions";
 import contentStyles from "../components/DocsContent.module.css";
 import noteStyles from "../components/Note.module.css";
+import { markdownHref } from "../data/routes";
 import type { ArticleHref } from "../data/routes";
 import type { Navigation } from "../data/navigation";
 import { renderPage } from "./Page";
@@ -83,7 +84,7 @@ export const renderDocs = (
               h.p.class(styles["doc-summary"]).children(description),
               markdownActionsView(
                 h,
-                { href: `${currentPath}.md`, clipboardAvailable: false },
+                { href: markdownHref(currentPath), clipboardAvailable: false },
                 initialCopyState,
               ),
             ),

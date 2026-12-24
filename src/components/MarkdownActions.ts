@@ -2,6 +2,7 @@ import { Context, Effect, Schema } from "effect";
 import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Button } from "effect/ui/kit";
+import { MarkdownHref } from "../data/routes";
 import {
   copyDisabled,
   copyMarkdown,
@@ -14,7 +15,7 @@ import {
 import type { CopyState, CopyTransport } from "./copy-markdown";
 import styles from "./MarkdownActions.module.css";
 
-const Props = Schema.Struct({ href: Schema.String, clipboardAvailable: Schema.Boolean });
+const Props = Schema.Struct({ href: MarkdownHref, clipboardAvailable: Schema.Boolean });
 const Model = Schema.Literals(copyStates);
 export const CopyMessage = UiSchema.TaggedEnum({
   Pressed: {},
@@ -26,7 +27,7 @@ export class ClipboardTransport extends Context.Service<ClipboardTransport, Copy
 ) {}
 
 export class CopyArticle extends Command.Service<CopyArticle>()("docs/CopyArticle", {
-  args: { href: Schema.String },
+  args: { href: MarkdownHref },
   success: CopyMessage,
 }) {
   static readonly layer = this.toLayer(

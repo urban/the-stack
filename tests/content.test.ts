@@ -3,11 +3,16 @@ import { expect, it, test } from "@effect/vitest";
 import { expectTypeOf } from "vitest";
 import {
   DocumentId,
+  MarkdownHref,
+  markdownHref,
   TechnologySlug,
   documentationHref,
   technologyHref,
   publicationRoutes,
 } from "../src/data/routes";
+import type { CopyArticle } from "../src/components/MarkdownActions";
+import { isMarkdownHref } from "../src/components/copy-markdown";
+import type { CopyTransport, copyMarkdown } from "../src/components/copy-markdown";
 import { agentOverview } from "../src/pages/llms.txt";
 import { standardsHistory } from "../src/data/standards";
 import { decodeArticle, readContent } from "../src/data/content";
@@ -118,4 +123,30 @@ test("article paths, slugs, document IDs and standards revisions stay distinct a
     Parameters<typeof agentOverview>[1]
   >();
   expect(agentOverview([], revision.id)).toContain(revision.id);
+});
+
+test("the copy command and transport accept only Markdown paths", () => {
+  const page = documentationHref(DocumentId.make("introduction"));
+  const markdown = markdownHref(page);
+  expect(markdown).toBe("/docs/introduction.md");
+  expectTypeOf<Parameters<typeof CopyArticle.make>[0]["href"]>().toEqualTypeOf<MarkdownHref>();
+  expectTypeOf<Parameters<typeof copyMarkdown>[0]>().toEqualTypeOf<MarkdownHref>();
+  expectTypeOf<Parameters<CopyTransport["readMarkdown"]>[0]>().toEqualTypeOf<MarkdownHref>();
+  expectTypeOf(page).not.toExtend<MarkdownHref>();
+  expectTypeOf(markdown).not.toExtend<typeof page>();
+  for (const valid of [markdown, markdownHref(technologyHref(TechnologySlug.make("effect")))]) {
+    expect(isMarkdownHref(valid)).toBe(true);
+    expect(MarkdownHref.make(valid)).toBe(valid);
+  }
+  for (const invalid of [
+    page,
+    "/docs/../intro.md",
+    "https://example.org/docs/intro.md",
+    "/docs/x.md?other",
+    "/docs/a.md.md",
+    "/docs//x.md",
+  ]) {
+    expect(isMarkdownHref(invalid)).toBe(false);
+    expect(() => Schema.decodeSync(MarkdownHref)(invalid)).toThrow(Schema.SchemaError);
+  }
 });

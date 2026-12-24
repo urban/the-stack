@@ -55,7 +55,8 @@ redirects. The same checks run against staged sources when recording standards. 
 compares the proposed history with the pull request's base commit. A valid new history
 cannot replace revisions that readers already use.
 
-[Effect Schema](src/data/content.ts) checks content before rendering. The build shares
+Both the Git recorder and Vite reject malformed UTF-8 before recording or publishing
+standards. [Effect Schema](src/data/content.ts) checks content before rendering. The build shares
 one [Effect UI render](src/site.ts) per article across outputs. Development requests get
 fresh renders. Highlighting runs at most four code blocks at a time per article. A failed
 block stops publication and identifies the article.
@@ -69,7 +70,10 @@ block stops publication and identifies the article.
   Revisit this choice if the site gains another client interaction.
 - **Clipboard limits.** One attempt has ten seconds for the read and write. It accepts a
   complete UTF-8 Markdown or plain-text response with an article heading, up to 256 KiB.
-  Tests check every generated article against that budget. A failed read allows a retry.
+  The page carries the SHA-256 checksum of its generated Markdown. The browser compares
+  the full response with that checksum before writing, so a different article or revision
+  fails even if the headings match. Refresh the page after a deployment if the versions
+  differ. Tests check every article against its checksum and size budget. A failed read allows a retry.
   Browsers cannot cancel an issued clipboard write, so an uncertain result blocks a second
   write. The manual link stays available.
 - **Browser checks.** Vitest Browser Mode uses Chromium through Playwright for the copy

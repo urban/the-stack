@@ -43,6 +43,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "playwright": "catalog:",
+    "playwright-core": "catalog:",
     "tsrs": "catalog:",
     "turndown": "catalog:",
     "typescript": "catalog:",
