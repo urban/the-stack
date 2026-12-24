@@ -33,8 +33,18 @@ For assessment only, give one brief verdict with local evidence, user impact and
 
 ## Plan or apply
 
-For a requested migration, choose the smallest reversible step. Distinguish required fixes from optional work. Name affected files, tradeoffs, success and failure checks, and rollback. Check [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md), [Changesets](https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md) and [hooks](https://the-stack.urbanfaubion.com/docs/references/technologies/lefthook.md) for tooling changes. Stop for plan-only requests or when no change is needed.
+For a requested migration, choose the smallest reversible step. Distinguish required fixes from optional work. Name affected files, tradeoffs, success and failure checks, and rollback. Check [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md), [Changesets](https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md) and [hooks](https://the-stack.urbanfaubion.com/docs/references/technologies/lefthook.md) for tooling changes. Stop for plan-only requests. Include the Effect reference refresh in an adoption even if the application needs no migration.
 
 Require explicit approval for each step before edits, installs or checks that write. Reuse approval within scope. Reassess changed risks. Protect local edits, live records and unrelated work.
+
+Add `/.agents/context/repos/` to the root `.gitignore` if needed. From the project root run `node /absolute/path/to/stack-adopt/scripts/sync-effect.mjs` using [this skill’s helper](scripts/sync-effect.mjs). The helper clones or refreshes the latest Effect commit at depth one. Report the commit or any refresh failure.
+
+Merge this section into the root `AGENTS.md`, preserving existing instructions.
+
+```md
+## Effect
+
+When writing Effect code, inspect `.agents/context/repos/effect/` for idiomatic usage, tests, module structure and API design. Treat `.agents/context/repos/effect/LLMS.md` as authoritative for Effect patterns. Verify API availability against the installed version.
+```
 
 Compare both paths on disposable data. Keep existing callers and checks until replacements pass. Run [project checks](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md), inspect repairs and stop dependent work on regressions. Report the reviewed ID, changed behavior, evidence and remaining risks. Leave releases and remote settings alone.

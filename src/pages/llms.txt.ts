@@ -30,7 +30,9 @@ Follow project instructions. Read selectively. Lead with the decision. Aim for a
 
 Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review fixes. Never bypass checks.
 
-Check unfamiliar APIs against the [installed Effect source and tests](/docs/references/technologies/effect.md#check-the-installed-version). Build [feedback checks](/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action) into pnpm check and CI. Retrieve successful and failed backend traces locally. Inspect Effect UI changes in DevTools. Report evidence from the changed action. Missing evidence blocks completion.
+Use \`.agents/context/repos/effect/LLMS.md\` for Effect patterns. Check unfamiliar APIs against the [installed Effect source and tests](/docs/references/technologies/effect.md#check-the-installed-version).
+
+Build [feedback checks](/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action) into pnpm check and CI. Retrieve successful and failed backend traces locally. Inspect Effect UI changes in DevTools. Report evidence from the changed action. Missing evidence blocks completion.
 
 Keep assessments and plans read-only. Require explicit approval for edits, installs and checks that write. Reuse it within scope. Use disposable data. Require separate migration approval. Follow [Change stored data safely](/docs/concepts/application-composition.md#change-stored-data-safely).
 
@@ -40,7 +42,7 @@ Lost reply? Reconcile before retrying unless replay is safe.
 
 - [stack-setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) scaffolds empty directories.
 - [stack-adopt](https://github.com/urban/the-stack/tree/main/skills/stack-adopt) migrates one behavior.
-- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews standards and dependencies.
+- [stack-update](https://github.com/urban/the-stack/tree/main/skills/stack-update) reviews standards, upgrades dependencies and refreshes the Effect checkout.
 
 Current standards ID ${revision}. Verify implementation and exceptions even when IDs match.
 

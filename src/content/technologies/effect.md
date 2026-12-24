@@ -20,9 +20,11 @@ Use Effect for operations that need services, typed failure handling or resource
 
 ## Check the installed version
 
-Before using an unfamiliar API, resolve Effect from the package that will import it. Run `node -p "require.resolve('effect/package.json')"` there and check the version against the lockfile.
+For idiomatic patterns, start with `.agents/context/repos/effect/LLMS.md` in the [checkout the skills maintain](/docs/skills#load-a-skill). Inspect examples in `ai-docs/` and compare the module under `packages/effect/src/` with its tests under `packages/effect/test/`.
 
-Start with the installed `AGENTS.md`. Follow the relevant examples under `ai-docs/`, including the linked `LLMS.md` guides for Effect UI. Read the implementation under `src/` and check the tests for the behavior you rely on. If tests or source are missing, consult the corresponding release tag in the upstream repository. A Git subtree is optional.
+Upstream can be ahead of the installed release. Before using an unfamiliar API, resolve Effect from the package that will import it. Run `node -p "require.resolve('effect/package.json')"` there and check the version against the lockfile.
+
+Read the installed `AGENTS.md`. Follow the relevant examples under `ai-docs/`, including the linked `LLMS.md` guides for Effect UI. Read the implementation under `src/` and check the tests for the behavior you rely on. If tests or source are missing, consult the corresponding release tag in the upstream repository.
 
 Keep reference files read-only. Import through public package exports. Report the version, files consulted and a local check that demonstrates the behavior. On upgrades, verify the references still resolve.
 

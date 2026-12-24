@@ -1,5 +1,5 @@
 interface:
   display_name: "Stack Update"
-  short_description: "Check standards and dependencies against actual behavior"
+  short_description: "Update workspace dependencies and the Effect checkout"
 policy:
   allow_implicit_invocation: false

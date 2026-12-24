@@ -149,7 +149,10 @@ describe("public static site", () => {
     expect(readFileSync(new URL(ui, root), "utf8").trim()).not.toBe("");
     expect(readFileSync(new URL("src/Effect.ts", root), "utf8")).toContain("export ");
     expect(reference).toContain("AGENTS.md");
-    expect(reference).toContain("LLMS.md");
+    const patterns = ".agents/context/repos/effect/LLMS.md";
+    expect(reference).toContain(patterns);
+    expect(overview).toContain(patterns);
+    expect(readFileSync("AGENTS.md", "utf8")).toContain(patterns);
   });
 
   test("the guide requires retrieval for backend operations", () => {
