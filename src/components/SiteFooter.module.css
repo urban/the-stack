@@ -8,7 +8,7 @@
 .footer-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
   min-height: 72px;
   padding-block: 12px;
   color: var(--muted);
@@ -22,6 +22,11 @@
 
 .footer-inner a:hover {
   color: var(--accent);
+}
+
+.version {
+  margin-inline-start: auto;
+  font: 400 12px/1.5 var(--mono);
 }
 
 .github {
@@ -39,4 +44,14 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (max-width: 365px) {
+  .separator {
+    display: none;
+  }
+
+  .footer-inner a[rel="license"] {
+    display: block;
+  }
 }
