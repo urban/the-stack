@@ -13,9 +13,6 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-        with:
-          # Include the PR merge commit's base parent for the warning comparison.
-          fetch-depth: 2
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -24,8 +21,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
-        env:
-          EFFECT_WARNINGS_BASE: ${{ github.event.pull_request.base.sha }}
       # The same writing pipeline runs in CI. Fail if its automatic fixes were
       # missing from the submitted commit; CI must not silently repair a PR.
       - run: git diff --exit-code

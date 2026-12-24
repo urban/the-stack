@@ -1,5 +1,5 @@
 {
-  "revision": "0db499a6ce4c325d35fdb7bc22a369f9f1223c5f",
+  "revision": "2de3169e2921f9c831676affad34aef2a891ff03",
   "node": "26.13.0",
   "packageManager": "pnpm@12.29.0",
   "dependencies": {
@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@effect/ui-devtools": "4.2.1",
+    "@effect/vitest": "4.2.1",
     "vite": "8.4.3",
     "vitest": "5.1.2",
     "@changesets/cli": "3.2.0",
@@ -22,7 +23,6 @@
     "playwright": "1.66.0",
     "tsrs": "7.1.0-rc.3",
     "typescript": "7.0.2",
-    "yaml": "2.9.1",
-    "@effect/vitest": "4.2.1"
+    "yaml": "2.9.1"
   }
 }

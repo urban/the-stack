@@ -50,16 +50,12 @@ It applies formatting and lint fixes, checks types, builds the site, and runs th
 ### Effect warnings
 
 `pnpm lint` prints the patched linter's diagnostics and applies fixes. After formatting,
-`pnpm lint:warnings` checks the final source without writing. It compares each Effect API
-notice with [the inventory](effect-warnings.txt) by file, rule, qualified API and trimmed
-source line. Line numbers can shift. Repeated uses count separately. Any other Effect
-warning fails the check.
+`pnpm lint:warnings` checks the final source without writing. Oxlint allows unstable and
+experimental Effect APIs without warning. All reported Effect warnings and lint errors
+fail the check.
 
-Fix new warnings in source. Remove the corresponding row when you resolve a warning.
-If you edit a line that retains the same API use, review the change and update only the
-source text in its row. The check rejects stale rows and increases for any file, rule
-and API compared with local `HEAD` or the pull request's base commit. Run `pnpm check`
-again before committing. Never regenerate the inventory to accept new warnings.
+Use `it.effect` from `@effect/vitest` for tests that run Effect programs. The runner
+provides a fresh scope for each test and closes it when the test finishes.
 
 ## Versioning
 

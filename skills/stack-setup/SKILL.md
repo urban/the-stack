@@ -29,8 +29,9 @@ Require explicit approval covering the destination, writes and installs. Reuse p
 
 1. Follow [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md) for version selection, ownership and frozen installs. The [snapshot](assets/defaults/versions.json) records tested versions.
 2. Adapt [changeset.json](assets/defaults/changeset.json) into `.changeset/config.json` per [Changesets](https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md). Copy the other six [defaults](assets/defaults) unchanged into `tooling/defaults/`, stripping only the final `.txt` from `.ts.txt` names.
-3. Extend the tsconfig, re-export formatter and lint defaults and spread `testDefaults` into Vitest’s Node options. Choose runtime types and test projects locally.
-4. Configure [checks](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md), [compiler and lint compatibility](https://the-stack.urbanfaubion.com/docs/references/technologies/tsrs.md) and [hooks](https://the-stack.urbanfaubion.com/docs/references/technologies/lefthook.md) before installing. Ignore secrets, local data and generated files. Leave remotes, releases and existing user data untouched.
+3. Extend the tsconfig and re-export the formatter and [Oxlint defaults](assets/defaults/oxlint.ts.txt) from the root configs. The defaults allow unstable and experimental Effect APIs without warnings.
+4. Spread `testDefaults` into the Node options for [Vitest](https://the-stack.urbanfaubion.com/docs/references/technologies/vitest.md). Choose runtime types and test projects locally. In each package whose tests run Effect programs, declare `@effect/vitest` and `vitest` in `devDependencies`. Use `it.effect` from `@effect/vitest` and return the Effect so the runner manages its scope. Use `it.live` when the test needs real time and plain Vitest for pure assertions.
+5. Configure [checks](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md), [compiler and lint compatibility](https://the-stack.urbanfaubion.com/docs/references/technologies/tsrs.md) and [hooks](https://the-stack.urbanfaubion.com/docs/references/technologies/lefthook.md) before installing. Ignore secrets, local data and generated files. Leave remotes, releases and existing user data untouched.
 
 ## Build and verify
 

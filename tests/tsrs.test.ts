@@ -1,11 +1,22 @@
 import { expect, test } from "vitest";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 import { version } from "tsrs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const lintCommand = ["exec", "effect-tsgo", `--tsrs-lint=${version}`, "oxlint", "--type-aware"];
+const effectTest = {
+  rule: "effecttsgo(floating-effect-in-vitest)",
+  invalid:
+    'import { Effect } from "effect"; import { expect, it } from "vitest"; it("work", () => Effect.sync(() => expect(1).toBe(1)));',
+  valid: `import { expect, it } from "@effect/vitest";
+    import { Effect } from "effect";
+    import { HtmlLocator } from "effect/ui/html/testing";
+    it.effect("builds a locator", () =>
+      Effect.sync(() => expect(HtmlLocator.role("button")).toBeDefined()));`,
+};
 
 function run(args: Array<string>) {
   const result = spawnSync("pnpm", args, {
@@ -23,15 +34,7 @@ function run(args: Array<string>) {
 test("Rust type-aware and Effect rules reject mistakes and accept corrections", () => {
   const directory = mkdtempSync(join(root, "src/tsrs-verification-"));
   const file = join(directory, "program.ts");
-  const args = [
-    "exec",
-    "effect-tsgo",
-    `--tsrs-lint=${version}`,
-    "oxlint",
-    "--type-aware",
-    "--format=agent",
-    relative(root, directory),
-  ];
+  const args = [...lintCommand, "--format=agent", relative(root, directory)];
   const cases = [
     {
       rule: "typescript(no-floating-promises)",
@@ -102,13 +105,7 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
       valid:
         'import { Context, Layer } from "effect"; class Service extends Context.Service<Service, number>()("test/Service") {} class Other extends Context.Service<Other, number>()("test/Other") {} export const work: Layer.Layer<Service, never, Other> = Layer.effect(Service, Other);',
     },
-    {
-      rule: "effecttsgo(floating-effect-in-vitest)",
-      invalid:
-        'import { Effect } from "effect"; import { expect, it } from "vitest"; it("work", () => Effect.sync(() => expect(1).toBe(1)));',
-      valid:
-        'import { Effect } from "effect"; import { expect, it } from "vitest"; it("work", async () => expect(await Effect.runPromise(Effect.succeed(1))).toBe(1));',
-    },
+    effectTest,
     {
       rule: "typescript(no-unsafe-type-assertion)",
       invalid: "export const title = (input: unknown) => input as string;",
@@ -138,9 +135,11 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
       writeFileSync(join(directory, `case-${index}.ts`), valid);
     }
     const accepted = run(args);
+    expect(accepted.output).not.toContain("effecttsgo(unstable-api-usage)");
+    expect(accepted.output).not.toContain("effecttsgo(experimental-api-usage)");
     expect(accepted.status, accepted.output).toBe(0);
 
-    // Advisory advice must remain visible without becoming a correctness error.
+    // Oxlint reports this as a warning. The final repository check enforces it.
     writeFileSync(
       file,
       'import { Effect } from "effect"; export const work = Effect.try(() => "value");',
@@ -153,6 +152,39 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
   }
 }, 30_000);
 
+test("stack-setup accepts Effect tests and rejects dropped Effects without API usage warnings", ({
+  onTestFinished,
+}) => {
+  const directory = mkdtempSync(join(root, "src/stack-setup-lint-"));
+  onTestFinished(() => rmSync(directory, { recursive: true, force: true }));
+  const assets = join(root, "skills/stack-setup/assets");
+  const config = join(directory, "oxlint.config.ts");
+  const file = join(directory, "program.test.ts");
+  mkdirSync(join(directory, "tooling/defaults"), { recursive: true });
+  copyFileSync(
+    join(assets, "defaults/oxlint.ts.txt"),
+    join(directory, "tooling/defaults/oxlint.ts"),
+  );
+  writeFileSync(config, 'export { default } from "./tooling/defaults/oxlint.ts";');
+  const args = [
+    ...lintCommand,
+    "--format=agent",
+    "--config",
+    relative(root, config),
+    relative(root, file),
+  ];
+  writeFileSync(file, effectTest.valid);
+  const valid = run(args);
+  expect(valid.status, valid.output).toBe(0);
+  expect(valid.output).not.toContain("effecttsgo(unstable-api-usage)");
+  expect(valid.output).not.toContain("effecttsgo(experimental-api-usage)");
+
+  writeFileSync(file, effectTest.invalid);
+  const invalid = run(args);
+  expect(invalid.status, invalid.output).toBe(1);
+  expect(invalid.output).toContain(`error ${effectTest.rule}`);
+}, 30_000);
+
 test("the typecheck covers website and test files even when lint does not select them", () => {
   for (const base of ["tests", "src"]) {
     const directory = mkdtempSync(join(root, base, "tsrs-coverage-"));
@@ -160,15 +192,7 @@ test("the typecheck covers website and test files even when lint does not select
     const args = ["run", "typecheck"];
     try {
       writeFileSync(file, 'export const value: number = "invalid";');
-      const selectedLint = run([
-        "exec",
-        "effect-tsgo",
-        `--tsrs-lint=${version}`,
-        "oxlint",
-        "--type-aware",
-        "--format=agent",
-        "oxlint.config.ts",
-      ]);
+      const selectedLint = run([...lintCommand, "--format=agent", "oxlint.config.ts"]);
       expect(selectedLint.status, selectedLint.output).toBe(0);
       const rejected = run(args);
       expect(rejected.output).toContain("TS2322");

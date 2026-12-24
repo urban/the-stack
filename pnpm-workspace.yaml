@@ -9,6 +9,7 @@ catalog:
   "@cloudflare/oxlint-config": 0.3.0
   "@effect/tsgo": 0.74.2
   "@effect/ui-devtools": 4.2.1
+  "@effect/vitest": 4.2.1
   "@playwright/test": 1.65.1
   "@types/node": 26.6.6
   "@types/turndown": 5.0.6
