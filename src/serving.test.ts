@@ -56,6 +56,10 @@ test("development serves documentation redirects, explicit 404s, and the direct 
     );
     expect.soft(await clipboard.text()).toBe(source);
 
+    const home = await fetch(origin);
+    expect((await home.text()).match(/<script[^>]*src="[^"]+"/g)).toEqual([
+      '<script type="module" src="/scripts/copy-markdown.js"',
+    ]);
     const docs = await fetch(new URL("/docs/introduction", origin));
     const html = await docs.text();
     expect(html.match(/<script[^>]*src="[^"]+"/g)).toEqual([
