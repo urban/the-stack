@@ -13,6 +13,7 @@ catalog:
   "@playwright/test": 1.65.1
   "@types/node": 26.6.6
   "@types/turndown": 5.0.6
+  "@vitest/browser-playwright": 5.1.0
   cheerio: 1.2.0
   effect: 4.2.1
   github-slugger: 2.0.0
@@ -20,6 +21,7 @@ catalog:
   oxfmt: 0.79.0
   oxlint: 1.95.0
   shiki: 4.6.0
+  playwright: 1.65.1
   tsrs: 7.1.0-beta.tsrs6
   turndown: 7.2.5
   typescript: 7.0.2

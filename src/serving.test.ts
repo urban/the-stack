@@ -1,3 +1,6 @@
+import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
+import { browserCopyTransport, copyMarkdown } from "./components/copy-markdown";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -138,5 +141,44 @@ test("a running preview serves the rebuilt 404 document and its stylesheet", asy
     }
   } finally {
     await rm(output, { recursive: true, force: true });
+  }
+});
+
+test("cancelling a pending Markdown read closes a stalled HTTP response without a clipboard write", async () => {
+  const closed = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<void>();
+  const server = createHttpServer((_request, response) => {
+    response.once("close", () => closed.resolve());
+    response.writeHead(200, { "Content-Type": "text/markdown" });
+    response.write("# Stalled\n", () => started.resolve());
+  });
+  const parent = new AbortController();
+  const writes: Array<string> = [];
+  try {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("Expected a local server port");
+    }
+    const pending = copyMarkdown(
+      `http://127.0.0.1:${address.port}/article.md`,
+      {
+        ...browserCopyTransport,
+        writeText: async (text) => {
+          writes.push(text);
+        },
+      },
+      parent.signal,
+    );
+    await started.promise;
+    parent.abort();
+    expect(await pending).toBe("failed");
+    await closed.promise;
+    expect(writes).toEqual([]);
+  } finally {
+    parent.abort();
+    server.closeAllConnections();
+    await server[Symbol.asyncDispose]();
   }
 });

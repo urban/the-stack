@@ -3,6 +3,7 @@ import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
 import { Effect } from "effect";
 import { TechnologySlug, technologyHref } from "../src/data/routes";
+import { maxMarkdownBytes } from "../src/components/copy-markdown";
 import { readContent } from "../src/data/content";
 import { decodeTechnology } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
@@ -388,6 +389,8 @@ describe("public static site", () => {
       const markdownPath = `${route}.md`;
       expect(overview.split(`](${markdownPath})`), route).toHaveLength(2);
       const markdown = read(markdownPath.slice(1));
+      expect(Buffer.byteLength(markdown), route).toBeLessThanOrEqual(maxMarkdownBytes);
+      expect(markdown, route).toMatch(/^# [^\s]/);
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
       expect(markdown).not.toMatch(
         /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,

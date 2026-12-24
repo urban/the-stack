@@ -3,6 +3,7 @@ import { Command, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { Button } from "effect/ui/kit";
 import {
+  copyDisabled,
   copyMarkdown,
   copyOutcomes,
   copyStates,
@@ -32,7 +33,7 @@ export class CopyArticle extends Command.Service<CopyArticle>()("docs/CopyArticl
     Effect.gen(function* () {
       const transport = yield* ClipboardTransport;
       return ({ href }) =>
-        Effect.promise(() => copyMarkdown(href, transport)).pipe(
+        Effect.promise((signal) => copyMarkdown(href, transport, signal)).pipe(
           Effect.map((state) => CopyMessage.Finished({ state })),
         );
     }),
@@ -52,7 +53,7 @@ export const markdownActionsView = <Msg>(
       h.a
         .attr("href", href)
         .children("View as Markdown ", h.span.attr("aria-hidden", "true").children("↗")),
-      Button(h, { onPress, props: { disabled: state === "copying" } })
+      Button(h, { onPress, props: { disabled: copyDisabled(state) } })
         .attrs({ "data-copy-markdown": href, hidden: clipboardAvailable ? undefined : "" })
         .children("Copy as Markdown"),
       h.span
@@ -70,9 +71,7 @@ export const MarkdownActions = Html.component({
   init: () => initialCopyState,
   update: ($, message) => {
     const next = updateCopyState($.model, message);
-    return message._tag === "Pressed" && next !== $.model
-      ? $.set(next).run(CopyArticle.make({ href: $.props.href }))
-      : next;
+    return next.run ? $.set(next.state).run(CopyArticle.make({ href: $.props.href })) : next.state;
   },
   view: (h, state) => markdownActionsView(h, h.props, state, CopyMessage.Pressed()),
 });
