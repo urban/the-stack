@@ -1,4 +1,4 @@
-import { Option } from "effect";
+import { Data, Effect, Option } from "effect";
 import { Markdown, MarkdownParser } from "effect/ui/html";
 import GitHubSlugger from "github-slugger";
 import { bundledLanguages, codeToTokens } from "shiki";
@@ -51,22 +51,34 @@ function* walkBlocks(blocks: ReadonlyArray<Markdown.Block>): Iterable<Markdown.B
 const isBundledLanguage = (value: string): value is BundledLanguage =>
   Object.hasOwn(bundledLanguages, value);
 
-export const prepareMarkdownArticle = async (
+class MarkdownError extends Data.TaggedError("MarkdownError")<{
+  readonly path: string;
+  readonly stage: "source" | "parse" | "highlight";
+  readonly cause?: unknown;
+}> {
+  override get message() {
+    return `Markdown ${this.stage} failed for ${this.path}`;
+  }
+}
+
+export const prepareMarkdownArticle = Effect.fn("prepareMarkdownArticle")(function* (
   source: string | undefined,
   path: string,
-  additionalBlocks?: ArticleBlocks,
-) => {
+  extraBlocks?: () => ArticleBlocks,
+) {
   if (source === undefined) {
-    throw new Error(`Missing Markdown body for ${path}`);
+    return yield* new MarkdownError({ path, stage: "source" });
   }
-  let document: Markdown.Document;
-  try {
-    document = MarkdownParser.parseMarkdown(source, {
-      islands: { ...articleBlocks.definitions, ...additionalBlocks?.definitions },
-    });
-  } catch (error) {
-    throw new Error(`Could not parse documentation Markdown for ${path}`, { cause: error });
-  }
+  const { document, additionalBlocks } = yield* Effect.try({
+    try: () => {
+      const additionalBlocks = extraBlocks?.();
+      const document = MarkdownParser.parseMarkdown(source, {
+        islands: { ...articleBlocks.definitions, ...additionalBlocks?.definitions },
+      });
+      return { document, additionalBlocks };
+    },
+    catch: (cause) => new MarkdownError({ path, stage: "parse", cause }),
+  });
 
   const slugger = new GitHubSlugger();
   const headings = new Map<Markdown.Heading, ArticleHeading>();
@@ -79,19 +91,22 @@ export const prepareMarkdownArticle = async (
     headings.set(block, { text, depth: block.level, slug: slugger.slug(text) });
   }
   const highlighted = new Map(
-    await Promise.all(
-      blocks
-        .filter((block) => block._tag === "CodeBlock")
-        .map(async (block) => {
-          const language = Option.getOrElse(block.language, () => "");
-          const colors = await codeToTokens(block.value, {
-            lang: isBundledLanguage(language) ? language : "text",
-            theme: "github-dark",
-            // The theme's default comment grey has only 3:1 contrast on its background.
-            colorReplacements: { "#6a737d": "#a0a9b2" },
-          });
-          return [block, colors] as const;
-        }),
+    yield* Effect.forEach(
+      blocks.filter((block) => block._tag === "CodeBlock"),
+      (block) => {
+        const language = Option.getOrElse(block.language, () => "");
+        return Effect.tryPromise({
+          try: () =>
+            codeToTokens(block.value, {
+              lang: isBundledLanguage(language) ? language : "text",
+              theme: "github-dark",
+              // The theme's default comment grey has only 3:1 contrast on its background.
+              colorReplacements: { "#6a737d": "#a0a9b2" },
+            }),
+          catch: (cause) => new MarkdownError({ path, stage: "highlight", cause }),
+        }).pipe(Effect.map((colors) => [block, colors] as const));
+      },
+      { concurrency: 4 },
     ),
   );
 
@@ -118,4 +133,4 @@ export const prepareMarkdownArticle = async (
       },
     })) satisfies PageContent;
   return { article, headings: [...headings.values()] };
-};
+});

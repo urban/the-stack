@@ -6,11 +6,11 @@ import { Home, homeTitle } from "./components/Home";
 import { prepareMarkdownArticle } from "./components/MarkdownArticle";
 import { technologyCatalogBlocks } from "./components/TechnologyCatalog";
 import { prepareTechnologyReference } from "./components/TechnologyReference";
-import { docs, documentationHref, technologies } from "./data/content";
+import { docs, technologies } from "./data/content";
 import { documentationMarkdown } from "./data/markdown";
 import { navigation } from "./data/navigation";
 import { documentationRedirects } from "./data/redirects";
-import { technologyCatalogHref, technologyCatalogId, technologyHref } from "./data/technologies";
+import { technologyCatalogHref, technologyCatalogId } from "./data/routes";
 import { renderDocs } from "./layouts/Docs";
 import { renderPage } from "./layouts/Page";
 import { agentOverview } from "./pages/llms.txt";
@@ -35,28 +35,27 @@ const landing = renderPage(
 
 const changelog = "/docs/references/changelog";
 const standards = standardsHistory(history, {
-  ...Object.fromEntries(docs.map(({ id, source }) => [documentationHref(id), source])),
-  ...Object.fromEntries(technologies.map(({ id, source }) => [technologyHref(id), source])),
+  ...Object.fromEntries([...docs, ...technologies].map(({ href, source }) => [href, source])),
   "/llms.txt": sources["./pages/llms.txt.ts"],
 });
 export const pendingStandards = standards.length !== history.length;
 
 const articles = [
-  ...docs.map(({ id, data, body }) => ({
-    href: documentationHref(id),
+  ...docs.map(({ id, href, data, body }) => ({
+    href,
     title: data.title,
     description: data.description,
     section: data.section,
     prepare: () =>
       prepareMarkdownArticle(
-        documentationHref(id) === changelog ? `${body}\n\n${changes}` : body,
+        href === changelog ? `${body}\n\n${changes}` : body,
         id,
-        id === technologyCatalogId ? technologyCatalogBlocks(technologies) : undefined,
+        id === technologyCatalogId ? () => technologyCatalogBlocks(technologies) : undefined,
       ),
     parent: undefined,
   })),
   ...technologies.map((entry) => ({
-    href: technologyHref(entry.id),
+    href: entry.href,
     title: entry.data.name,
     description: entry.data.role,
     section: "Technology references",
@@ -65,7 +64,7 @@ const articles = [
   })),
 ];
 
-const titles = new Map(articles.map(({ href, title }) => [href, title]));
+const titles = new Map<string, string>(articles.map(({ href, title }) => [href, title]));
 titles.set("/llms.txt", "Agents guide");
 const changes = standardsMarkdown(standards, titles);
 
@@ -115,9 +114,10 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
         '<!doctype html><title>Redirecting to: /docs/introduction</title><meta http-equiv="refresh" content="0;url=/docs/introduction"><meta name="robots" content="noindex"><link rel="canonical" href="/docs/introduction"><body>\t<a href="/docs/introduction">Redirecting from <code>/docs.html</code> to <code>/docs/introduction</code></a></body>',
       ),
     );
+    const revision = yield* Effect.fromNullishOr(standards.at(-1));
     routes.set(
       "llms.txt",
-      Effect.sync(() => agentOverview(articles, standards.at(-1)?.id)),
+      Effect.sync(() => agentOverview(articles, revision.id)),
     );
     routes.set("license.txt", Effect.succeed(license));
     routes.set(
@@ -129,10 +129,11 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
       const file = href.slice(1);
       const failed = (cause: unknown) => new ArticleError({ href, cause });
       const page = yield* Effect.cached(
-        Effect.tryPromise({ try: prepare, catch: failed }).pipe(
+        prepare().pipe(
           Effect.flatMap(({ article, headings }) =>
             renderDocs({ title, description, path: href, parent, headings }, navigation, article),
           ),
+          Effect.mapError(failed),
         ),
       );
       routes.set(

@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html";
-import { docs, documentationHref } from "../data/content";
+import { docs } from "../data/content";
 import type { PageContent } from "../layouts/Page";
 import { ActionLink } from "./ActionLink";
 import { Container } from "./Container";
@@ -62,7 +62,7 @@ const concepts = [
   if (!page) {
     throw new Error(`Missing homepage concept: ${id}`);
   }
-  return { ...concept, title: page.data.title, href: documentationHref(id) };
+  return { ...concept, title: page.data.title, href: page.href };
 });
 
 export const Home: PageContent = (h) =>

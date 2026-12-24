@@ -1,8 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
 import { readdirSync, readFileSync } from "node:fs";
+import { Effect } from "effect";
+import { TechnologySlug, technologyHref } from "../src/data/routes";
+import { maxMarkdownBytes } from "../src/components/copy-markdown";
 import { readContent } from "../src/data/content";
-import { decodeTechnology, technologyHref } from "../src/data/technologies";
+import { decodeTechnology } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
@@ -11,7 +14,10 @@ const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = readFileSync(new URL(name, technologyDirectory), "utf8");
-    return { slug: name.slice(0, -3), ...readContent(name, source, decodeTechnology).data };
+    return {
+      slug: TechnologySlug.make(name.slice(0, -3)),
+      ...Effect.runSync(readContent(name, source, decodeTechnology)).data,
+    };
   });
 
 describe("public static site", () => {
@@ -383,6 +389,8 @@ describe("public static site", () => {
       const markdownPath = `${route}.md`;
       expect(overview.split(`](${markdownPath})`), route).toHaveLength(2);
       const markdown = read(markdownPath.slice(1));
+      expect(Buffer.byteLength(markdown), route).toBeLessThanOrEqual(maxMarkdownBytes);
+      expect(markdown, route).toMatch(/^# [^\s]/);
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
       expect(markdown).not.toMatch(
         /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,

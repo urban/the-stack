@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { it } from "@effect/vitest";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -109,3 +110,62 @@ test("the sync command records staged technology metadata while preserving local
   expect(saved).toEqual(checked);
   expect(readFileSync(file, "utf8")).toBe("role: draft");
 });
+
+test("reject unpaired surrogates before UTF-8 encoding replaces them", () => {
+  expect(() => standardsHistory([], { "/docs/article": String.fromCharCode(0xd8_00) })).toThrow(
+    "Invalid Unicode",
+  );
+});
+
+it.prop(
+  "published revisions round-trip and rechecking identical content is a no-op",
+  [Schema.String, Schema.String],
+  ([first, second]) => {
+    for (const text of [first, second]) {
+      if (!text.isWellFormed()) {
+        expect(() => standardsHistory([], { "/docs/article": text })).toThrow("Invalid Unicode");
+        return;
+      }
+    }
+    const original = standardsHistory([], { "/docs/article": first });
+    const sources = { "/docs/article": second };
+    const next = standardsHistory(original, sources);
+    const wire = JSON.stringify(next);
+    const json: unknown = JSON.parse(wire);
+    expect(standardsHistory(json, sources)).toEqual(next);
+    expect(next[0]).toEqual(original[0]);
+    expect(next).toHaveLength(
+      first.replaceAll("\r\n", "\n") === second.replaceAll("\r\n", "\n") ? 1 : 2,
+    );
+  },
+);
+
+test("CI compares the committed history with the exact base and never repairs the proposal", ({
+  onTestFinished,
+}) => {
+  const cwd = mkdtempSync(join(tmpdir(), "standards-base-"));
+  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+  const options = { cwd, env: { PATH: process.env.PATH, HOME: cwd }, encoding: "utf8" } as const;
+  const git = (...args: Array<string>) => execFileSync("git", args, options);
+  const commit = (history: unknown) => {
+    writeFileSync(join(cwd, "standards.json"), JSON.stringify(history));
+    git("add", "standards.json");
+    git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "Fixture");
+  };
+  const check = (sha: string) =>
+    spawnSync(process.execPath, [resolve("src/record-standards.ts"), "--check-base", sha], options);
+  git("init", "-q");
+  const original = standardsHistory([], { "/docs/page": "before" });
+  const current = { "/docs/page": "after" };
+  commit(original);
+  const base = git("rev-parse", "HEAD").trim();
+  commit(standardsHistory(original, current));
+  expect(check(base).status).toBe(0);
+  commit(standardsHistory([], current));
+  const rejected = check(base);
+  expect(rejected.status).toBe(1);
+  expect(rejected.stderr).toContain("Preserve the existing standards.json history");
+  expect(check("").status).toBe(1);
+  expect(check("0".repeat(40)).status).toBe(1);
+  expect(git("status", "--porcelain")).toBe("");
+}, 15_000);

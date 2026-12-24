@@ -1,23 +1,29 @@
 // @ts-check
 
-export const copyOutcomes = /** @type {const} */ (["copied", "failed"]);
+export const copyOutcomes = /** @type {const} */ (["copied", "failed", "unconfirmed"]);
 export const copyStates = /** @type {const} */ (["idle", "copying", ...copyOutcomes]);
 /** @typedef {(typeof copyStates)[number]} CopyState */
 /** @typedef {(typeof copyOutcomes)[number]} CopyOutcome */
 /** @typedef {{ _tag: "Pressed" } | { _tag: "Finished", state: CopyOutcome }} CopyMessage */
-/** @typedef {{ readMarkdown: (href: string) => Promise<string>, writeText: (text: string) => Promise<void> }} CopyTransport */
+/** @typedef {{ readMarkdown: (href: string, signal: AbortSignal) => Promise<string>, writeText: (text: string) => Promise<void> }} CopyTransport */
 
 export const initialCopyState = /** @type {const} */ ("idle");
+export const maxMarkdownBytes = 256 * 1024;
+export const copyDeadlineMs = 10_000;
 
-/** @param {CopyState} state @param {CopyMessage} message @returns {CopyState} */
-export const updateCopyState = (state, message) =>
-  message._tag === "Pressed"
-    ? state === "copying"
-      ? state
-      : "copying"
-    : state === "copying"
-      ? message.state
-      : state;
+/** @param {CopyState} state */
+export const copyDisabled = (state) => state === "copying" || state === "unconfirmed";
+
+/** @param {CopyState} state @param {CopyMessage} message @returns {{state: CopyState, run: boolean}} */
+export function updateCopyState(state, message) {
+  if (message._tag === "Pressed" && !copyDisabled(state)) {
+    return { state: "copying", run: true };
+  }
+  return {
+    state: message._tag === "Finished" && state === "copying" ? message.state : state,
+    run: false,
+  };
+}
 
 /** @type {Record<CopyState, string>} */
 export const copyStatus = {
@@ -25,36 +31,95 @@ export const copyStatus = {
   copying: "Copying Markdown…",
   copied: "Markdown copied to clipboard.",
   failed: "Could not copy. Use View as Markdown to copy the text manually.",
+  unconfirmed: "Clipboard write unconfirmed. Check the clipboard before copying manually.",
 };
 
-/** @param {string} href @param {CopyTransport} transport @returns {Promise<CopyOutcome>} */
-export async function copyMarkdown(href, transport) {
+/** @param {string} href @param {CopyTransport} transport @param {AbortSignal} [parent] @returns {Promise<CopyOutcome>} */
+export async function copyMarkdown(href, transport, parent) {
+  const controller = new AbortController();
+  const stop = () => controller.abort();
+  const { signal } = controller;
+  const timer = setTimeout(stop, copyDeadlineMs);
+  parent?.addEventListener("abort", stop, { once: true });
+  globalThis.addEventListener?.("pagehide", stop, { once: true });
+  let writing = false;
   try {
-    await transport.writeText(await transport.readMarkdown(href));
+    parent?.throwIfAborted();
+    /** @type {Promise<never>} */
+    const stopped = new Promise((_, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+    });
+    const text = await Promise.race([transport.readMarkdown(href, signal), stopped]);
+    signal.throwIfAborted();
+    writing = true;
+    await Promise.race([transport.writeText(text), stopped]);
     return "copied";
   } catch {
-    return "failed";
+    // The browser cannot revoke a clipboard write that has already started.
+    return writing && signal.aborted ? "unconfirmed" : "failed";
+  } finally {
+    clearTimeout(timer);
+    parent?.removeEventListener("abort", stop);
+    globalThis.removeEventListener?.("pagehide", stop);
   }
 }
 
 /** @type {CopyTransport} */
 export const browserCopyTransport = {
-  async readMarkdown(href) {
-    const response = await fetch(href);
-    if (!response.ok) {
-      throw new Error("Markdown unavailable");
+  async readMarkdown(href, signal) {
+    const response = await fetch(href, { signal, redirect: "error" });
+    const reader = response.body?.getReader();
+    if (!reader) {
+      throw new Error("Missing Markdown");
     }
-    return response.text();
+    const cancel = () => {
+      // An aborted fetch may already have errored the stream.
+      void reader.cancel().catch(() => undefined);
+    };
+    signal.addEventListener("abort", cancel, { once: true });
+    try {
+      const type = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+      if (
+        response.status !== 200 ||
+        (type !== "text/markdown" && type !== "text/plain") ||
+        Number(response.headers.get("content-length")) > maxMarkdownBytes
+      ) {
+        throw new Error("Unexpected Markdown response");
+      }
+      const decoder = new TextDecoder("utf-8", { fatal: true });
+      let bytes = 0;
+      let text = "";
+      while (true) {
+        signal.throwIfAborted();
+        const chunk = await reader.read();
+        if (chunk.done) {
+          break;
+        }
+        bytes += chunk.value.byteLength;
+        if (bytes > maxMarkdownBytes) {
+          throw new Error("Markdown too large");
+        }
+        text += decoder.decode(chunk.value, { stream: true });
+      }
+      text += decoder.decode();
+      if (!/^# [^\s]/.test(text)) {
+        throw new Error("Missing article heading");
+      }
+      return text;
+    } finally {
+      signal.removeEventListener("abort", cancel);
+      cancel();
+      reader.releaseLock();
+    }
   },
   writeText: (text) => navigator.clipboard.writeText(text),
 };
 
-// The links and article already work without this production enhancement.
+// The static host only translates DOM events and renders the shared interaction.
 export function enhanceMarkdownCopy() {
   if (!navigator.clipboard?.writeText) {
     return;
   }
-
   for (const button of document.querySelectorAll("button")) {
     const href = button.getAttribute("data-copy-markdown");
     const status = button.parentElement?.querySelector('[role="status"]');
@@ -66,21 +131,18 @@ export function enhanceMarkdownCopy() {
     let state = initialCopyState;
     /** @param {CopyMessage} message */
     const send = (message) => {
-      state = updateCopyState(state, message);
-      button.disabled = state === "copying";
+      const next = updateCopyState(state, message);
+      state = next.state;
+      button.disabled = copyDisabled(state);
       button.toggleAttribute("data-disabled", button.disabled);
       status.textContent = copyStatus[state];
-    };
-
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      if (state === "copying") {
-        return;
+      if (next.run) {
+        void copyMarkdown(href, browserCopyTransport).then((outcome) =>
+          send({ _tag: "Finished", state: outcome }),
+        );
       }
-      send({ _tag: "Pressed" });
-      void copyMarkdown(href, browserCopyTransport).then((state) =>
-        send({ _tag: "Finished", state }),
-      );
-    });
+    };
+    button.hidden = false;
+    button.addEventListener("click", () => send({ _tag: "Pressed" }));
   }
 }

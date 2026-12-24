@@ -9,6 +9,7 @@ dist/
 coverage/
 test-results/
 playwright-report/
+.vitest/attachments/
 
 # Local planning and evaluation artifacts
 /specs/

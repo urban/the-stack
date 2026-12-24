@@ -4,6 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { fileURLToPath } from "node:url";
 import { join, relative } from "node:path";
 import { version } from "tsrs";
+import manifest from "../package.json";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const lintCommand = ["exec", "effect-tsgo", `--tsrs-lint=${version}`, "oxlint", "--type-aware"];
@@ -31,10 +32,14 @@ function run(args: Array<string>) {
   return { status: result.status, output: result.stdout + result.stderr };
 }
 
+test("the website lint command uses the installed TSRS backend", () => {
+  expect(manifest.scripts["lint:types"].split(" ")).toContain(`--tsrs-lint=${version}`);
+});
+
 test("Rust type-aware and Effect rules reject mistakes and accept corrections", () => {
   const directory = mkdtempSync(join(root, "src/tsrs-verification-"));
   const file = join(directory, "program.ts");
-  const args = [...lintCommand, "--format=agent", relative(root, directory)];
+  const args = ["run", "lint:types", "--format=agent", relative(root, directory)];
   const cases = [
     {
       rule: "typescript(no-floating-promises)",
@@ -107,6 +112,31 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
     },
     effectTest,
     {
+      rule: "effecttsgo(unsafe-effect-type-assertion)",
+      invalid: `import { Context, Effect } from "effect";
+        class Index extends Context.Service<Index, string>()("test/Index") {}
+        export const value = Effect.map(Index, (index) => index.length) as Effect.Effect<number>;`,
+      valid: `import { Context, Effect, Layer } from "effect";
+        class Index extends Context.Service<Index, string>()("test/Index") {}
+        const live = Layer.succeed(Index, "article");
+        export const value = Effect.map(Index, (index) => index.length).pipe(Effect.provide(live));`,
+    },
+    {
+      rule: "typescript(no-explicit-any)",
+      invalid: "export const read = (input: any) => String(input);",
+      valid: "export const read = (input: string) => input.trim();",
+    },
+    {
+      rule: "typescript(no-unsafe-argument)",
+      invalid: 'export const value = Math.abs(JSON.parse("0"));',
+      valid: 'export const value = Math.abs(Number("0"));',
+    },
+    {
+      rule: "typescript(no-unsafe-member-access)",
+      invalid: 'export const title: unknown = JSON.parse("{}").title;',
+      valid: "export const title = (input: {title: string}) => input.title;",
+    },
+    {
       rule: "typescript(no-unsafe-type-assertion)",
       invalid: "export const title = (input: unknown) => input as string;",
       valid:
@@ -118,21 +148,22 @@ test("Rust type-aware and Effect rules reject mistakes and accept corrections", 
       valid: 'export const input: unknown = JSON.parse("{}");',
     },
   ];
+  // Check the same mistakes under the website's source and test overrides.
+  const examples = cases.flatMap((example, index) =>
+    [`case-${index}.ts`, `case-${index}.test.ts`].map((name) => ({ ...example, name })),
+  );
   try {
-    for (const [index, { invalid }] of cases.entries()) {
-      writeFileSync(join(directory, `case-${index}.ts`), invalid);
+    for (const { name, invalid } of examples) {
+      writeFileSync(join(directory, name), invalid);
     }
     const rejected = run(args);
-    for (const [index, { rule }] of cases.entries()) {
-      const diagnostics = rejected.output
-        .split("\n")
-        .filter((line) => line.includes(`case-${index}.ts:`));
-      expect(diagnostics.join("\n"), rule).toContain(`error ${rule}`);
+    for (const { name, rule } of examples) {
+      const diagnostics = rejected.output.split("\n").filter((line) => line.includes(`/${name}:`));
+      expect(diagnostics.join("\n"), `${name} must reject ${rule}`).toContain(`error ${rule}`);
     }
     expect(rejected.status, rejected.output).toBe(1);
-
-    for (const [index, { valid }] of cases.entries()) {
-      writeFileSync(join(directory, `case-${index}.ts`), valid);
+    for (const { name, valid } of examples) {
+      writeFileSync(join(directory, name), valid);
     }
     const accepted = run(args);
     expect(accepted.output).not.toContain("effecttsgo(unstable-api-usage)");
