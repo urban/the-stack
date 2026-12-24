@@ -263,5 +263,13 @@
       "/docs/skills": "a3ae41e65d14b4b3bfceb0b8b569be736e01c1bb122faaaf9041cdec3b9fe450",
       "/llms.txt": "cac393b90fa7b155cdfe40f7d484160307e1b673924a272a03d2d409d076aa80"
     }
+  },
+  {
+    "id": "9918047f1799ac23",
+    "changes": {
+      "/docs/references/technologies/changesets": "a23bb6186208631bf01b85f7c0f6e958a94e528b431e434b2dbbce74675638b5",
+      "/docs/references/technologies/typescript": "2d4d933c3af28f9e6885f629a18bd1bb5d1e06cfea9ea442cff73b478afc45b9",
+      "/llms.txt": "d12b056c1a7f951e13b0f523be058aa0af66862a1515dcd473a9eb7713d1b343"
+    }
   }
 ]

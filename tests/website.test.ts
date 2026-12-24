@@ -136,6 +136,20 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
+  test("the agent and release guides point to the TypeScript package build standard", () => {
+    const path = "docs/references/technologies/typescript";
+    const section = "publish-typescript-packages";
+    expect(read("llms.txt")).toContain(`](/${path}.md#${section})`);
+    expect(read("docs/references/technologies/changesets.md")).toContain(`](/${path}#${section})`);
+    const article = load(read(path + ".html"));
+    expect(article("article #" + section)).toHaveLength(1);
+    for (const text of [article("article").text(), read(path + ".md")]) {
+      expect(text).toMatch(/tsc -b.*project references.*ESM.*\.d\.ts/);
+      expect(text).toMatch(/TSRS.*tsrs --noEmit --fast/);
+    }
+    expect(read("docs/references/technologies/tsrs.md")).toContain("tsrs --noEmit --fast");
+  });
+
   test("the agent guide points to the installed Effect source and examples", () => {
     const overview = read("llms.txt");
     expect(overview).toContain("effect.md#check-the-installed-version");

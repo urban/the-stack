@@ -28,7 +28,7 @@ Follow project instructions. Read selectively. Lead with the decision. Aim for a
 
 ## Changes
 
-Use strict TypeScript, Effect, pnpm workspaces and Changesets. Run pnpm check before handoff. Review fixes. Never bypass checks.
+Use strict TypeScript, Effect, pnpm workspaces and Changesets. Follow the [package build standard](/docs/references/technologies/typescript.md#publish-typescript-packages) when publishing TypeScript packages. Run pnpm check before handoff. Review fixes. Never bypass checks.
 
 Use \`.agents/context/repos/effect/LLMS.md\` for Effect patterns. Check unfamiliar APIs against the [installed Effect source and tests](/docs/references/technologies/effect.md#check-the-installed-version).
 
