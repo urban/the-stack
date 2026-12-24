@@ -2,7 +2,7 @@ import history from "../standards.json";
 import license from "../LICENSE?raw";
 import { standardsHistory, standardsMarkdown } from "./data/standards";
 import { Data, Effect } from "effect";
-import { Home, homeTitle } from "./components/Home";
+import { Home, homeDescription, homeTitle } from "./components/Home";
 import { prepareMarkdownArticle } from "./components/MarkdownArticle";
 import { technologyCatalogBlocks } from "./components/TechnologyCatalog";
 import { prepareTechnologyReference } from "./components/TechnologyReference";
@@ -26,8 +26,7 @@ const sources = import.meta.glob<string>(["./pages/llms.txt.ts", "./components/c
 const landing = renderPage(
   {
     title: homeTitle,
-    description:
-      "A guide to designing local-first and distributed applications with TypeScript and Effect. Decide where work belongs and how to verify it.",
+    description: homeDescription,
     landing: true,
   },
   Home,
@@ -102,7 +101,7 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
     const routes = new Map<string, Effect.Effect<string, ArticleError | AggregateError>>();
     routes.set(
       "index.html",
-      Effect.map(landing, (page) => renderDocument(page, styles)),
+      Effect.map(landing, (page) => renderDocument(page, styles, clipboardPath)),
     );
     routes.set(
       "404.html",
@@ -122,7 +121,9 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
     routes.set("license.txt", Effect.succeed(license));
     routes.set(
       clipboardPath.slice(1),
-      Effect.succeed(`${sources["./components/copy-markdown.js"]}\nenhanceMarkdownCopy();\n`),
+      Effect.succeed(
+        `${sources["./components/copy-markdown.js"]}\nenhanceMarkdownCopy();\nenhancePromptCopy();\n`,
+      ),
     );
 
     for (const { href, title, description, parent, prepare } of articles) {

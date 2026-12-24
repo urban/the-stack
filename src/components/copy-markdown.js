@@ -146,3 +146,59 @@ export function enhanceMarkdownCopy() {
     button.addEventListener("click", () => send({ _tag: "Pressed" }));
   }
 }
+
+// Use the rendered text so the clipboard always matches the visible prompt, including its URL.
+export function enhancePromptCopy() {
+  for (const button of document.querySelectorAll("button")) {
+    if (!button.hasAttribute("data-copy-prompt")) {
+      continue;
+    }
+    const code = button.parentElement?.querySelector("code");
+    const status = button.parentElement?.querySelector('[role="status"]');
+    if (!code || !status) {
+      continue;
+    }
+
+    /** @type {number | undefined} */
+    let timer;
+    const reset = () => {
+      button.textContent = "Copy";
+      button.removeAttribute("data-copied");
+      status.removeAttribute("data-failed");
+      status.textContent = "";
+    };
+
+    const copy = async () => {
+      if (button.hasAttribute("aria-busy")) {
+        return;
+      }
+      button.setAttribute("aria-busy", "true");
+      window.clearTimeout(timer);
+      reset();
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code.textContent);
+        } else {
+          window.getSelection()?.selectAllChildren(code);
+          if (!document.execCommand("copy")) {
+            throw new Error("Clipboard unavailable");
+          }
+          window.getSelection()?.removeAllRanges();
+        }
+        button.textContent = "Copied";
+        button.setAttribute("data-copied", "");
+        status.textContent = "Copied to clipboard.";
+        timer = window.setTimeout(reset, 2000);
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        status.setAttribute("data-failed", "");
+        status.textContent =
+          "Couldn’t copy automatically. Use your device’s Copy command on the selected text.";
+      } finally {
+        button.removeAttribute("aria-busy");
+      }
+    };
+    button.hidden = false;
+    button.addEventListener("click", () => void copy());
+  }
+}

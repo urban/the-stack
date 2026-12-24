@@ -35,7 +35,7 @@ describe("public static site", () => {
     }
   });
 
-  test("publishes only the Markdown clipboard JavaScript asset", () => {
+  test("publishes only the shared clipboard JavaScript asset", () => {
     expect(files.filter((path) => /\.[cm]?js(?:\.map)?$/.test(path))).toEqual([
       "scripts/copy-markdown.js",
     ]);
@@ -69,10 +69,13 @@ describe("public static site", () => {
           text: $(node).text(),
         }));
       expect(scripts).toEqual(
-        path.startsWith("docs/")
+        path === "index.html" || path.startsWith("docs/")
           ? [{ src: "/scripts/copy-markdown.js", type: "module", text: "" }]
           : [],
       );
+      const prompts = $("button[data-copy-prompt]");
+      expect(prompts).toHaveLength(path === "index.html" ? 2 : 0);
+      expect(prompts.filter("[hidden]")).toHaveLength(prompts.length);
       const attributes = $("*")
         .toArray()
         .flatMap((node) => ("attribs" in node ? Object.keys(node.attribs) : []));
@@ -281,7 +284,10 @@ describe("public static site", () => {
 
   test("readers and agents can reach the public Notes implementation", () => {
     const mono = "https://github.com/urban/the-stack-mono";
-    expect(load(read("index.html"))(`main a[href="${mono}"]`).text()).toBe("The Stack Mono");
+    const home = load(read("index.html"));
+    expect(home('main a[href="/docs/introduction"]').text()).toContain("Read the guide");
+    const intro = load(read("docs/introduction.html"));
+    expect(intro(`article a[href="${mono}"]`).text()).toBe("The Stack Mono");
     expect(read("llms.txt")).toContain(`[The Stack Mono](${mono})`);
     for (const page of [
       "introduction",
