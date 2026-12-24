@@ -249,5 +249,11 @@
       "/docs/references/technologies/effect-ui": "4517e30c269a8bcaf7bf6d192c8367d80649374ba09c32fa21e8840b5d11ee83",
       "/llms.txt": "2c4629b6b36a949f72d506ac1c835b57aa30907dca2edb6dc8f554982a5046ad"
     }
+  },
+  {
+    "id": "52eca0abff77a55e",
+    "changes": {
+      "/docs/skills": "d076a498511a0019f7ffb47006e20f809dd915c325a3f41bfce5ddc3f834d9b7"
+    }
   }
 ]

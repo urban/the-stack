@@ -19,6 +19,16 @@ Use only the relevant guidance.
 
 Keep working designs. [The Stack Mono](https://github.com/urban/the-stack-mono) is a [case study](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md). A different layout alone needs no migration.
 
+## Check the evidence
+
+During assessment, flag missing evidence without running services. For an approved migration, add the applicable checks to the project gate and CI. Exercise both paths on disposable data.
+
+- For unfamiliar APIs, consult the [installed Effect guidance, source and tests](https://the-stack.urbanfaubion.com/docs/references/technologies/effect.md#check-the-installed-version). Cite the resolved version, paths and behavior.
+- For backend operations, set up a disposable trace store. Verify raw OTLP export and independently retrieve a success and expected failure from [Maple Local](https://the-stack.urbanfaubion.com/docs/references/technologies/maple.md#verify-the-trace). Report trace IDs, span relationships, statuses and sensitive data checks.
+- For Effect UI changes, enable the development inspector and reproduce the interaction in [Effect UI DevTools](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md#inspect-an-interaction). Report the route or case, actions, Messages, Model changes, Command outcomes and visible result.
+
+[Missing evidence blocks completion](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action). Report any gap in a review. Skip runtime tools for static pages and pure libraries.
+
 For assessment only, give one brief verdict with local evidence, user impact and a concrete failure check. Explain what would change the decision. Flag material gaps. Stop without a rollout plan.
 
 ## Plan or apply

@@ -19,7 +19,7 @@ For design advice or a general plan, stop here. Aim for one short paragraph incl
 
 Separate specifications from implementations. Propose the specification for one action using [Application composition](https://the-stack.urbanfaubion.com/docs/concepts/application-composition.md). Show success and failure. Resolve consequential product questions.
 
-Only for an explicit implementation plan or build, identify the destination, files, dependencies, commands and side effects. Stop here for a plan.
+Only for an explicit implementation plan or build, identify the destination, files, dependencies, commands and side effects. Include the applicable feedback checks and their prerequisites. Stop here for a plan.
 
 ## Create the workspace
 
@@ -32,6 +32,16 @@ Require explicit approval covering the destination, writes and installs. Reuse p
 3. Extend the tsconfig and re-export the formatter and [Oxlint defaults](assets/defaults/oxlint.ts.txt) from the root configs. The defaults allow unstable and experimental Effect APIs without warnings.
 4. Spread `testDefaults` into the Node options for [Vitest](https://the-stack.urbanfaubion.com/docs/references/technologies/vitest.md). Choose runtime types and test projects locally. In each package whose tests run Effect programs, declare `@effect/vitest` and `vitest` in `devDependencies`. Use `it.effect` from `@effect/vitest` and return the Effect so the runner manages its scope. Use `it.live` when the test needs real time and plain Vitest for pure assertions.
 5. Configure [checks](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md), [compiler and lint compatibility](https://the-stack.urbanfaubion.com/docs/references/technologies/tsrs.md) and [hooks](https://the-stack.urbanfaubion.com/docs/references/technologies/lefthook.md) before installing. Ignore secrets, local data and generated files. Leave remotes, releases and existing user data untouched.
+
+## Require evidence for the implementation
+
+Add the applicable checks to the root `pnpm check` and CI. Record how to run them and what to report in the project's agent instructions. Preserve existing instructions. Exercise the requested action with disposable data.
+
+- For unfamiliar APIs, consult the [installed Effect guidance, source and tests](https://the-stack.urbanfaubion.com/docs/references/technologies/effect.md#check-the-installed-version). Cite the resolved version, paths and behavior.
+- For backend operations, set up a disposable trace store. Verify raw OTLP export and independently retrieve a success and expected failure from [Maple Local](https://the-stack.urbanfaubion.com/docs/references/technologies/maple.md#verify-the-trace). Report trace IDs, span relationships, statuses and sensitive data checks.
+- For Effect UI changes, enable the development inspector and reproduce the interaction in [Effect UI DevTools](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md#inspect-an-interaction). Report the route or case, actions, Messages, Model changes, Command outcomes and visible result.
+
+[Missing evidence blocks completion](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action). Report any gap in a review. Skip runtime tools for static pages and pure libraries.
 
 ## Build and verify
 

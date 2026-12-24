@@ -22,6 +22,16 @@ Trace each in-scope import through manifests, catalogs, overrides and lockfiles.
 
 Use dated release evidence, official migration guidance, [pnpm eligibility](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md) and [compiler compatibility](https://the-stack.urbanfaubion.com/docs/references/technologies/tsrs.md). Compare declared, resolved, latest stable and proposed versions, including unchanged packages. Leave unverifiable groups pending.
 
+## Check the evidence
+
+In a review, inspect existing evidence and flag gaps without starting services. For approved changes, verify the applicable checks in the project gate and CI against the upgraded version. Exercise affected callers with disposable data.
+
+- For unfamiliar APIs, consult the [installed Effect guidance, source and tests](https://the-stack.urbanfaubion.com/docs/references/technologies/effect.md#check-the-installed-version). Cite the resolved version, paths and behavior.
+- For backend operations, set up a disposable trace store. Verify raw OTLP export and independently retrieve a success and expected failure from [Maple Local](https://the-stack.urbanfaubion.com/docs/references/technologies/maple.md#verify-the-trace). Report trace IDs, span relationships, statuses and sensitive data checks.
+- For Effect UI changes, enable the development inspector and reproduce the interaction in [Effect UI DevTools](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md#inspect-an-interaction). Report the route or case, actions, Messages, Model changes, Command outcomes and visible result.
+
+[Missing evidence blocks completion](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#require-evidence-for-the-changed-action). Report any gap in a review. Skip runtime tools for static pages and pure libraries.
+
 ## Give the decision
 
 Give the verdict once. For a review, answer briefly with the decisive local evidence, consequence and what would change the choice. Flag material gaps and a check that resolves them. Distinguish documented claims from verified behavior. Stop without a rollout plan. Save a record only on request.

@@ -52,6 +52,21 @@ test("the published task links point to standalone skill entrypoints", () => {
   }
 });
 
+test("every skill requires evidence for the affected capability", () => {
+  for (const name of ["stack-setup", "stack-adopt", "stack-update"]) {
+    const source = readFileSync(`skills/${name}/SKILL.md`, "utf8");
+    expect(source, name).toContain("effect.md#check-the-installed-version");
+    expect(source, name).toMatch(
+      /backend operations.*OTLP export.*success and expected failure.*Maple Local.*trace IDs.*span relationships/,
+    );
+    expect(source, name).toMatch(
+      /Effect UI changes.*Effect UI DevTools.*Messages, Model changes, Command outcomes/,
+    );
+    expect(source, name).toContain("Missing evidence blocks completion");
+    expect(source, name).toContain("static pages and pure libraries");
+  }
+});
+
 test("each standalone skill carries the specification review into its own task", () => {
   for (const [name, focus] of [
     ["stack-setup", "Propose the specification"],
