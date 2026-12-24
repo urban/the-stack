@@ -64,7 +64,9 @@ block stops publication and identifies the article.
 #### Deliberate exceptions
 
 - **Static delivery.** Native links and navigation work without JavaScript. Development
-  mounts Effect UI with DevTools. Published docs load only the [clipboard module](src/components/copy-markdown.js).
+  mounts Effect UI with DevTools. A [Chromium check](src/serving.test.ts) follows the copy
+  Command in the inspector and checks each Model change with a disposable clipboard.
+  Published docs load only the [clipboard module](src/components/copy-markdown.js).
   Both hosts share transitions, command eligibility, messages and transport. The browser
   checks the response directly to avoid shipping a schema library for one button.
   Revisit this choice if the site gains another client interaction.

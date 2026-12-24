@@ -4,6 +4,10 @@ This repository builds a static documentation site and distributes three standal
 skills. Use the root pnpm package for development. The application layouts described in the
 guide are examples for readers. Keep the site build and skills independent of sibling checkouts.
 
+For changes to the site's copy interaction, inspect Messages, Model changes and Commands
+in development with Effect UI DevTools. Verify the published clipboard behavior separately.
+The static site has no backend operations and needs no Maple installation.
+
 Apply the [editorial test](STRATEGY.md#editorial-test) to changes in the guide, agent
 overview and skills. Use the [paired prompts](evals/stack-setup/README.md#evaluate-design-decisions)
 to check whether a recommendation follows the requirement.

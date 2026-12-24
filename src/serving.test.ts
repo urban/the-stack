@@ -6,6 +6,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
 import { createServer, preview } from "vite";
 import { expect, test } from "vitest";
 
@@ -68,6 +69,44 @@ test("development serves documentation redirects, explicit 404s, and the direct 
     ]);
   });
 });
+
+test("Effect UI DevTools connects a copy request to the resulting Model changes", async () => {
+  await withDevelopment(async (origin) => {
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      page.setDefaultTimeout(10_000);
+      // Observe the real Command without touching the system clipboard.
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} } });
+      });
+      await page.goto(new URL("/docs/introduction", origin).href);
+      const inspector = page.frameLocator("iframe[data-effect-ui-devtools]");
+      const open = inspector.getByRole("button", { name: "Open the Effect UI inspector" });
+      await open.waitFor();
+      await page.getByRole("button", { name: "Copy as Markdown" }).click();
+      await page.getByText("Markdown copied to clipboard.", { exact: true }).waitFor();
+      await open.click();
+      await inspector.getByRole("button", { name: /^#\d+ docs\/CopyArticle ended$/ }).click();
+      const chain = await inspector.getByRole("list", { name: "Causal chain" }).innerText();
+      expect(chain).toMatch(/Pressed[\s\S]*Issued docs\/CopyArticle[\s\S]*Result Finished/);
+
+      const model = inspector.getByRole("tabpanel", { name: /^Model/ });
+      for (const [message, before, after] of [
+        ["Pressed", "idle", "copying"],
+        ["Finished", "copying", "copied"],
+      ]) {
+        await inspector
+          .getByRole("button", { name: new RegExp(String.raw`^#\d+ Update ` + message + "$") })
+          .click();
+        expect(await model.getByRole("deletion").innerText()).toContain(before);
+        expect(await model.getByRole("insertion").innerText()).toContain(after);
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}, 30_000);
 
 test("development document requests respect the public boundary and preserve Vite assets", async () => {
   await withDevelopment(async (origin) => {
