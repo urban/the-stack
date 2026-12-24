@@ -13,12 +13,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Include the pull request merge commit's base parent.
+          fetch-depth: 2
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Preserve published standards
+        if: github.event_name == 'pull_request'
+        run: node src/record-standards.ts --check-base "$STANDARDS_BASE"
+        env:
+          STANDARDS_BASE: ${{ github.event.pull_request.base.sha }}
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check
       # The same writing pipeline runs in CI. Fail if its automatic fixes were
