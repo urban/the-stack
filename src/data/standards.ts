@@ -4,6 +4,7 @@ import { Schema } from "effect";
 const RevisionId = Schema.String.check(Schema.isPattern(/^[a-f0-9]{16}$/)).pipe(
   Schema.brand("RevisionId"),
 );
+export type RevisionId = typeof RevisionId.Type;
 const ContentDigest = Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)).pipe(
   Schema.brand("ContentDigest"),
 );
@@ -53,6 +54,9 @@ export const standardsHistory = (stored: unknown, sources: Record<string, string
 
   const changes: Record<string, string> = {};
   for (const path of Object.keys(sources).sort()) {
+    if (!sources[path].isWellFormed()) {
+      throw new Error(`Invalid Unicode in standards source: ${path}`);
+    }
     const digest = sha(sources[path].replaceAll("\r\n", "\n"));
     if (known.get(path) !== digest) {
       changes[path] = digest;

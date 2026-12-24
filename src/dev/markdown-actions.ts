@@ -1,7 +1,8 @@
 import { DevTools } from "@effect/ui-devtools";
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { BrowserHost } from "effect/ui/html";
-import { browserCopyTransport } from "../components/copy-markdown";
+import { MarkdownHref } from "../data/routes";
+import { browserCopyTransport, pageMarkdownDigest } from "../components/copy-markdown";
 import { ClipboardTransport, CopyArticle, MarkdownActions } from "../components/MarkdownActions";
 
 const fallback = document.querySelector("[data-markdown-actions]");
@@ -9,10 +10,11 @@ const href = fallback
   ?.querySelector("button[data-copy-markdown]")
   ?.getAttribute("data-copy-markdown");
 
-if (fallback && href) {
+const digest = pageMarkdownDigest();
+if (fallback && Schema.is(MarkdownHref)(href) && digest) {
   const container = document.createElement("div");
   const commands = CopyArticle.layer.pipe(
-    Layer.provide(Layer.succeed(ClipboardTransport, browserCopyTransport)),
+    Layer.provide(Layer.succeed(ClipboardTransport, browserCopyTransport(digest))),
   );
 
   BrowserHost.mount(

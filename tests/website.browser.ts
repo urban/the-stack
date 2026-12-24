@@ -83,7 +83,7 @@ for (const route of selected) {
 
 test("homepage, documentation, and technology links navigate correctly", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Values and principles", exact: true }).click();
+  await page.getByRole("link", { name: "Design principles", exact: true }).click();
   await expect(page).toHaveURL("/docs/concepts/values-and-principles");
   await page.getByRole("link", { name: "The Stack home" }).click();
   await page.getByRole("link", { name: "Read the guide", exact: true }).click();
@@ -150,78 +150,181 @@ for (const route of ["/", "/docs/introduction"]) {
   });
 }
 
-test("the homepage leads from the hero to the agent prompt, principles, and concepts", async ({
+test("the homepage leads from core concepts to skills and project instructions", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const hero = page.getByRole("region", { name: "Build apps that are easy to change." });
-  const prompt = page.getByRole("region", { name: "Ask your agent" });
-  const principles = page.getByRole("region", { name: "How it works" });
   const concepts = page.getByRole("navigation", { name: "Core concepts" });
+  const workflow = page.getByRole("region", { name: "How it works" });
+  const prompt = workflow.getByRole("region", { name: "Ask your agent" });
+  const toolkit = page.getByRole("region", { name: "Make it part of your toolkit" });
+  const layout = await bounds(page.locator("main > div"));
   const heroBox = await bounds(hero);
-  const promptBox = await bounds(prompt);
-  const principlesBox = await bounds(principles);
   const conceptsBox = await bounds(concepts);
-  expect(promptBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
-  expect(principlesBox.y).toBeGreaterThanOrEqual(promptBox.y + promptBox.height);
-  expect(conceptsBox.y).toBeGreaterThanOrEqual(principlesBox.y + principlesBox.height);
-  for (const box of [promptBox, principlesBox, conceptsBox]) {
+  const workflowBox = await bounds(workflow);
+  const promptBox = await bounds(prompt);
+  const toolkitBox = await bounds(toolkit);
+  expect(conceptsBox.y).toBeGreaterThanOrEqual(heroBox.y + heroBox.height);
+  expect(workflowBox.y).toBeGreaterThanOrEqual(conceptsBox.y + conceptsBox.height);
+  expect(promptBox.y).toBeGreaterThan(workflowBox.y);
+  expect(toolkitBox.y).toBeGreaterThanOrEqual(workflowBox.y + workflowBox.height);
+  expect(heroBox.width).toBeCloseTo(layout.width * (viewportWidth(page) >= 900 ? 0.6 : 1), 0);
+  for (const box of [conceptsBox, workflowBox, promptBox, toolkitBox]) {
     expect(box.x).toBeCloseTo(heroBox.x, 0);
-    expect(box.width).toBeCloseTo(promptBox.width, 0);
+    expect(box.width).toBeCloseTo(layout.width, 0);
   }
 
-  const headings = principles.getByRole("heading", { level: 3 });
+  const skills = workflow.locator("div > h3 + p");
+  await expect(skills.getByRole("link")).toHaveText(["stack-setup", "stack-adopt", "stack-update"]);
+  const headings = workflow
+    .getByRole("heading", { level: 3 })
+    .filter({ hasNotText: "Ask your agent" });
   await expect(headings).toHaveText([
-    "Define the promise.",
-    "Identify the owner.",
-    "Choose the simplest design.",
-    "Verify the result.",
+    "Start a new app",
+    "Adopt incrementally",
+    "Keep a project current",
   ]);
-  const links = concepts.getByRole("link");
-  await expect(links).toHaveCount(4);
-  const width = viewportWidth(page);
-  const columns = width >= 1120 ? 4 : width >= 600 ? 2 : 1;
-  expect(await headings.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
-  expect(await principles.locator("p").evaluateAll(gridSize)).toEqual({
-    columns,
-    rows: 4 / columns,
-  });
-  expect(await links.evaluateAll(gridSize)).toEqual({ columns, rows: 4 / columns });
+  expect((await bounds(headings.first())).y).toBeGreaterThan(promptBox.y + promptBox.height);
+  const columns = viewportWidth(page) > 800 ? 3 : 1;
+  for (const row of [headings, skills, concepts.getByRole("link"), concepts.locator("h3 + p")]) {
+    await expect(row).toHaveCount(3);
+    expect(await row.evaluateAll(gridSize)).toEqual({ columns, rows: 3 / columns });
+  }
+  await hero.getByRole("link", { name: "Explore with your agent" }).click();
+  await expect(page).toHaveURL("/#how-it-works");
+  await expect(workflow.getByRole("heading", { name: "How it works" })).toBeInViewport();
 });
 
-test("the homepage agent prompt selects as a whole and links to the published guide", async ({
+test("Read the guide fills on hover and keyboard focus without underlining", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Read the guide", exact: true });
+  const ink = await link.evaluate((el) => getComputedStyle(el).color);
+  await expect(link).not.toHaveCSS("background-color", ink);
+  await link.hover();
+  await expect(link).toHaveCSS("background-color", ink);
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await page.mouse.move(0, 0);
+  await page.getByRole("link", { name: "Explore with your agent" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS("background-color", ink);
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+});
+
+test("each homepage Copy button writes just its prompt and reports success", async ({
   page,
+  context,
 }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  for (const [name, label] of [
+    ["Ask your agent", "Copy agent prompt"],
+    ["Make it part of your toolkit", "Copy project instructions"],
+  ]) {
+    const region = page.getByRole("region", { name });
+    const text = region.locator("code").filter({ hasText: "https://" });
+    const button = region.getByRole("button", { name: label, exact: true });
+    await expect(button).toHaveText("Copy");
+    if (name === "Ask your agent") {
+      await button.click();
+    } else {
+      await button.press("Enter");
+    }
+    await expect(region.getByRole("status")).toHaveText("Copied to clipboard.");
+    await expect(button).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await text.textContent(),
+    );
+  }
+  await expect(page.getByRole("button")).toHaveText(["Copy", "Copy"]);
+  await expect(page.getByRole("status")).toHaveText(["", ""]);
+});
+
+test("a denied prompt copy selects the text for manual copying and allows retry", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard, "writeText", {
+      configurable: true,
+      value: () => {
+        Reflect.deleteProperty(navigator.clipboard, "writeText");
+        return Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+      },
+    });
+  });
   await page.goto("/");
   const prompt = page.getByRole("region", { name: "Ask your agent" });
-  const guide = "https://the-stack.urbanfaubion.com/llms.txt";
-  await expect(prompt.getByRole("link", { name: guide })).toHaveAttribute("href", guide);
-  const text = prompt.locator("code");
-  await text.click({ position: { x: 5, y: 10 } });
+  const copy = prompt.getByRole("button");
+  await copy.click();
+  await expect(copy).toHaveText("Copy");
+  await expect(prompt.getByRole("status")).toContainText("Couldn’t copy automatically.");
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
-    await text.textContent(),
+    await prompt.locator("code").textContent(),
+  );
+  await copy.click();
+  await expect(prompt.getByRole("status")).toHaveText("Copied to clipboard.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await prompt.locator("code").textContent(),
   );
 });
 
-test("core concepts link directly to their documentation", async ({ page }) => {
+test("homepage prompts select as a whole and link to the guide without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await expect(page.getByRole("button")).toHaveCount(0);
+    const guide = "https://the-stack.urbanfaubion.com/llms.txt";
+    for (const name of ["Ask your agent", "Make it part of your toolkit"]) {
+      const region = page.getByRole("region", { name });
+      await expect(region.getByRole("link", { name: guide })).toHaveAttribute("href", guide);
+      const text = region.locator("code").filter({ hasText: guide });
+      await text.click({ position: { x: 5, y: 10 } });
+      expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+        await text.textContent(),
+      );
+    }
+    await page.getByRole("link", { name: "Read the guide", exact: true }).click();
+    await expect(page).toHaveURL("/docs/introduction");
+  } finally {
+    await context.close();
+  }
+});
+
+test("concepts and skills link directly to their documentation", async ({ page }) => {
   await page.goto("/");
   const concepts = page.getByRole("navigation", { name: "Core concepts" });
-  for (const [title, slug] of [
-    ["Application composition", "application-composition"],
-    ["Local and distributed work", "local-and-distributed"],
-    ["Effect UI integration", "effect-ui-integration"],
-    ["Checks and feedback", "automated-checks"],
+  for (const [title, path] of [
+    ["Design principles", "concepts/values-and-principles"],
+    ["Technology choices", "references/technologies"],
+    ["Tight feedback loops", "concepts/automated-checks"],
   ]) {
-    const link = concepts.getByRole("link").filter({
-      has: page.getByRole("heading", { name: title, exact: true }),
-    });
-    await expect(link).toHaveAccessibleName(
-      `${title} ${await link.locator("p").innerText()} Learn more`,
+    const heading = concepts.getByRole("heading", { name: title, exact: true });
+    await expect(heading.getByRole("link", { name: title, exact: true })).toHaveAttribute(
+      "href",
+      `/docs/${path}`,
     );
-    await expect(link).toHaveAttribute("href", `/docs/concepts/${slug}`);
   }
-  await concepts.getByRole("link", { name: "Local and distributed work" }).click();
+  const workflow = page.getByRole("region", { name: "How it works" });
+  for (const [title, anchor] of [
+    ["load a skill", "load-a-skill"],
+    ["stack-setup", "set-up-a-new-project"],
+    ["stack-adopt", "adopt-the-stack"],
+    ["stack-update", "update-a-stack-project"],
+  ]) {
+    await expect(workflow.getByRole("link", { name: title, exact: true })).toHaveAttribute(
+      "href",
+      `/docs/skills#${anchor}`,
+    );
+  }
+  await page.getByRole("link", { name: "Read the guide", exact: true }).click();
+  await page.getByRole("article").getByRole("link", { name: "what must survive" }).click();
   await expect(page).toHaveURL("/docs/concepts/local-and-distributed");
   await page
     .getByRole("article")

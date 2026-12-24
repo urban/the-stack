@@ -4,8 +4,9 @@ import { Component } from "effect/ui";
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing";
 import { Story, TestHost } from "effect/ui/testing";
 import { ClipboardTransport, CopyArticle, CopyMessage, MarkdownActions } from "./MarkdownActions";
+import { MarkdownHref } from "../data/routes";
 
-const href = "/docs/introduction.md";
+const href = MarkdownHref.make("/docs/introduction.md");
 const props = { href, clipboardAvailable: true };
 const copy = HtmlLocator.role("button", { name: "Copy as Markdown" });
 const status = HtmlLocator.role("status");

@@ -55,11 +55,14 @@ export default defineConfig({
     "vitest/expect-expect": [
       "error",
       {
-        additionalTestBlockFunctions: ["it.effect"],
+        additionalTestBlockFunctions: ["it.effect", "it.prop"],
         assertFunctionNames: ["expect", "expectTypeOf", "assert", "scene.expect", "play.expect"],
       },
     ],
-    "vitest/no-standalone-expect": ["error", { additionalTestBlockFunctions: ["it.effect"] }],
+    "vitest/no-standalone-expect": [
+      "error",
+      { additionalTestBlockFunctions: ["it.effect", "it.prop"] },
+    ],
     "typescript/no-unsafe-assignment": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-call": "error",

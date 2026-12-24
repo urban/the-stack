@@ -1,41 +1,81 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { Schema } from "effect";
+import { Data, Effect, Schema } from "effect";
+import { publicationRoutes } from "./data/routes.ts";
+import { sourceText } from "./data/source-text.ts";
 import { standardsHistory } from "./data/standards.ts";
 
-// Run after Lefthook stages automatic fixes. Read the index, never drafts on disk.
-const git = (...args: Array<string>) => execFileSync("git", args, { encoding: "utf8" });
+class StandardsError extends Data.TaggedError("StandardsError")<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+const attempt = <A>(message: string, run: () => A) =>
+  Effect.try({ try: run, catch: (cause) => new StandardsError({ message, cause }) });
 const file = "standards.json";
-const staged = (path: string) => git("show", `:${path}`);
-const source = staged(file);
-if (readFileSync(file, "utf8") !== source) {
-  throw new Error(`Review unstaged changes in ${file}`);
-}
-const readHistory = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Array(Schema.Unknown)));
-const pending = readHistory(source);
-if (git("ls-tree", "--name-only", "HEAD", "--", file).trim()) {
-  const committed = readHistory(git("show", `HEAD:${file}`));
-  if (!isDeepStrictEqual(pending.slice(0, committed.length), committed)) {
-    throw new Error("Preserve the existing standards.json history and rerun pnpm standards:sync");
+const git = (...args: Array<string>) =>
+  attempt(`Could not run git ${args[0]} for standards`, () =>
+    sourceText(execFileSync("git", args), `git ${args.join(" ")}`),
+  );
+const historyJson = Schema.fromJsonString(Schema.Array(Schema.Unknown), { space: 2 });
+const decode = Schema.decodeUnknownEffect(historyJson);
+
+const preserve = Effect.fn("standards.preserve")(function* (
+  base: string,
+  next: ReadonlyArray<unknown>,
+) {
+  const previous = yield* decode(yield* git("show", `${base}:${file}`));
+  if (!isDeepStrictEqual(next.slice(0, previous.length), previous)) {
+    return yield* new StandardsError({
+      message: "Preserve the existing standards.json history and rerun pnpm standards:sync",
+    });
   }
-}
-const inputs = git("ls-files", "-z", "src/content/docs", "src/content/technologies")
-  .split("\0")
-  .filter((name) => name.endsWith(".md"));
-const topics = Object.fromEntries(
-  inputs.map((path) => [
-    path
-      .replace(/^src\/content\/technologies\//, "/docs/references/technologies/")
-      .replace(/^src\/content\//, "/")
-      .slice(0, -3),
-    staged(path),
-  ]),
-);
-topics["/llms.txt"] = staged("src/pages/llms.txt.ts");
-const history = standardsHistory(pending, topics);
-const output = JSON.stringify(history, undefined, 2) + "\n";
-if (source !== output) {
-  writeFileSync(file, output);
-  git("add", "--", file);
-}
+});
+
+// Lefthook runs after staging repairs. Only the index supplies the content to record.
+const sync = Effect.fn("standards.sync")(function* () {
+  const source = yield* git("show", `:${file}`);
+  const local = yield* attempt("Could not read standards.json", () =>
+    sourceText(readFileSync(file), file),
+  );
+  if (local !== source) {
+    return yield* new StandardsError({ message: `Review unstaged changes in ${file}` });
+  }
+  const pending = yield* decode(source);
+  if ((yield* git("ls-tree", "--name-only", "HEAD", "--", file)).trim()) {
+    yield* preserve("HEAD", pending);
+  }
+  const inputs = yield* git("ls-files", "-z", "src/content/docs", "src/content/technologies");
+  const topics: Record<string, string> = {};
+  const paths = inputs.split("\0").filter((name) => name.endsWith(".md"));
+  for (const { path, href } of yield* publicationRoutes(paths)) {
+    topics[href] = yield* git("show", `:${path}`);
+  }
+  topics["/llms.txt"] = yield* git("show", ":src/pages/llms.txt.ts");
+  const history = yield* attempt("Cannot record invalid standards", () =>
+    standardsHistory(pending, topics),
+  );
+  const output = (yield* Schema.encodeEffect(historyJson)(history)) + "\n";
+  if (source !== output) {
+    yield* attempt("Could not write standards.json", () => writeFileSync(file, output));
+    yield* git("add", "--", file);
+  }
+});
+
+const main = Effect.fn("standards")(function* (args: Array<string>) {
+  if (args.length === 0) {
+    return yield* sync();
+  }
+  const [mode, base] = args;
+  if (args.length !== 2 || mode !== "--check-base" || !/^[a-f0-9]{40}$/.test(base)) {
+    return yield* new StandardsError({
+      message: "Expected --check-base and a full Git commit SHA",
+    });
+  }
+  // CI checks the proposed merge against its exact base without writing to the index.
+  const proposed = yield* decode(yield* git("show", `HEAD:${file}`));
+  yield* preserve(base, proposed);
+});
+
+Effect.runSync(main(process.argv.slice(2)));

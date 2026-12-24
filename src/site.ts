@@ -1,16 +1,17 @@
+import { createHash } from "node:crypto";
 import history from "../standards.json";
 import license from "../LICENSE?raw";
 import { standardsHistory, standardsMarkdown } from "./data/standards";
 import { Data, Effect } from "effect";
-import { Home, homeTitle } from "./components/Home";
+import { Home, homeDescription, homeTitle } from "./components/Home";
 import { prepareMarkdownArticle } from "./components/MarkdownArticle";
 import { technologyCatalogBlocks } from "./components/TechnologyCatalog";
 import { prepareTechnologyReference } from "./components/TechnologyReference";
-import { docs, documentationHref, technologies } from "./data/content";
+import { docs, technologies } from "./data/content";
 import { documentationMarkdown } from "./data/markdown";
 import { navigation } from "./data/navigation";
 import { documentationRedirects } from "./data/redirects";
-import { technologyCatalogHref, technologyCatalogId, technologyHref } from "./data/technologies";
+import { markdownHref, technologyCatalogHref, technologyCatalogId } from "./data/routes";
 import { renderDocs } from "./layouts/Docs";
 import { renderPage } from "./layouts/Page";
 import { agentOverview } from "./pages/llms.txt";
@@ -26,8 +27,7 @@ const sources = import.meta.glob<string>(["./pages/llms.txt.ts", "./components/c
 const landing = renderPage(
   {
     title: homeTitle,
-    description:
-      "A guide to designing local-first and distributed applications with TypeScript and Effect. Decide where work belongs and how to verify it.",
+    description: homeDescription,
     landing: true,
   },
   Home,
@@ -35,28 +35,27 @@ const landing = renderPage(
 
 const changelog = "/docs/references/changelog";
 const standards = standardsHistory(history, {
-  ...Object.fromEntries(docs.map(({ id, source }) => [documentationHref(id), source])),
-  ...Object.fromEntries(technologies.map(({ id, source }) => [technologyHref(id), source])),
+  ...Object.fromEntries([...docs, ...technologies].map(({ href, source }) => [href, source])),
   "/llms.txt": sources["./pages/llms.txt.ts"],
 });
 export const pendingStandards = standards.length !== history.length;
 
 const articles = [
-  ...docs.map(({ id, data, body }) => ({
-    href: documentationHref(id),
+  ...docs.map(({ id, href, data, body }) => ({
+    href,
     title: data.title,
     description: data.description,
     section: data.section,
     prepare: () =>
       prepareMarkdownArticle(
-        documentationHref(id) === changelog ? `${body}\n\n${changes}` : body,
+        href === changelog ? `${body}\n\n${changes}` : body,
         id,
-        id === technologyCatalogId ? technologyCatalogBlocks(technologies) : undefined,
+        id === technologyCatalogId ? () => technologyCatalogBlocks(technologies) : undefined,
       ),
     parent: undefined,
   })),
   ...technologies.map((entry) => ({
-    href: technologyHref(entry.id),
+    href: entry.href,
     title: entry.data.name,
     description: entry.data.role,
     section: "Technology references",
@@ -65,7 +64,7 @@ const articles = [
   })),
 ];
 
-const titles = new Map(articles.map(({ href, title }) => [href, title]));
+const titles = new Map<string, string>(articles.map(({ href, title }) => [href, title]));
 titles.set("/llms.txt", "Agents guide");
 const changes = standardsMarkdown(standards, titles);
 
@@ -103,7 +102,7 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
     const routes = new Map<string, Effect.Effect<string, ArticleError | AggregateError>>();
     routes.set(
       "index.html",
-      Effect.map(landing, (page) => renderDocument(page, styles)),
+      Effect.map(landing, (page) => renderDocument(page, styles, clipboardPath)),
     );
     routes.set(
       "404.html",
@@ -115,29 +114,29 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
         '<!doctype html><title>Redirecting to: /docs/introduction</title><meta http-equiv="refresh" content="0;url=/docs/introduction"><meta name="robots" content="noindex"><link rel="canonical" href="/docs/introduction"><body>\t<a href="/docs/introduction">Redirecting from <code>/docs.html</code> to <code>/docs/introduction</code></a></body>',
       ),
     );
+    const revision = yield* Effect.fromNullishOr(standards.at(-1));
     routes.set(
       "llms.txt",
-      Effect.sync(() => agentOverview(articles, standards.at(-1)?.id)),
+      Effect.sync(() => agentOverview(articles, revision.id)),
     );
     routes.set("license.txt", Effect.succeed(license));
     routes.set(
       clipboardPath.slice(1),
-      Effect.succeed(`${sources["./components/copy-markdown.js"]}\nenhanceMarkdownCopy();\n`),
+      Effect.succeed(
+        `${sources["./components/copy-markdown.js"]}\nenhanceMarkdownCopy();\nenhancePromptCopy();\n`,
+      ),
     );
 
     for (const { href, title, description, parent, prepare } of articles) {
       const file = href.slice(1);
       const failed = (cause: unknown) => new ArticleError({ href, cause });
       const page = yield* Effect.cached(
-        Effect.tryPromise({ try: prepare, catch: failed }).pipe(
+        prepare().pipe(
           Effect.flatMap(({ article, headings }) =>
             renderDocs({ title, description, path: href, parent, headings }, navigation, article),
           ),
+          Effect.mapError(failed),
         ),
-      );
-      routes.set(
-        `${file}.html`,
-        Effect.map(page, (result) => renderDocument(result, styles, markdownActions)),
       );
       const markdown = yield* Effect.cached(
         Effect.flatMap(page, ({ html }) =>
@@ -147,7 +146,18 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
           }),
         ),
       );
-      routes.set(`${file}.md`, markdown);
+      routes.set(
+        `${file}.html`,
+        Effect.gen(function* () {
+          const { head, html } = yield* page;
+          const digest = createHash("sha256")
+            .update(yield* markdown)
+            .digest("hex");
+          const identity = `<meta name="markdown-sha256" content="${digest}">`;
+          return renderDocument({ head: head + identity, html }, styles, markdownActions);
+        }),
+      );
+      routes.set(markdownHref(href).slice(1), markdown);
     }
 
     for (const [previous, destination] of Object.entries(documentationRedirects)) {

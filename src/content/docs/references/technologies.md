@@ -17,6 +17,8 @@ The Markdown files own this catalog. In a local copy, set `catalog.order` in `sr
 
 Restore the order and rebuild. [Effect UI renders each article once](https://github.com/urban/the-stack/blob/main/src/site.ts) for both HTML and Markdown. Disable JavaScript and follow **View as Markdown**. The link still works because only **Copy as Markdown** needs a script.
 
+The development server mounts the copy button with Effect UI. The published page uses the same copy rules in a small browser script. See [the site's implementation choices](https://github.com/urban/the-stack/blob/main/README.md#how-this-site-applies-the-stack) for the limits, tests and exceptions.
+
 ## Implementation and compatibility
 
 [The Stack Mono](https://github.com/urban/the-stack-mono) demonstrates [one combination](/docs/concepts/local-first-application). Follow the [version selection rules](/docs/references/technologies/pnpm#select-the-newest-eligible-releases) for your project. Check module stability separately from package versions. Effect UI and some SQL and testing APIs can change even in stable releases.

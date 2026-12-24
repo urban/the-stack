@@ -6,14 +6,16 @@ import { initialCopyState } from "../components/copy-markdown";
 import { markdownActionsView } from "../components/MarkdownActions";
 import contentStyles from "../components/DocsContent.module.css";
 import noteStyles from "../components/Note.module.css";
+import { markdownHref } from "../data/routes";
+import type { ArticleHref } from "../data/routes";
 import type { Navigation } from "../data/navigation";
 import { renderPage } from "./Page";
 import type { PageContent, PageMetadata } from "./Page";
 import styles from "./Docs.module.css";
 
 export interface DocsPage extends Pick<PageMetadata, "title" | "description"> {
-  readonly path: string;
-  readonly parent?: string;
+  readonly path: ArticleHref;
+  readonly parent?: ArticleHref;
   readonly headings: ReadonlyArray<ArticleHeading>;
 }
 
@@ -82,7 +84,7 @@ export const renderDocs = (
               h.p.class(styles["doc-summary"]).children(description),
               markdownActionsView(
                 h,
-                { href: `${currentPath}.md`, clipboardAvailable: false },
+                { href: markdownHref(currentPath), clipboardAvailable: false },
                 initialCopyState,
               ),
             ),

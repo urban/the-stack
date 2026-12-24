@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
+import { Effect } from "effect";
+import { TechnologySlug, technologyHref } from "../src/data/routes";
+import { maxMarkdownBytes } from "../src/components/copy-markdown";
 import { readContent } from "../src/data/content";
-import { decodeTechnology, technologyHref } from "../src/data/technologies";
+import { decodeTechnology } from "../src/data/technologies";
 import { documentationRedirects } from "../src/data/redirects";
 import { files, fileForPath, htmlPages, pages, read } from "./site";
 
@@ -11,7 +15,10 @@ const technologies = readdirSync(technologyDirectory)
   .filter((name) => name.endsWith(".md"))
   .map((name) => {
     const source = readFileSync(new URL(name, technologyDirectory), "utf8");
-    return { slug: name.slice(0, -3), ...readContent(name, source, decodeTechnology).data };
+    return {
+      slug: TechnologySlug.make(name.slice(0, -3)),
+      ...Effect.runSync(readContent(name, source, decodeTechnology)).data,
+    };
   });
 
 describe("public static site", () => {
@@ -29,7 +36,7 @@ describe("public static site", () => {
     }
   });
 
-  test("publishes only the Markdown clipboard JavaScript asset", () => {
+  test("publishes only the shared clipboard JavaScript asset", () => {
     expect(files.filter((path) => /\.[cm]?js(?:\.map)?$/.test(path))).toEqual([
       "scripts/copy-markdown.js",
     ]);
@@ -63,10 +70,13 @@ describe("public static site", () => {
           text: $(node).text(),
         }));
       expect(scripts).toEqual(
-        path.startsWith("docs/")
+        path === "index.html" || path.startsWith("docs/")
           ? [{ src: "/scripts/copy-markdown.js", type: "module", text: "" }]
           : [],
       );
+      const prompts = $("button[data-copy-prompt]");
+      expect(prompts).toHaveLength(path === "index.html" ? 2 : 0);
+      expect(prompts.filter("[hidden]")).toHaveLength(prompts.length);
       const attributes = $("*")
         .toArray()
         .flatMap((node) => ("attribs" in node ? Object.keys(node.attribs) : []));
@@ -275,7 +285,10 @@ describe("public static site", () => {
 
   test("readers and agents can reach the public Notes implementation", () => {
     const mono = "https://github.com/urban/the-stack-mono";
-    expect(load(read("index.html"))(`main a[href="${mono}"]`).text()).toBe("The Stack Mono");
+    const home = load(read("index.html"));
+    expect(home('main a[href="/docs/introduction"]').text()).toContain("Read the guide");
+    const intro = load(read("docs/introduction.html"));
+    expect(intro(`article a[href="${mono}"]`).text()).toBe("The Stack Mono");
     expect(read("llms.txt")).toContain(`[The Stack Mono](${mono})`);
     for (const page of [
       "introduction",
@@ -383,6 +396,11 @@ describe("public static site", () => {
       const markdownPath = `${route}.md`;
       expect(overview.split(`](${markdownPath})`), route).toHaveLength(2);
       const markdown = read(markdownPath.slice(1));
+      expect($('meta[name="markdown-sha256"]').attr("content"), route).toBe(
+        createHash("sha256").update(markdown).digest("hex"),
+      );
+      expect(Buffer.byteLength(markdown), route).toBeLessThanOrEqual(maxMarkdownBytes);
+      expect(markdown, route).toMatch(/^# [^\s]/);
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
       expect(markdown).not.toMatch(
         /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,
