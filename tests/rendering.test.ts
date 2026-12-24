@@ -31,6 +31,15 @@ it.effect("Markdown failures report the article and failed stage", () =>
   Effect.gen(function* () {
     const missing = yield* Effect.flip(prepareMarkdownArticle(undefined, "/missing"));
     expect(missing).toMatchObject({ _tag: "MarkdownError", path: "/missing", stage: "source" });
+    const malformed = yield* Effect.flip(
+      prepareMarkdownArticle("An article\n\n<br>", "/malformed"),
+    );
+    expect(malformed).toMatchObject({
+      _tag: "MarkdownError",
+      path: "/malformed",
+      stage: "parse",
+      cause: { _tag: "ParseError", line: 3 },
+    });
     const cause = new Error("unavailable grammar");
     using tokenize = vi.spyOn(shiki, "codeToTokens").mockRejectedValueOnce(cause);
     const article = prepareMarkdownArticle("```ts\nconst x = 1;\n```", "/example");

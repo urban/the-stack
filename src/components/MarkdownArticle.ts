@@ -69,16 +69,18 @@ export const prepareMarkdownArticle = Effect.fn("prepareMarkdownArticle")(functi
   if (source === undefined) {
     return yield* new MarkdownError({ path, stage: "source" });
   }
-  const { document, additionalBlocks } = yield* Effect.try({
+  const parseError = (cause: unknown) => new MarkdownError({ path, stage: "parse", cause });
+  const { parsed, additionalBlocks } = yield* Effect.try({
     try: () => {
       const additionalBlocks = extraBlocks?.();
-      const document = MarkdownParser.parseMarkdown(source, {
+      const parsed = MarkdownParser.parseMarkdown(source, {
         islands: { ...articleBlocks.definitions, ...additionalBlocks?.definitions },
       });
-      return { document, additionalBlocks };
+      return { parsed, additionalBlocks };
     },
-    catch: (cause) => new MarkdownError({ path, stage: "parse", cause }),
+    catch: parseError,
   });
+  const document = yield* Effect.fromResult(parsed).pipe(Effect.mapError(parseError));
 
   const slugger = new GitHubSlugger();
   const headings = new Map<Markdown.Heading, ArticleHeading>();

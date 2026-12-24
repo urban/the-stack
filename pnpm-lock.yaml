@@ -196,11 +196,11 @@ catalogs:
       specifier: 0.74.2
       version: 0.74.2
     '@effect/ui-devtools':
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     '@effect/vitest':
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     '@playwright/test':
       specifier: 1.65.1
       version: 1.65.1
@@ -217,8 +217,8 @@ catalogs:
       specifier: 1.2.0
       version: 1.2.0
     effect:
-      specifier: 4.2.1
-      version: 4.2.1
+      specifier: 4.2.2
+      version: 4.2.2
     github-slugger:
       specifier: 2.0.0
       version: 2.0.0
@@ -265,7 +265,7 @@ importers:
     dependencies:
       effect:
         specifier: 'catalog:'
-        version: 4.2.1
+        version: 4.2.2
       github-slugger:
         specifier: 'catalog:'
         version: 2.0.0
@@ -290,10 +290,10 @@ importers:
         version: 0.74.2
       '@effect/ui-devtools':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)
+        version: 4.2.2(effect@4.2.2)
       '@effect/vitest':
         specifier: 'catalog:'
-        version: 4.2.1(effect@4.2.1)(vitest@5.1.0)
+        version: 4.2.2(effect@4.2.2)(vitest@5.1.0)
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -474,20 +474,20 @@ packages:
     resolution: {integrity: sha512-ywb00ksyRWXlWKF0TxCuhZ1eHBGB39eZ+PuJLM7jkORWaWsz5wifo8mtDnMOaURs4i7NtmI++vCe6WOpicUb9w==}
     hasBin: true
 
-  '@effect/ui-devtools@4.2.1':
-    resolution: {integrity: sha512-xiVobha7xTKz8WDRn3BK6tNOBsJynsbGFlo1VCbhpxxQ1vLa6ToBoWELySnMHvlNji1k6KRfg0BZkCJ/v0WuYA==}
+  '@effect/ui-devtools@4.2.2':
+    resolution: {integrity: sha512-HduWQ/q8k29Sp44oo6lyrWt8DlN1Q3VQ4C4hFTo2JIqI1q9x50hJjJeLwltQqHXPmpfq/1VeBwxZbKkz4iL/FA==}
     hasBin: true
     peerDependencies:
-      '@effect/platform-node': ^4.2.1
-      effect: ^4.2.1
+      '@effect/platform-node': ^4.2.2
+      effect: ^4.2.2
     peerDependenciesMeta:
       '@effect/platform-node':
         optional: true
 
-  '@effect/vitest@4.2.1':
-    resolution: {integrity: sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg==}
+  '@effect/vitest@4.2.2':
+    resolution: {integrity: sha512-AGtOutaOrjsVsRKEcx+1cn8Q+uySJNGrXS30QlHWEs0RpphJ7oWw6Z8KC0oB2frQk/Te0zwwSBBcr307nvYpzw==}
     peerDependencies:
-      effect: ^4.2.1
+      effect: ^4.2.2
       vitest: '>=5.0.0 <6.0.0'
 
   '@jridgewell/resolve-uri@3.1.3':
@@ -1236,8 +1236,8 @@ packages:
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
 
-  effect@4.2.1:
-    resolution: {integrity: sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw==}
+  effect@4.2.2:
+    resolution: {integrity: sha512-iYBilUlMJY+NaRfUTB9XmljxG4Dm/q7NDTo6CP5qocYvB91+3XzcFtJnVxKHqU09HZ509TxPtQegXad6Uqnrpg==}
 
   encoding-sniffer@0.2.1:
     resolution: {integrity: sha512-5gvq20T6vfpekVtqrYQsSCFZ1wEg5+wW0/QaZMWkFr6BqD3NfKs0rLCx4rrVlSWJeZb5NBJgVLswK/w2MWU+Gw==}
@@ -1986,13 +1986,13 @@ snapshots:
       '@effect/tsgo-win32-arm64': 0.74.2
       '@effect/tsgo-win32-x64': 0.74.2
 
-  '@effect/ui-devtools@4.2.1(effect@4.2.1)':
+  '@effect/ui-devtools@4.2.2(effect@4.2.2)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
 
-  '@effect/vitest@4.2.1(effect@4.2.1)(vitest@5.1.0)':
+  '@effect/vitest@4.2.2(effect@4.2.2)(vitest@5.1.0)':
     dependencies:
-      effect: 4.2.1
+      effect: 4.2.2
       vitest: 5.1.0(@types/node@26.6.6)(@vitest/browser-playwright@5.1.0)(@vitest/ui@5.1.0)(vite@8.3.7(@types/node@26.6.6)(yaml@2.9.1))
 
   '@jridgewell/resolve-uri@3.1.3': {}
@@ -2496,7 +2496,7 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
 
-  effect@4.2.1: {}
+  effect@4.2.2: {}
 
   encoding-sniffer@0.2.1:
     dependencies:
