@@ -13,6 +13,8 @@ Apply the [editorial test](STRATEGY.md#editorial-test) to changes in the guide, 
 overview and skills. Use the [paired prompts](evals/stack-setup/README.md#evaluate-design-decisions)
 to check whether a recommendation follows the requirement.
 
+When a guarantee changes, [reassess the affected tests](src/content/docs/concepts/automated-checks.md#when-can-a-test-be-retired). Identify which caller-visible failure each surviving check catches.
+
 ## Effect
 
 When writing Effect code, inspect [the local Effect checkout](.agents/context/repos/effect/)

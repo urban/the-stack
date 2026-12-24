@@ -21,6 +21,8 @@ Keep working designs. [The Stack Mono](https://github.com/urban/the-stack-mono) 
 
 ## Check the evidence
 
+When a new guarantee replaces a check, [compare the failures each catches](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#when-can-a-test-be-retired). Identify surviving evidence and follow the last use through fixtures and helpers.
+
 During assessment, flag missing evidence without running services. For an approved migration, add the applicable checks to the project gate and CI. Exercise both paths on disposable data.
 
 - For unfamiliar APIs, consult the [installed Effect guidance, source and tests](https://the-stack.urbanfaubion.com/docs/references/technologies/effect.md#check-the-installed-version). Cite the resolved version, paths and behavior.

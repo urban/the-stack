@@ -13,6 +13,8 @@ Follow the [changelog](https://the-stack.urbanfaubion.com/docs/references/change
 
 Separate specifications from implementations. Audit the specification against [callers and tests](https://the-stack.urbanfaubion.com/docs/concepts/application-composition.md). Compare permissions, data, failures and services before and after.
 
+For changed guarantees, [reassess the affected tests](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#when-can-a-test-be-retired). Close new gaps and identify redundant cases only when the remaining checks still catch the relevant mistakes.
+
 - Check [offline work and competing writers](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed.md), older clients and [retry safety after a lost reply](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies.md) even when types match.
 - Review [interaction state](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md) or [approval and recovery](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows.md) when affected.
 

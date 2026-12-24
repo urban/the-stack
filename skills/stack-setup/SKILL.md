@@ -45,6 +45,8 @@ When writing Effect code, inspect `.agents/context/repos/effect/` for idiomatic 
 
 ## Require evidence for the implementation
 
+For each caller-visible failure, [choose the cheapest reliable check](https://the-stack.urbanfaubion.com/docs/concepts/automated-checks.md#when-can-a-test-be-retired). Credit guarantees the design already supplies and test what can still break.
+
 Add the applicable checks to the root `pnpm check` and CI. Record how to run them and what to report in the project's agent instructions. Preserve existing instructions. Exercise the requested action with disposable data.
 
 - For unfamiliar APIs, consult the [installed Effect guidance, source and tests](https://the-stack.urbanfaubion.com/docs/references/technologies/effect.md#check-the-installed-version). Cite the resolved version, paths and behavior.

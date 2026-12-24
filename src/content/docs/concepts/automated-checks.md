@@ -31,6 +31,24 @@ Choose the fastest check that can see the mistake. A simulated client can show t
 | Real browser or provider | Focus, media, transactions, restarts and process exit. |
 | Independent clients      | Conflicts, duplicate delivery and older messages.      |
 
+## When can a test be retired?
+
+Before adding a case or changing a guarantee, ask which caller relies on it, what plausible mistake would break it and where the caller would see the failure. What already catches it? Choose the cheapest reliable check that exposes the difference.
+
+| What the check establishes                                               | What can still fail?                                                                         |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Brands distinguish IDs at typed call sites.                              | Schema can accept malformed external values or decode the wrong field.                       |
+| Types constrain failures and required services.                          | The handler can select the wrong error, recovery path or Layer, or leak a resource.          |
+| Formal verification checks a model within stated bounds and assumptions. | Real operations can diverge. Check that the implementation enforces the modeled steps.       |
+| A property checks a law on generated inputs.                             | The law can accept a broken result. Keep regressions the generator misses or rarely reaches. |
+| TestClock exercises controlled timing.                                   | Real deadlines, cleanup and provider behavior can differ.                                    |
+| Story, Scene and Play exercise UI behavior.                              | Check focus in a browser and delivery or storage at the provider.                            |
+| Traces and DevTools explain a recorded run.                              | Future regressions need a repeatable check.                                                  |
+
+Retire a case when its promise ends or you can name what prevents or detects every consequential failure **after all removals**. Ask what each test catches that the other misses. If unsure, [challenge the surviving check](/docs/references/technologies/vitest#challenge-a-check) or keep the case.
+
+Follow the last use through fixtures, helpers, exports and dependencies. Verify public and dynamically loaded callers before removing code.
+
 ::Anchor{id="verify-the-promises-at-their-owner"}
 
 ## What evidence establishes success?
