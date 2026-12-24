@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { Data, Effect, Schema } from "effect";
 import { publicationRoutes } from "./data/routes.ts";
+import { sourceText } from "./data/source-text.ts";
 import { standardsHistory } from "./data/standards.ts";
 
 class StandardsError extends Data.TaggedError("StandardsError")<{
@@ -15,7 +16,7 @@ const attempt = <A>(message: string, run: () => A) =>
 const file = "standards.json";
 const git = (...args: Array<string>) =>
   attempt(`Could not run git ${args[0]} for standards`, () =>
-    execFileSync("git", args, { encoding: "utf8" }),
+    sourceText(execFileSync("git", args), `git ${args.join(" ")}`),
   );
 const historyJson = Schema.fromJsonString(Schema.Array(Schema.Unknown), { space: 2 });
 const decode = Schema.decodeUnknownEffect(historyJson);
@@ -35,7 +36,9 @@ const preserve = Effect.fn("standards.preserve")(function* (
 // Lefthook runs after staging repairs. Only the index supplies the content to record.
 const sync = Effect.fn("standards.sync")(function* () {
   const source = yield* git("show", `:${file}`);
-  const local = yield* attempt("Could not read standards.json", () => readFileSync(file, "utf8"));
+  const local = yield* attempt("Could not read standards.json", () =>
+    sourceText(readFileSync(file), file),
+  );
   if (local !== source) {
     return yield* new StandardsError({ message: `Review unstaged changes in ${file}` });
   }

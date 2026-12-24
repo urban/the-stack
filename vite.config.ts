@@ -1,12 +1,13 @@
 import { statSync } from "node:fs";
 import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import type { ServerResponse } from "node:http";
-import { extname, join, resolve } from "node:path";
+import { extname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { callbackify } from "node:util";
 import { Schema } from "effect";
-import { defineConfig } from "vite";
+import { defineConfig, normalizePath } from "vite";
 import type { Connect, EnvironmentModuleNode, Plugin } from "vite";
+import { sourceText } from "./src/data/source-text.ts";
 import type { renderDevelopmentFile, renderStaticFiles } from "./src/site.ts";
 
 const siteEntry = "/src/site.ts";
@@ -150,6 +151,29 @@ const devStyles = (entry: EnvironmentModuleNode | undefined) => {
   return styles;
 };
 
+// Vite's default raw loader replaces malformed bytes before Schema sees the source.
+const standardsSources = (): Plugin => ({
+  name: "the-stack-standards-sources",
+  enforce: "pre",
+  async load(id) {
+    if (this.environment.config.consumer !== "server" || id.startsWith("\0")) {
+      return;
+    }
+    const [file, query] = id.split("?");
+    const path = normalizePath(relative(this.environment.config.root, file));
+    const raw =
+      query === "raw" &&
+      (path === "src/pages/llms.txt.ts" ||
+        (path.startsWith("src/content/") && path.endsWith(".md")));
+    if (!raw && path !== "standards.json") {
+      return;
+    }
+    this.addWatchFile(file);
+    const text = sourceText(await readFile(file), path);
+    return raw ? `export default ${JSON.stringify(text)}` : text;
+  },
+});
+
 const staticSite = (): Plugin => ({
   name: "the-stack-static-site",
   generateBundle: {
@@ -254,5 +278,5 @@ export default defineConfig({
     cssCodeSplit: false,
     rolldownOptions: { output: { codeSplitting: false } },
   },
-  plugins: [staticSite()],
+  plugins: [standardsSources(), staticSite()],
 });
