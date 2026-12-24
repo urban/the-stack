@@ -11,6 +11,11 @@ const ArticleHref = Schema.String.check(
   Schema.isPattern(/^\/docs\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/),
 ).pipe(Schema.brand("ArticleHref"));
 export type ArticleHref = typeof ArticleHref.Type;
+export const MarkdownHref = Schema.String.check(
+  Schema.isPattern(/^\/docs\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\.md$/),
+).pipe(Schema.brand("MarkdownHref"));
+export type MarkdownHref = typeof MarkdownHref.Type;
+export const markdownHref = (article: ArticleHref) => MarkdownHref.make(`${article}.md`);
 
 export const documentationHref = (id: typeof DocumentId.Type) => ArticleHref.make(`/docs/${id}`);
 export const technologyCatalogId = DocumentId.make("references/technologies");

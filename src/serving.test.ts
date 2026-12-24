@@ -1,5 +1,6 @@
 import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
+import { MarkdownHref } from "./data/routes";
 import { browserCopyTransport, copyMarkdown } from "./components/copy-markdown";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -166,9 +167,9 @@ test("cancelling a pending Markdown read closes a stalled HTTP response without 
       throw new Error("Expected a local server port");
     }
     const pending = copyMarkdown(
-      `http://127.0.0.1:${address.port}/article.md`,
+      MarkdownHref.make("/docs/article.md"),
       {
-        ...browserCopyTransport,
+        ...browserCopyTransport("0".repeat(64), `http://127.0.0.1:${address.port}`),
         writeText: async (text) => {
           writes.push(text);
         },

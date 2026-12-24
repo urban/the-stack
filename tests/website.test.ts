@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { load } from "cheerio";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { Effect } from "effect";
 import { TechnologySlug, technologyHref } from "../src/data/routes";
@@ -395,6 +396,9 @@ describe("public static site", () => {
       const markdownPath = `${route}.md`;
       expect(overview.split(`](${markdownPath})`), route).toHaveLength(2);
       const markdown = read(markdownPath.slice(1));
+      expect($('meta[name="markdown-sha256"]').attr("content"), route).toBe(
+        createHash("sha256").update(markdown).digest("hex"),
+      );
       expect(Buffer.byteLength(markdown), route).toBeLessThanOrEqual(maxMarkdownBytes);
       expect(markdown, route).toMatch(/^# [^\s]/);
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));

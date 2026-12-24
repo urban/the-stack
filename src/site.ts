@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import history from "../standards.json";
 import license from "../LICENSE?raw";
 import { standardsHistory, standardsMarkdown } from "./data/standards";
@@ -10,7 +11,7 @@ import { docs, technologies } from "./data/content";
 import { documentationMarkdown } from "./data/markdown";
 import { navigation } from "./data/navigation";
 import { documentationRedirects } from "./data/redirects";
-import { technologyCatalogHref, technologyCatalogId } from "./data/routes";
+import { markdownHref, technologyCatalogHref, technologyCatalogId } from "./data/routes";
 import { renderDocs } from "./layouts/Docs";
 import { renderPage } from "./layouts/Page";
 import { agentOverview } from "./pages/llms.txt";
@@ -137,10 +138,6 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
           Effect.mapError(failed),
         ),
       );
-      routes.set(
-        `${file}.html`,
-        Effect.map(page, (result) => renderDocument(result, styles, markdownActions)),
-      );
       const markdown = yield* Effect.cached(
         Effect.flatMap(page, ({ html }) =>
           Effect.try({
@@ -149,7 +146,18 @@ const routesFor = (styles: ReadonlyArray<string>, markdownActions: string) =>
           }),
         ),
       );
-      routes.set(`${file}.md`, markdown);
+      routes.set(
+        `${file}.html`,
+        Effect.gen(function* () {
+          const { head, html } = yield* page;
+          const digest = createHash("sha256")
+            .update(yield* markdown)
+            .digest("hex");
+          const identity = `<meta name="markdown-sha256" content="${digest}">`;
+          return renderDocument({ head: head + identity, html }, styles, markdownActions);
+        }),
+      );
+      routes.set(markdownHref(href).slice(1), markdown);
     }
 
     for (const [previous, destination] of Object.entries(documentationRedirects)) {

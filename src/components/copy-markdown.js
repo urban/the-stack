@@ -5,7 +5,8 @@ export const copyStates = /** @type {const} */ (["idle", "copying", ...copyOutco
 /** @typedef {(typeof copyStates)[number]} CopyState */
 /** @typedef {(typeof copyOutcomes)[number]} CopyOutcome */
 /** @typedef {{ _tag: "Pressed" } | { _tag: "Finished", state: CopyOutcome }} CopyMessage */
-/** @typedef {{ readMarkdown: (href: string, signal: AbortSignal) => Promise<string>, writeText: (text: string) => Promise<void> }} CopyTransport */
+/** @typedef {import("../data/routes").MarkdownHref} MarkdownHref */
+/** @typedef {{ readMarkdown: (href: MarkdownHref, signal: AbortSignal) => Promise<string>, writeText: (text: string) => Promise<void> }} CopyTransport */
 
 export const initialCopyState = /** @type {const} */ ("idle");
 export const maxMarkdownBytes = 256 * 1024;
@@ -34,7 +35,7 @@ export const copyStatus = {
   unconfirmed: "Clipboard write unconfirmed. Check the clipboard before copying manually.",
 };
 
-/** @param {string} href @param {CopyTransport} transport @param {AbortSignal} [parent] @returns {Promise<CopyOutcome>} */
+/** @param {MarkdownHref} href @param {CopyTransport} transport @param {AbortSignal} [parent] @returns {Promise<CopyOutcome>} */
 export async function copyMarkdown(href, transport, parent) {
   const controller = new AbortController();
   const stop = () => controller.abort();
@@ -64,10 +65,10 @@ export async function copyMarkdown(href, transport, parent) {
   }
 }
 
-/** @type {CopyTransport} */
-export const browserCopyTransport = {
+/** @param {string} expectedDigest @param {string} [origin] @returns {CopyTransport} */
+export const browserCopyTransport = (expectedDigest, origin = location.origin) => ({
   async readMarkdown(href, signal) {
-    const response = await fetch(href, { signal, redirect: "error" });
+    const response = await fetch(new URL(href, origin), { signal, redirect: "error" });
     const reader = response.body?.getReader();
     if (!reader) {
       throw new Error("Missing Markdown");
@@ -86,7 +87,7 @@ export const browserCopyTransport = {
       ) {
         throw new Error("Unexpected Markdown response");
       }
-      const decoder = new TextDecoder("utf-8", { fatal: true });
+      const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
       let bytes = 0;
       let text = "";
       while (true) {
@@ -105,6 +106,13 @@ export const browserCopyTransport = {
       if (!/^# [^\s]/.test(text)) {
         throw new Error("Missing article heading");
       }
+      const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      const digest = Array.from(new Uint8Array(hash), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
+      if (digest !== expectedDigest) {
+        throw new Error("Markdown does not match this page");
+      }
       return text;
     } finally {
       signal.removeEventListener("abort", cancel);
@@ -113,17 +121,28 @@ export const browserCopyTransport = {
     }
   },
   writeText: (text) => navigator.clipboard.writeText(text),
-};
+});
+
+/** @param {string | null} href @returns {href is MarkdownHref} */
+export function isMarkdownHref(href) {
+  return href !== null && /^\/docs\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\.md$/.test(href);
+}
+
+export function pageMarkdownDigest() {
+  return document.querySelector('meta[name="markdown-sha256"]')?.getAttribute("content");
+}
 
 // The static host only translates DOM events and renders the shared interaction.
 export function enhanceMarkdownCopy() {
-  if (!navigator.clipboard?.writeText) {
+  const digest = pageMarkdownDigest();
+  if (!navigator.clipboard?.writeText || !digest) {
     return;
   }
+  const transport = browserCopyTransport(digest);
   for (const button of document.querySelectorAll("button")) {
     const href = button.getAttribute("data-copy-markdown");
     const status = button.parentElement?.querySelector('[role="status"]');
-    if (!href || !status) {
+    if (!isMarkdownHref(href) || !status) {
       continue;
     }
 
@@ -137,7 +156,7 @@ export function enhanceMarkdownCopy() {
       button.toggleAttribute("data-disabled", button.disabled);
       status.textContent = copyStatus[state];
       if (next.run) {
-        void copyMarkdown(href, browserCopyTransport).then((outcome) =>
+        void copyMarkdown(href, transport).then((outcome) =>
           send({ _tag: "Finished", state: outcome }),
         );
       }

@@ -1,8 +1,11 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import article from "../dist/docs/introduction.md?raw";
+import skills from "../dist/docs/skills.md?raw";
 import introduction from "../dist/docs/introduction.html?raw";
 import {
   browserCopyTransport,
+  isMarkdownHref,
   enhanceMarkdownCopy,
   copyMarkdown,
   copyDeadlineMs,
@@ -12,11 +15,19 @@ import {
   copyDisabled,
 } from "../src/components/copy-markdown";
 
-const href = "/docs/example.md";
+const published = new DOMParser().parseFromString(introduction, "text/html");
+const href =
+  published.querySelector("button[data-copy-markdown]")?.getAttribute("data-copy-markdown") ?? null;
+if (!isMarkdownHref(href)) {
+  throw new Error("Missing published Markdown path");
+}
 const headers = { "content-type": "text/markdown; charset=utf-8" };
 const encoder = new TextEncoder();
 const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
-const transport = { ...browserCopyTransport, writeText };
+const transportFor = async (text: string) => {
+  const hash = await crypto.subtle.digest("SHA-256", encoder.encode(text));
+  return { ...browserCopyTransport(new Uint8Array(hash).toHex()), writeText };
+};
 
 afterEach(() => {
   vi.useRealTimers();
@@ -26,6 +37,7 @@ afterEach(() => {
 
 test("preserves a Markdown article across UTF-8 chunk boundaries", async () => {
   const text = "# Guide 🎧\n\nA page.\n";
+  const transport = await transportFor(text);
   const bytes = encoder.encode(text);
   const stream = new ReadableStream({
     start(controller) {
@@ -53,6 +65,8 @@ test("a successful status alone never permits a clipboard write", async () => {
       headers: { ...headers, "content-length": String(maxMarkdownBytes + 1) },
     }),
   ]) {
+    // Match the digest so a separate identity failure cannot mask any of these checks.
+    const transport = await transportFor(await response.clone().text());
     fetch.mockResolvedValueOnce(response);
     expect(await copyMarkdown(href, transport)).toBe("failed");
     expect(response.body?.locked).toBeFalsy();
@@ -61,6 +75,7 @@ test("a successful status alone never permits a clipboard write", async () => {
 });
 
 test("enforces the actual streamed size even when content length is missing", async () => {
+  const transport = await transportFor("# Intro");
   const cancel = vi.fn<() => void>();
   const stream = new ReadableStream({
     start(controller) {
@@ -77,6 +92,7 @@ test("enforces the actual streamed size even when content length is missing", as
 });
 
 test("the deadline covers a stalled body and a fresh attempt can succeed", async () => {
+  const transport = await transportFor("# Retry");
   vi.useFakeTimers();
   const cancel = vi.fn<() => void>();
   const stream = new ReadableStream({ cancel });
@@ -100,7 +116,7 @@ test("cancelling the host prevents a late read from writing", async () => {
   const read = Promise.withResolvers<string>();
   const pending = copyMarkdown(
     href,
-    { ...transport, readMarkdown: () => read.promise },
+    { writeText, readMarkdown: () => read.promise },
     parent.signal,
   );
   parent.abort();
@@ -114,7 +130,7 @@ test("a timed-out write is uncertain and cannot be issued twice", async () => {
   vi.useFakeTimers();
   const write = Promise.withResolvers<void>();
   writeText.mockReturnValueOnce(write.promise);
-  const pending = copyMarkdown(href, { ...transport, readMarkdown: async () => "# Intro" });
+  const pending = copyMarkdown(href, { writeText, readMarkdown: async () => "# Intro" });
   await vi.advanceTimersByTimeAsync(copyDeadlineMs);
   const state = await pending;
   expect(state).toBe("unconfirmed");
@@ -126,15 +142,16 @@ test("a timed-out write is uncertain and cannot be issued twice", async () => {
   expect(writeText).toHaveBeenCalledOnce();
 });
 
-test("the published control keeps the manual link and recovers from an HTML response", async ({
+test("the published control rejects HTML, a wrong article and a stale revision before a successful retry", async ({
   onTestFinished,
 }) => {
-  const actions = new DOMParser()
-    .parseFromString(introduction, "text/html")
-    .querySelector("[data-markdown-actions]");
-  if (!actions) {
+  const actions = published.querySelector("[data-markdown-actions]");
+  const digest = published.querySelector('meta[name="markdown-sha256"]');
+  if (!actions || !digest) {
     throw new Error("Missing published controls");
   }
+  document.head.append(digest);
+  onTestFinished(() => digest.remove());
   document.body.append(actions);
   onTestFinished(() => actions.remove());
   const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
@@ -143,19 +160,23 @@ test("the published control keeps the manual link and recovers from an HTML resp
     .mockResolvedValueOnce(
       new Response("<html>Maintenance</html>", { headers: { "content-type": "text/html" } }),
     )
-    .mockResolvedValueOnce(new Response("# Introduction\n", { headers }));
+    .mockResolvedValueOnce(new Response(skills, { headers }))
+    .mockResolvedValueOnce(new Response(article + "A different revision.", { headers }))
+    .mockResolvedValueOnce(new Response(article, { headers }));
   enhanceMarkdownCopy();
   const button = page.getByRole("button", { name: "Copy as Markdown" });
-  await button.click();
-  await expect
-    .element(page.getByRole("status"))
-    .toHaveTextContent("Could not copy. Use View as Markdown to copy the text manually.");
-  await expect
-    .element(page.getByRole("link", { name: "View as Markdown" }))
-    .toHaveAttribute("href", "/docs/introduction.md");
-  expect(write).not.toHaveBeenCalled();
+  for (const mismatch of ["HTML", "wrong article", "same heading, different revision"]) {
+    await button.click();
+    await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("Could not copy. Use View as Markdown to copy the text manually.");
+    await expect
+      .element(page.getByRole("link", { name: "View as Markdown" }))
+      .toHaveAttribute("href", "/docs/introduction.md");
+    expect(write, mismatch).not.toHaveBeenCalled();
+  }
   await button.click();
   await expect.element(page.getByRole("status")).toHaveTextContent("Markdown copied to clipboard.");
-  expect(write).toHaveBeenCalledExactlyOnceWith("# Introduction\n");
-  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(write).toHaveBeenCalledExactlyOnceWith(article);
+  expect(fetch).toHaveBeenCalledTimes(4);
 });
