@@ -221,5 +221,55 @@
     "changes": {
       "/docs/references/technologies": "e00e1a91e55fbbe14a6e51d5b9f11a0b5ab14c4e7de621b0e16857fb1def6fbe"
     }
+  },
+  {
+    "id": "f2085dc4861fa75c",
+    "changes": {
+      "/docs/references/technologies/effect": "56ad9a2c49adaf2d9e74f8d6fe306426fbdaaaab8f29c034d59328bf00ad0998",
+      "/llms.txt": "6fd5ed5644a54d29081e9c882f8aadced4ece677f3e81e26155a662bbe17e777"
+    }
+  },
+  {
+    "id": "7abe8c99e4ec3973",
+    "changes": {
+      "/docs/concepts/automated-checks": "c4beca959597db647b2cbeee36696c725ff4d9528c9b593e232ccf5c32c1c562",
+      "/docs/concepts/local-first-application": "940ce9fdc843e18bd106877657084e880518f51ff87e83fe974fe0bd8ff7720f",
+      "/docs/references/technologies": "930156ca1ad6636ba17f5c6ce5afaf55f54c649e6aac6211c5897c85feb699a2",
+      "/docs/references/technologies/maple": "a3346164bb16492ec7e81e47564e269bf8bf74dd2b63ca988f117820fff6f38f",
+      "/llms.txt": "d69c2f7bfd33bbbedfc0c1e7ac985881ee219f6a37bc176f7ff595116efdb358"
+    }
+  },
+  {
+    "id": "72f4398b215754d2",
+    "changes": {
+      "/docs/concepts/automated-checks": "b30b3045c3f92e6f54e67ffaac721654d9687b7f002cfd2f180ec511a178c261",
+      "/docs/concepts/effect-ui-integration": "fa3c69b226d7012f2f4f8b92035c156aed906f812424d2ba84ee16ac8126914c",
+      "/docs/concepts/local-first-application": "69e9dd6bcadefe8e501e92129b36bf05898279103d2f5ffd7b57c13e5978b630",
+      "/docs/references/technologies": "29108a7c21f5473aff209af8c7674edb6601d11fd174f7d7123f2729a70b4bcb",
+      "/docs/references/technologies/effect-ui": "4517e30c269a8bcaf7bf6d192c8367d80649374ba09c32fa21e8840b5d11ee83",
+      "/llms.txt": "2c4629b6b36a949f72d506ac1c835b57aa30907dca2edb6dc8f554982a5046ad"
+    }
+  },
+  {
+    "id": "52eca0abff77a55e",
+    "changes": {
+      "/docs/skills": "d076a498511a0019f7ffb47006e20f809dd915c325a3f41bfce5ddc3f834d9b7"
+    }
+  },
+  {
+    "id": "4e516a11cbea4540",
+    "changes": {
+      "/docs/references/technologies/effect": "7959eebc7b68e8b03643894ee1120f0c6c8487db1cf436a124dff5b6c475b3f8",
+      "/docs/skills": "a3ae41e65d14b4b3bfceb0b8b569be736e01c1bb122faaaf9041cdec3b9fe450",
+      "/llms.txt": "cac393b90fa7b155cdfe40f7d484160307e1b673924a272a03d2d409d076aa80"
+    }
+  },
+  {
+    "id": "9918047f1799ac23",
+    "changes": {
+      "/docs/references/technologies/changesets": "a23bb6186208631bf01b85f7c0f6e958a94e528b431e434b2dbbce74675638b5",
+      "/docs/references/technologies/typescript": "2d4d933c3af28f9e6885f629a18bd1bb5d1e06cfea9ea442cff73b478afc45b9",
+      "/llms.txt": "d12b056c1a7f951e13b0f523be058aa0af66862a1515dcd473a9eb7713d1b343"
+    }
   }
 ]

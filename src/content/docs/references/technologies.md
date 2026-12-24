@@ -7,7 +7,7 @@ order: 0
 
 Start with strict TypeScript, Effect, pnpm workspaces, Changesets and the [project checks](/docs/concepts/automated-checks#one-command-owns-the-feedback-loop). Use Effect UI for frontends and SQLite through Effect SQL by default for local transactions. A CLI may need neither.
 
-Choose other tools by [responsibility](/docs/concepts/application-composition). Add a state machine when earlier events change the next permitted action. Add tracing when a failure is hard to locate across processes.
+Choose tools by [responsibility](/docs/concepts/application-composition). Add a state machine when earlier events change the next permitted action. Require [Maple Local](/docs/references/technologies/maple) for backend operations and [Effect UI DevTools](/docs/concepts/effect-ui-integration#inspect-an-interaction) for interactive Effect UI changes.
 
 ::TechnologyCatalog
 

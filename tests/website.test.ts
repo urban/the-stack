@@ -136,6 +136,54 @@ describe("public static site", () => {
     expect(overview).not.toMatch(/product-specific providers, UI frameworks/i);
   });
 
+  test("the agent and release guides point to the TypeScript package build standard", () => {
+    const path = "docs/references/technologies/typescript";
+    const section = "publish-typescript-packages";
+    expect(read("llms.txt")).toContain(`](/${path}.md#${section})`);
+    expect(read("docs/references/technologies/changesets.md")).toContain(`](/${path}#${section})`);
+    const article = load(read(path + ".html"));
+    expect(article("article #" + section)).toHaveLength(1);
+    for (const text of [article("article").text(), read(path + ".md")]) {
+      expect(text).toMatch(/tsc -b.*project references.*ESM.*\.d\.ts/);
+      expect(text).toMatch(/TSRS.*tsrs --noEmit --fast/);
+    }
+    expect(read("docs/references/technologies/tsrs.md")).toContain("tsrs --noEmit --fast");
+  });
+
+  test("the agent guide points to the installed Effect source and examples", () => {
+    const overview = read("llms.txt");
+    expect(overview).toContain("effect.md#check-the-installed-version");
+    const reference = read("docs/references/technologies/effect.md");
+    const root = new URL(".", import.meta.resolve("effect/package.json"));
+    const guidance = readFileSync(new URL("AGENTS.md", root), "utf8");
+    const ui = guidance.match(/\]\((\.\/ai-docs\/[\w/-]+\/LLMS\.md)\)/)?.[1];
+    if (!ui) {
+      throw new Error("Effect's agent guide must link to its packaged UI examples");
+    }
+    expect(readFileSync(new URL(ui, root), "utf8").trim()).not.toBe("");
+    expect(readFileSync(new URL("src/Effect.ts", root), "utf8")).toContain("export ");
+    expect(reference).toContain("AGENTS.md");
+    const patterns = ".agents/context/repos/effect/LLMS.md";
+    expect(reference).toContain(patterns);
+    expect(overview).toContain(patterns);
+    expect(readFileSync("AGENTS.md", "utf8")).toContain(patterns);
+  });
+
+  test("the guide requires retrieval for backend operations", () => {
+    expect(read("llms.txt")).toContain(
+      "automated-checks.md#require-evidence-for-the-changed-action",
+    );
+    expect(read("docs/concepts/automated-checks.md")).toContain("Maple Local");
+    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:maple");
+  });
+
+  test("the guide scopes DevTools to Effect UI behavior changes", () => {
+    const checks = read("docs/concepts/automated-checks.md");
+    expect(checks).toContain("Static pages and pure libraries need neither runtime tool");
+    expect(checks).toContain("Effect UI DevTools");
+    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:devtools");
+  });
+
   test("the guide and agent overview follow the same four decisions in order", () => {
     const principles = load(read("docs/concepts/values-and-principles.html"));
     const headings = principles("article h2")

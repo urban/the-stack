@@ -33,6 +33,16 @@ test("the published task links point to standalone skill entrypoints", () => {
       policy: { allow_implicit_invocation: false },
     });
     expect(source).toContain("https://the-stack.urbanfaubion.com/llms.txt");
+    const helper = "scripts/sync-effect.mjs";
+    expect(source).toContain(`/${name}/${helper}`);
+    expect(source.indexOf(`/${name}/${helper}`)).toBeGreaterThan(
+      source.indexOf("explicit approval"),
+    );
+    expect(source).toContain("/.agents/context/repos/");
+    expect(source).toContain(".agents/context/repos/effect/LLMS.md");
+    expect(readFileSync(`skills/${name}/${helper}`, "utf8")).toBe(
+      readFileSync(`skills/stack-setup/${helper}`, "utf8"),
+    );
     expect(source).toContain("https://github.com/urban/the-stack-mono");
     expect(source).toContain(
       "https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md",
@@ -49,6 +59,21 @@ test("the published task links point to standalone skill entrypoints", () => {
       const page = pages.find(({ route }) => route === pathname.slice(0, -3));
       expect(page?.$(`article ${hash}`), href).toHaveLength(1);
     }
+  }
+});
+
+test("every skill requires evidence for the affected capability", () => {
+  for (const name of ["stack-setup", "stack-adopt", "stack-update"]) {
+    const source = readFileSync(`skills/${name}/SKILL.md`, "utf8");
+    expect(source, name).toContain("effect.md#check-the-installed-version");
+    expect(source, name).toMatch(
+      /backend operations.*OTLP export.*success and expected failure.*Maple Local.*trace IDs.*span relationships/,
+    );
+    expect(source, name).toMatch(
+      /Effect UI changes.*Effect UI DevTools.*Messages, Model changes, Command outcomes/,
+    );
+    expect(source, name).toContain("Missing evidence blocks completion");
+    expect(source, name).toContain("static pages and pure libraries");
   }
 });
 
@@ -163,6 +188,8 @@ test("update review separates package approval from other changes", () => {
     "Package approval excludes restructuring, data migration, releases and remote changes",
   );
   expect(execution).toContain("verify a frozen install");
+  expect(execution).toMatch(/upgrade all dependencies.*root and every workspace/);
+  expect(execution).toContain("even if every package is current");
 });
 
 test("a standalone destination check preserves agent files and rejects links and partial setups", ({
@@ -181,17 +208,18 @@ test("a standalone destination check preserves agent files and rejects links and
     });
 
   writeFileSync(join(target, "AGENTS.md"), "preserve");
+  writeFileSync(join(target, ".gitignore"), "/.agents/context/repos/\n");
   const allowed = inspect();
   expect(allowed.stderr).toBe("");
   expect(allowed.status).toBe(0);
   expect(allowed.stdout.trim()).toBe(realpathSync(target));
-  expect(readdirSync(target)).toEqual(["AGENTS.md"]);
+  expect(readdirSync(target).sort()).toEqual([".gitignore", "AGENTS.md"]);
 
   symlinkSync(folder, join(target, ".agents"));
   const conflict = inspect();
   expect(conflict.status).toBe(1);
   expect(conflict.stderr).toContain(".agents");
-  expect(readdirSync(target).sort()).toEqual([".agents", "AGENTS.md"]);
+  expect(readdirSync(target).sort()).toEqual([".agents", ".gitignore", "AGENTS.md"]);
   expect(readFileSync(join(target, "AGENTS.md"), "utf8")).toBe("preserve");
 
   rmSync(join(target, ".agents"));
@@ -225,6 +253,6 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
     hash.update(readFileSync(join(root, file)));
   }
   expect(hash.digest("hex")).toBe(
-    "cd1b54906246339461825614178e7a7f1046bd50d90c7b4b36eefbf1918ff4d4",
+    "041e641c8405cf299013165fc5e104b664e4f9d27743e96337287af831209f49",
   );
 });

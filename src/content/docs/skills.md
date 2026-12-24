@@ -29,6 +29,12 @@ Give the agent the absolute path to the chosen `SKILL.md` or install its complet
 
 All three skills start read-only. Explicit approval must cover edits, installs and checks that write files. Existing approval carries forward within its scope.
 
+When applying setup, adoption or a full update, the skill creates or refreshes a shallow [Effect checkout](/docs/references/technologies/effect#check-the-installed-version) in `.agents/context/repos/effect/`. It adds the reference to the root `AGENTS.md` and keeps `.agents/context/repos/` out of Git. Reviews and plans leave the checkout untouched.
+
+## What an agent must show
+
+Require [evidence from the changed action](/docs/concepts/automated-checks#require-evidence-for-the-changed-action). Ask which installed Effect source and tests informed an unfamiliar API choice. For backend work, require successful and failed traces retrieved from Maple Local. For an Effect UI change, require the interaction and its outcome in Effect UI DevTools. A review identifies gaps. An implementation stays incomplete until the applicable checks pass.
+
 ## Set up a new project
 
 Describe the actions, users and data lifetime. [Setup](https://github.com/urban/the-stack/tree/main/skills/stack-setup) builds and tests the requested behavior. Ask for a plan only to leave the directory untouched, or a scaffold only for runnable entry points and tools.
@@ -45,6 +51,6 @@ Describe the actions, users and data lifetime. [Setup](https://github.com/urban/
 
 ## Update a Stack project
 
-[Update](https://github.com/urban/the-stack/tree/main/skills/stack-update) compares the project with the [standards history](/docs/references/changelog) and compatible dependency versions. You can narrow the scope.
+[Update](https://github.com/urban/the-stack/tree/main/skills/stack-update) compares the project with the [standards history](/docs/references/changelog) and checks dependency compatibility. A full update upgrades all root and workspace dependencies to the [newest eligible releases](/docs/references/technologies/pnpm#select-the-newest-eligible-releases) and reports anything held back. You can narrow the scope.
 
 > Use $stack-update to review our Effect upgrade. Which clients still send the old message format? Show the compatibility risk and the tests we need. Leave files unchanged.

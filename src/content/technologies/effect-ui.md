@@ -20,4 +20,4 @@ catalog:
 
 Use Effect UI and Effect UI Kit for frontend work. Native HTML suffices for static content and links. A browser calculator can keep all its state in the Model. Add Query when views share cached reads. Use Effect Atom for independent reactive projections only when the registry has a clear owner and lifetime.
 
-Check [late replies and cleanup](/docs/concepts/effect-ui-integration) when Commands can outlive the view. Pin compatible releases and verify the experimental APIs you use.
+Use [Effect UI DevTools](/docs/concepts/effect-ui-integration#inspect-an-interaction) to verify behavior changes in development. Check [late replies and cleanup](/docs/concepts/effect-ui-integration) when Commands can outlive the view. Pin compatible releases and verify the experimental APIs you use.

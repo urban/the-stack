@@ -8,7 +8,7 @@ const inspect = () => {
   }
   const target = realpathSync(".");
   for (const entry of readdirSync(target, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name === "AGENTS.md") {
+    if (entry.isFile() && ["AGENTS.md", ".gitignore"].includes(entry.name)) {
       continue;
     }
     if (entry.isDirectory() && [".git", ".agents", ".dotai"].includes(entry.name)) {

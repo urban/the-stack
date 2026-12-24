@@ -16,6 +16,8 @@ A private CLI then needs no package bump. A team that distributes a private appl
 
 ## Review a release
 
+For TypeScript packages, [build and test the packed artifacts](/docs/references/technologies/typescript#publish-typescript-packages) before publishing.
+
 For changes to versioned packages, run `pnpm changeset`. Select the affected packages and describe the impact. Preview with `pnpm changeset status`. Run `pnpm changeset version` only during an authorized release. Review manifests, changelogs and the lockfile. Verify a frozen install and run the [project checks](/docs/concepts/automated-checks). Tagging and publishing require separate authorization.
 
 The [Stack changelog](/docs/references/changelog) tracks guide revisions independently.

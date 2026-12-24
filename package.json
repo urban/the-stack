@@ -7,6 +7,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "context:effect": "node skills/stack-setup/scripts/sync-effect.mjs",
     "check": "pnpm run format && pnpm run lint && pnpm run typecheck && pnpm run test",
     "format": "oxfmt --write .",
     "lint:types": "TSRS_FAST=1 effect-tsgo --tsrs-lint=7.1.0-beta.tsrs6 oxlint --type-aware",
