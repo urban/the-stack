@@ -215,5 +215,11 @@
     "changes": {
       "/llms.txt": "326153c3bfe79ded14aaa5c6a9c4c0851ccdfb014a9e52f826baf57a1fbba3d5"
     }
+  },
+  {
+    "id": "b6ae7e3f82286688",
+    "changes": {
+      "/docs/references/technologies": "e00e1a91e55fbbe14a6e51d5b9f11a0b5ab14c4e7de621b0e16857fb1def6fbe"
+    }
   }
 ]

@@ -47,6 +47,44 @@ Open the URL Vite prints, usually `http://localhost:4321`. To run the full check
 install Chromium once with `pnpm exec playwright install chromium`, then run `pnpm check`.
 It applies formatting and lint fixes, checks types, builds the site, and runs the tests.
 
+### How this site applies The Stack
+
+Markdown is the source of truth. The [route checks](src/data/routes.ts) give each article
+one URL for HTML and a companion Markdown file. They reject duplicate owners and preserve
+redirects. The same checks run against staged sources when recording standards. CI also
+compares the proposed history with the pull request's base commit. A valid new history
+cannot replace revisions that readers already use.
+
+[Effect Schema](src/data/content.ts) checks content before rendering. The build shares
+one [Effect UI render](src/site.ts) per article across outputs. Development requests get
+fresh renders. Highlighting runs at most four code blocks at a time per article. A failed
+block stops publication and identifies the article.
+
+#### Deliberate exceptions
+
+- **Static delivery.** Native links and navigation work without JavaScript. Development
+  mounts Effect UI with DevTools. Published docs load only the [clipboard module](src/components/copy-markdown.js).
+  Both hosts share transitions, command eligibility, messages and transport. The browser
+  checks the response directly to avoid shipping a schema library for one button.
+  Revisit this choice if the site gains another client interaction.
+- **Clipboard limits.** One attempt has ten seconds for the read and write. It accepts a
+  complete UTF-8 Markdown or plain-text response with an article heading, up to 256 KiB.
+  Tests check every generated article against that budget. A failed read allows a retry.
+  Browsers cannot cancel an issued clipboard write, so an uncertain result blocks a second
+  write. The manual link stays available.
+- **Browser checks.** Vitest Browser Mode uses Chromium through Playwright for the copy
+  interaction. A separate Playwright suite navigates the built site from outside the test
+  runner. It checks HTTP responses, keyboard access, multiple viewports, real clipboard
+  permissions and a browser context with JavaScript disabled. Keep that suite while these
+  checks need control of the entire page.
+- **Compiler prerelease.** `@effect/tsgo` 0.74.2 lists only prerelease TSRS backends.
+  We pin its newest supported one, `7.1.0-beta.tsrs6`, with Oxlint 1.95.0 and TypeScript
+  7.0.2. At each upgrade, check the wrapper's supported versions, prefer a supported
+  stable backend and rerun the [diagnostic fixtures](tests/tsrs.test.ts) for source and tests.
+- **Existing release and hook policy.** This private package versions the website, guide
+  and skills together for release notes. The maintained checkout installs its approved
+  Lefthook hook during setup. New workspaces follow the [installation policy](src/content/technologies/lefthook.md).
+
 ### Effect warnings
 
 `pnpm lint` prints the patched linter's diagnostics and applies fixes. After formatting,
