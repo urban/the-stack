@@ -58,4 +58,4 @@ Let reviewers release a delayed reply. Share the case URL, actions and expected 
 
 ## Hand off and verify workbench changes
 
-Choose Story for transitions, Scene for rendering and Play for running Commands. Check focus, keyboard and media in a real browser. Verify persistence against the real provider. Compare [Mono’s fixture and browser test](/docs/concepts/local-first-application#compare-a-fixture-with-a-real-write).
+Choose Story for transitions, Scene for rendering and Play for running Commands. Check focus, keyboard and media in a real browser. Verify persistence against the real provider. Compare [a simulated conflict with a real write in Notes](/docs/concepts/local-first-application#compare-a-fixture-with-a-real-write).

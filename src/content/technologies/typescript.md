@@ -32,7 +32,7 @@ const ByteLimit = Schema.Int.check(Schema.isGreaterThan(0)).pipe(Schema.brand("B
 
 Here both limits must be positive integers. The checks establish validity. [Schema.brand](https://effect.website/docs/v4/api/effect/Schema#brand) distinguishes the types. Keep incomplete drafts editable and decode before use. Never cast a primitive to create a brand.
 
-Test invalid input and incompatible assignments separately. If a value crosses a transport or store, round-trip it through that boundary and compare. See [text validation in Mono](/docs/concepts/local-first-application#implement-the-notes-contract).
+Test invalid input and incompatible assignments separately. If a value crosses a transport or store, round-trip it through that boundary and compare. See [title validation in Notes](/docs/concepts/local-first-application#implement-the-notes-contract).
 
 ## Publish TypeScript packages
 

@@ -22,6 +22,16 @@ const technologies = readdirSync(technologyDirectory)
   });
 
 describe("public static site", () => {
+  test("readers can use the entire guide without the example repository", () => {
+    const publications = files.filter((path) => /\.(html|md)$/.test(path) || path === "llms.txt");
+    const external = publications.filter((path) =>
+      /the-stack-mono|The Stack Mono|StackNotes\/|pnpm (?:audit:unused|test:devtools|test:maple)\b/i.test(
+        read(path),
+      ),
+    );
+    expect(external).toEqual([]);
+  });
+
   test("the site publishes the project license and preserves the font notices", () => {
     expect(read("license.txt")).toBe(readFileSync("LICENSE", "utf8"));
     for (const family of ["ibm-plex-mono", "inter", "source-serif-4"]) {
@@ -174,14 +184,16 @@ describe("public static site", () => {
       "automated-checks.md#require-evidence-for-the-changed-action",
     );
     expect(read("docs/concepts/automated-checks.md")).toContain("Maple Local");
-    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:maple");
+    expect(read("docs/concepts/local-first-application.md")).toContain(
+      "retrieve both traces by ID",
+    );
   });
 
   test("the guide scopes DevTools to Effect UI behavior changes", () => {
     const checks = read("docs/concepts/automated-checks.md");
     expect(checks).toContain("Static pages and pure libraries need neither runtime tool");
     expect(checks).toContain("Effect UI DevTools");
-    expect(read("docs/concepts/local-first-application.md")).toContain("pnpm test:devtools");
+    expect(read("docs/concepts/local-first-application.md")).toContain("Effect UI DevTools");
   });
 
   test("the guide and agent overview follow the same four decisions in order", () => {
@@ -279,14 +291,7 @@ describe("public static site", () => {
       ],
       [
         "local-first-application",
-        [
-          "NoteId",
-          "NoteRevision",
-          "NoteTitle",
-          "StackNotes/rename-conflict",
-          "GitHub Actions",
-          "Renamed",
-        ],
+        ["NoteId", "NoteRevision", "NoteTitle", "Hiking", "Camping", "Renamed"],
       ],
       ["effect-ui-integration", ["Query", "Story", "Scene", "Play", "acknowledged draft"]],
       ["automated-checks", ["Maple Local", "export and retrieval separately"]],
@@ -314,7 +319,7 @@ describe("public static site", () => {
       "[Local and distributed work](/docs/concepts/local-and-distributed.md)",
     );
     expect(concepts).not.toContain("local-first-application");
-    expect(practice).toContain("[Mono case study](/docs/concepts/local-first-application.md)");
+    expect(practice).toContain("[Notes case study](/docs/concepts/local-first-application.md)");
     const changelog = read("docs/references/changelog.md");
     expect(changelog).toContain(
       "/docs/concepts/local-first-application#choose-workspaces-from-requirements",
@@ -331,36 +336,33 @@ describe("public static site", () => {
     );
   });
 
-  test("readers and agents can reach the public Notes implementation", () => {
-    const mono = "https://github.com/urban/the-stack-mono";
+  test("the Notes walkthrough is local and keeps its implementation choices in the example", () => {
+    const example = "/docs/concepts/local-first-application";
     const home = load(read("index.html"));
     expect(home('main a[href="/docs/introduction"]').text()).toContain("Read the guide");
-    const intro = load(read("docs/introduction.html"));
-    expect(intro(`article a[href="${mono}"]`).text()).toBe("The Stack Mono");
-    expect(read("llms.txt")).toContain(`[The Stack Mono](${mono})`);
-    for (const page of [
-      "introduction",
-      "skills",
-      "concepts/local-first-application",
-      "references/technologies",
-    ]) {
+    for (const page of ["introduction", "skills", "references/technologies"]) {
       const article = load(read(`docs/${page}.html`));
-      expect(article(`article a[href="${mono}"]`), page).toHaveLength(1);
-      expect(read(`docs/${page}.md`), page).toContain(`](${mono})`);
+      expect(article(`article a[href="${example}"]`), page).toHaveLength(1);
+      expect(read(`docs/${page}.md`), page).toContain(`](${example})`);
     }
-    for (const { path, $ } of pages) {
+    for (const { path } of pages) {
       if (!path.startsWith("docs/concepts/") || path.endsWith("/local-first-application.html")) {
         continue;
       }
-      const guide = read(path.replace(/\.html$/, ".md"));
-      expect(guide, path).not.toMatch(
+      expect(read(path.replace(/\.html$/, ".md")), path).not.toMatch(
         /StackNotes|note_events|Renamed|packages\/core|tests\/review|pnpm workbench|pnpm test:lint/,
       );
-      expect($(`article a[href^="${mono}"]`), path).toHaveLength(0);
     }
     const notes = load(read("docs/concepts/local-first-application.html"));
     expect(notes("#reference-readiness")).toHaveLength(1);
     expect(notes("#run-the-notes-app")).toHaveLength(1);
+    for (const link of notes("article a[href]").toArray()) {
+      expect(notes(link).attr("href")).toMatch(/^(?:\/(?!\/)|#)/);
+    }
+    const markdown = read("docs/concepts/local-first-application.md");
+    expect(markdown).not.toMatch(/pnpm |tests\/|scripts\/|StackNotes/);
+    expect(markdown).toContain("revision 2. No new event.");
+    expect(markdown).toContain("revision 3. One new event.");
   });
 
   test("Static Markdown diagrams are published", () => {
@@ -450,9 +452,10 @@ describe("public static site", () => {
       expect(Buffer.byteLength(markdown), route).toBeLessThanOrEqual(maxMarkdownBytes);
       expect(markdown, route).toMatch(/^# [^\s]/);
       expect(markdown).toMatch(new RegExp(`^# ${$("h1").text().trim()}\\n`));
-      expect(markdown).not.toMatch(
-        /<script|data-markdown-actions|import .+ from|(?:<|::)TechnologyCatalog/,
-      );
+      expect(markdown).not.toMatch(/<script|data-markdown-actions|(?:<|::)TechnologyCatalog/);
+      // Imports belong in runnable examples. Never leak the site’s own imports into prose.
+      const prose = markdown.replaceAll(/^```ts\n[\s\S]*?^```$/gm, "");
+      expect(prose).not.toMatch(/import .+ from/);
       expect(markdown).not.toContain("localhost");
       expect(markdown).not.toMatch(/\bReact\b|xstate|react-integration/i);
       expect($(`a[href="${markdownPath}"]`).text()).toContain("View as Markdown");
@@ -483,7 +486,7 @@ describe("public static site", () => {
     expect(example).toContain("One notes capability, web and CLI");
     expect(example).toContain("Requires the storage service contract");
     expect(example).toMatch(/```ts\n/);
-    expect(example).toContain("const createNote");
+    expect(example).toContain("const renameNote");
     const catalog = read("docs/references/technologies.md");
     for (const { slug, name, resources } of technologies) {
       expect(catalog).toContain(`[${name}](`);

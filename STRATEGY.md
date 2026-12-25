@@ -10,11 +10,15 @@ Start with what a user can rely on. Recommend a default, explain why it fits and
 
 ### Share conventions across the workspace
 
-Follow Effect’s monorepo model. Share tooling and checks at the root. Give packages clear responsibilities and coordinate releases for packages that must move together. Let product needs determine which packages and processes exist. Mono demonstrates one working design.
+Follow Effect’s monorepo model. Share tooling and checks at the root. Give packages clear responsibilities and coordinate releases for packages that must move together. Let product needs determine which packages and processes exist. The Notes case study shows how a change in write authority affects the design.
 
 ### Give each rule one home
 
 Put what to do and why in the guide. Explain how when the code leaves a consequential step unclear. Skills direct agents to the relevant rule when they need it. Keep the main reading path short enough to follow a decision from requirement to evidence.
+
+### Keep examples downstream
+
+The Stack owns its guidance, skills, setup defaults and evaluation fixtures. A worked example must explain the decision and how to check it on the page. An application can adopt those choices and link back to the guide. Moving, changing or retiring that application must leave the guide, setup and verification usable without a coordinated release.
 
 ### Scope
 

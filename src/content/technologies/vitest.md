@@ -27,4 +27,23 @@ For [UI behavior](/docs/concepts/effect-ui-integration#hand-off-and-verify-workb
 
 In an isolated copy, run the focused test, introduce one plausible fault and rerun it. Confirm it fails for the expected reason. Restore the implementation and verify the final suite. If the fault survives, strengthen the assertion or input before adding another test.
 
-For example, returning a title unchanged or always returning an empty string both satisfy idempotence. [Mono’s property](https://github.com/urban/the-stack-mono/blob/main/packages/core/src/notes.test.ts) wraps generated text between two visible characters, adds outer whitespace and expects the entire inner title back. Both faults now fail.
+A function that trims a label should give the same result if you run it twice. Returning the input unchanged or always returning an empty string also passes that test. Check what must survive instead.
+
+```ts
+import { expect, it } from "@effect/vitest";
+import { Arbitrary, Effect, Schema } from "effect";
+
+const normalize = (input: string) => input.trim();
+
+it.effect("removes outer whitespace and preserves the label", () =>
+  Effect.gen(function* () {
+    const result = yield* Arbitrary.checkEffect(Arbitrary.schema(Schema.String), (text) => {
+      const label = "[" + text + "]";
+      return normalize(" \t" + label + "\n ") === label;
+    });
+    expect(result).toMatchObject({ _tag: "Passed" });
+  }),
+);
+```
+
+The brackets keep any generated whitespace inside the label. Even empty generated text gives a nonempty expected result. Replace `input.trim()` with `input`, then with `""`. Both should fail on the first input.

@@ -28,4 +28,4 @@ For existing data, first follow [Change stored data safely](/docs/concepts/appli
 3. Await `SqliteMigrator.run({ loader: migrations })` on the scoped client. Verify the complete ledger and resulting schema before commit. On failure release resources and block readiness.
 4. Test fresh initialization, a seeded upgrade, competing starts, rollback and reopening without replay. Use temporary files and verify data and history through the actual host.
 
-See how [Mono checks startup](/docs/concepts/local-first-application#check-the-hosts).
+See how [Notes checks startup](/docs/concepts/local-first-application#check-the-hosts).

@@ -8,7 +8,7 @@ The Stack helps people and coding agents make design decisions in TypeScript and
 
 A field inspector can save a report offline. Claiming an exclusive assignment requires agreement. [Local and distributed work](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed) shows how those decisions affect storage, retries and the interface.
 
-For a working local example, [run The Stack Mono](https://github.com/urban/the-stack-mono#quick-start) and [follow one edit](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application) through the browser, CLI and database.
+[Follow a competing edit in Notes](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application). See what the browser, CLI and database should show when two people rename the same note.
 
 ## Try it on your project
 
@@ -33,8 +33,9 @@ Use the [project vision](STRATEGY.md#vision) and its [editorial test](STRATEGY.m
 ## Run the website locally
 
 This repository contains the [guide source](src/content), the [skills](skills), and the
-static site that publishes the guide. You can build the site and use all three skills
-without cloning The Stack Mono.
+static site that publishes the guide. The guide, skills, checks and release process
+work from this checkout alone. Example applications follow the guide and maintain
+their own commands, tests and compatibility evidence.
 
 Use [Node 26.13.0](.node-version) and [pnpm 12.29.0](package.json) from the repository root.
 
@@ -46,6 +47,19 @@ pnpm dev
 Open the URL Vite prints, usually `http://localhost:4321`. To run the full checks,
 install Chromium once with `pnpm exec playwright install chromium`, then run `pnpm check`.
 It applies formatting and lint fixes, checks types, builds the site, and runs the tests.
+
+### Maintain setup defaults
+
+Edit the [setup bundle](skills/stack-setup/assets/defaults) here. The Stack revision
+identifies the reviewed files. Keep the license with the bundle. Review the [version
+pins](skills/stack-setup/assets/defaults/versions.json) against the [selection
+rules](src/content/technologies/pnpm.md#select-the-newest-eligible-releases). The site
+and a new application can use different tool versions.
+
+Run `pnpm test:defaults` after changing the bundle. This opt-in check installs a temporary
+Node consumer with the bundled pins, formats, lints, type-checks and runs an Effect test.
+It also verifies that implicit any fails. It needs registry access or a populated cache.
+The normal `pnpm check` verifies the shipped files and exercises the setup grader offline.
 
 ### Local Effect reference
 

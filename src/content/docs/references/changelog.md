@@ -23,7 +23,7 @@ The Stack moved from a vendored plugin to Cloudflare and Effect presets with exp
 
 ### Shared host configuration
 
-When hosts share configuration and providers, consider extracting the common wiring. [Mono](/docs/concepts/local-first-application#choose-workspaces-from-requirements) uses a host package. A single CLI can keep its wiring local.
+When hosts share configuration and providers, consider extracting the common wiring. [The Notes example](/docs/concepts/local-first-application#choose-workspaces-from-requirements) uses a host package. A single CLI can keep its wiring local.
 
 ## Current standards to check
 

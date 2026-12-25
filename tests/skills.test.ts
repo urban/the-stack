@@ -1,7 +1,9 @@
-import { createHash } from "node:crypto";
+import pins from "../skills/stack-setup/assets/defaults/versions.json";
+import changesets from "../skills/stack-setup/assets/defaults/changeset.json";
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
+  globSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -16,6 +18,31 @@ import { Schema } from "effect";
 import { expect, test } from "vitest";
 import { parse } from "yaml";
 import { files, pages, read } from "./site";
+
+test("setup, maintenance and evaluation work without an example checkout", () => {
+  const inputs = globSync(
+    [
+      "skills/**/*",
+      "scripts/**/*",
+      "evals/stack-setup/*",
+      ".github/workflows/*",
+      ".changeset/*.md",
+      "*.config.ts",
+      "src/data/*.ts",
+      "package.json",
+      "pnpm-workspace.yaml",
+      "README.md",
+      "AGENTS.md",
+      "STRATEGY.md",
+    ],
+    { withFileTypes: true },
+  );
+  const references = inputs
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((path) => /the-stack-mono|(?<!IBM Plex )\bMono\b/.test(readFileSync(path, "utf8")));
+  expect(references).toEqual([]);
+});
 
 test("the published task links point to standalone skill entrypoints", () => {
   for (const name of ["stack-setup", "stack-adopt", "stack-update"]) {
@@ -43,7 +70,6 @@ test("the published task links point to standalone skill entrypoints", () => {
     expect(readFileSync(`skills/${name}/${helper}`, "utf8")).toBe(
       readFileSync(`skills/stack-setup/${helper}`, "utf8"),
     );
-    expect(source).toContain("https://github.com/urban/the-stack-mono");
     expect(source).toContain(
       "https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md",
     );
@@ -104,30 +130,33 @@ test("each standalone skill carries the specification review into its own task",
         expect(read(path), topic).toContain(detail);
       }
     }
-    const example = read("docs/concepts/local-first-application.md");
-    expect(example).toContain("pnpm exec vitest run --project browser tests/notes.browser.test.ts");
-    for (const [topic, anchor, command] of [
-      ["effect-ui-integration", "compare-a-fixture-with-a-real-write", "pnpm workbench"],
-      ["automated-checks", "inspect-checks-and-traces", "pnpm test:lint"],
-      [
-        "execution-policies",
-        "compare-retry-policies",
-        "pnpm exec vitest run --project node packages/core/src/http-policy.test.ts",
-      ],
-      [
-        "agent-workflows",
-        "check-an-approved-rename",
-        "pnpm exec vitest run --project node tests/review.test.ts",
-      ],
-    ] as const) {
-      const path = `docs/concepts/${topic}.md`;
-      expect(source, name).toContain(`](https://the-stack.urbanfaubion.com/${path})`);
-      const guide = read(path);
-      expect(guide).toMatch(/^# /);
-      expect(guide, path).toContain(`](/docs/concepts/local-first-application#${anchor})`);
-      expect(guide, path).not.toContain(command);
-      expect(example, path).toContain(command);
+    for (const topic of ["effect-ui-integration", "automated-checks", "execution-policies"]) {
+      expect(source, name).toContain(
+        `](https://the-stack.urbanfaubion.com/docs/concepts/${topic}.md)`,
+      );
     }
+  }
+});
+
+test("the guide links to worked checks readers can follow for each decision", () => {
+  const example = read("docs/concepts/local-first-application.md");
+  for (const [topic, anchor, evidence] of [
+    ["local-and-distributed", "review-a-lost-reply", "Drop the reply after commit"],
+    [
+      "effect-ui-integration",
+      "compare-a-fixture-with-a-real-write",
+      "a real browser and a second writer",
+    ],
+    ["automated-checks", "inspect-checks-and-traces", "exported OTLP payloads"],
+    ["execution-policies", "compare-retry-policies", "Fail its first attempt"],
+    ["agent-workflows", "check-an-approved-rename", "The same receipt"],
+  ] as const) {
+    const guide = read(`docs/concepts/${topic}.md`);
+    expect(guide, topic).toContain(`](/docs/concepts/local-first-application#${anchor})`);
+    const section = example
+      .split(/^## /m)
+      .find((part) => part.toLowerCase().startsWith(anchor.replaceAll("-", " ") + "\n"));
+    expect(section, anchor).toContain(evidence);
   }
 });
 
@@ -236,7 +265,7 @@ test("a standalone destination check preserves agent files and rejects links and
   expect(readFileSync(join(target, "package.json"), "utf8")).toBe("{}");
 });
 
-test("the standalone setup snapshot matches the licensed Mono export", () => {
+test("setup includes the licensed tooling, compatible Effect pins and private workspace defaults", () => {
   const root = "skills/stack-setup/assets/defaults";
   const files = [
     "LICENSE",
@@ -248,11 +277,27 @@ test("the standalone setup snapshot matches the licensed Mono export", () => {
     "vitest.ts.txt",
   ];
   expect(readdirSync(root).sort()).toEqual(files);
-  const hash = createHash("sha256");
-  for (const file of files) {
-    hash.update(readFileSync(join(root, file)));
+  expect(readFileSync(join(root, "LICENSE"), "utf8")).toBe(readFileSync("LICENSE", "utf8"));
+  expect(Object.keys(pins).sort()).toEqual([
+    "dependencies",
+    "devDependencies",
+    "node",
+    "packageManager",
+  ]);
+  expect(pins.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
+  expect(pins.node).toMatch(/^\d+\.\d+\.\d+$/);
+  const versions = { ...pins.dependencies, ...pins.devDependencies };
+  for (const [name, version] of Object.entries(versions)) {
+    expect(version, name).toMatch(/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
   }
-  expect(hash.digest("hex")).toBe(
-    "041e641c8405cf299013165fc5e104b664e4f9d27743e96337287af831209f49",
-  );
+  for (const name of [
+    "@effect/platform-node",
+    "@effect/sql-sqlite-node",
+    "@effect/ui-devtools",
+    "@effect/vitest",
+  ] as const) {
+    expect(versions[name], name).toBe(versions.effect);
+  }
+  expect(versions["@vitest/browser-playwright"]).toBe(versions.vitest);
+  expect(changesets).toMatchObject({ commit: false, privatePackages: false });
 });

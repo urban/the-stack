@@ -21,4 +21,4 @@ The development server mounts the copy button with Effect UI. The published page
 
 ## Implementation and compatibility
 
-[The Stack Mono](https://github.com/urban/the-stack-mono) demonstrates [one combination](/docs/concepts/local-first-application). Follow the [version selection rules](/docs/references/technologies/pnpm#select-the-newest-eligible-releases) for your project. Check module stability separately from package versions. Effect UI and some SQL and testing APIs can change even in stable releases.
+The [Notes case study](/docs/concepts/local-first-application) shows how a CLI and web app can share storage. Follow the [version selection rules](/docs/references/technologies/pnpm#select-the-newest-eligible-releases) for your project. Check module stability separately from package versions. Effect UI and some SQL and testing APIs can change even in stable releases.

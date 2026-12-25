@@ -30,11 +30,13 @@ Upstream can be ahead of the installed release. For API availability and behavio
 
 Separate specifications from implementations in guidance, examples and skill instructions. Start with the public declarations, branded values, typed failures, required services and behavioral examples. For a change, show the before and after, affected readers and callers, data retained or disclosed, execution policy and checks. Highlight any implementation risks that require human review. Keep optional agent workflows independent of the static site's runtime.
 
-## Check examples against their owners
+## Keep worked examples self-contained
 
 Follow one action from declaration to observable result. Keep the examples and standalone
-skills aligned with the published guide. Link to Mono for evidence without adding it to
-the build. Treat its limits as example policy and include only requested capabilities.
+skills aligned with the published guide. Explain the decision and expected evidence here.
+Example applications consume The Stack. Keep their links, commands, file paths and
+compatibility checks out of the guide, skills, evaluations and release process. Label
+example policy and include only requested capabilities.
 
 - Check that Schema validates distinct brands at the boundary and accepted values
   round-trip through the wire and storage. Keep incomplete drafts editable.
@@ -64,7 +66,8 @@ the build. Treat its limits as example policy and include only requested capabil
   for `the-stack` and preview it with `pnpm changeset status --verbose`. Only run
   `pnpm changeset version` when asked to prepare a release.
 - Keep each skill in `skills/` usable on its own. Update its instructions, assets, and
-  tests together. Refresh the bundled setup defaults only from a reviewed export.
+  tests together. Maintain the [setup defaults](skills/stack-setup/assets/defaults) here.
+  [Test the bundle](README.md#maintain-setup-defaults) in a disposable consumer when it changes.
 - Keep local planning files in `specs/` and evaluation runs in `evals/stack-setup/runs/`
   out of Git and published assets.
 

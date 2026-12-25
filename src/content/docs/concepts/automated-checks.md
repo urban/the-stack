@@ -47,7 +47,7 @@ Before adding a case or changing a guarantee, ask which caller relies on it, wha
 
 Retire a case when its promise ends or you can name what prevents or detects every consequential failure **after all removals**. Ask what each test catches that the other misses. If unsure, [challenge the surviving check](/docs/references/technologies/vitest#challenge-a-check) or keep the case.
 
-Follow the last use through fixtures, helpers, exports and dependencies. Verify public and dynamically loaded callers before removing code.
+Follow the last use through fixtures, helpers, exports and dependencies. Check package entry points, scripts and dynamic discovery before removing code. A fixture can have no direct callers if the runner discovers it by filename. Run discovery and check that the case still appears. If the retired test was the only caller, remove its private helper and rerun the surviving checks.
 
 ::Anchor{id="verify-the-promises-at-their-owner"}
 
@@ -83,4 +83,4 @@ A browser-only calculator needs the UI check. Saving a calculation to a service 
 
 Run focused checks while editing and the [root `pnpm check`](/docs/references/technologies/pnpm#share-one-check) before commits and handoffs. Review automatic fixes and rerun after repairs. Never bypass hooks, weaken tests or suppress diagnostics.
 
-See [Mono’s checks and tracing](/docs/concepts/local-first-application#inspect-checks-and-traces).
+See [how to trace a successful rename and a conflict in Notes](/docs/concepts/local-first-application#inspect-checks-and-traces).
