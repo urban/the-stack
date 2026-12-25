@@ -1,5 +1,22 @@
 # the-stack
 
+## 0.3.0
+
+### Minor Changes
+
+- 4926085: Require Maple Local for backend development checks. Verify raw OTLP export and retrieve both a successful operation and an expected failure, including span relationships and exclusion of sensitive values.
+- 58224c6: Keep a shallow Effect checkout for agents during setup, adoption and updates. A full stack-update upgrades dependencies across the workspace and reports any versions held back.
+- 4a4088b: Require agents changing Effect UI behavior to reproduce the interaction in DevTools and report Messages, Model transitions, Command outcomes and the visible result.
+- 178d693: Make setup, adoption and update skills block implementation handoff when applicable evidence is missing. Keep assessments read-only and skip runtime tools for static pages and pure libraries.
+- b27ac8f: Standardize TypeScript package publishing. Use `tsc -b` with project references for ESM and declarations, keep TSRS for type checking, and verify packed artifacts outside the workspace.
+
+### Patch Changes
+
+- fb3d993: Update the site to Effect 4.2.2 and preserve the article path and line number when Markdown parsing fails.
+- 09e2483: Start with the consuming package’s installed Effect guidance, examples and source. Use matching upstream tests when needed and report what verified the API choice.
+- ec0b926: Use the verified Effect 4.2.2 packages from Mono in the standalone setup defaults.
+- 8d534b4: Teach setup, adoption and update agents to compare existing guarantees with the failures a test can expose before adding or retiring it.
+
 ## 0.2.0
 
 ### Minor Changes
