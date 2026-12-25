@@ -17,3 +17,6 @@ playwright-report/
 # Local planning and evaluation artifacts
 /specs/
 /evals/stack-setup/runs/
+
+# Repos for AI reference
+/.dotai/repos/

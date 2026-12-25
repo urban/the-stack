@@ -183,7 +183,10 @@ The Stack and Mono require a pull request and the GitHub Actions `check` job on 
 ```sh
 pnpm exec vitest run --project node tests/boundaries.test.ts
 pnpm test:lint
+pnpm audit:unused
 ```
+
+The [unused code audit](https://github.com/urban/the-stack-mono/blob/main/scripts/audit-unused.ts) shares the boundary scanner. Review its entry points and candidates after retiring a caller. Workbench discovers cases by glob and the optional review host has its own public entry point. Neither needs an import from the running app.
 
 Install [Maple Local](https://github.com/urban/the-stack-mono#inspect-backend-traces) before running Mono's `pnpm check`. The cross-host test captures outgoing OTLP payloads. Run `pnpm test:maple` to retrieve the successful and stale renames from a disposable store. Each `notes.rename` span must have a `sqlite.notes.rename` child with the same outcome. Neither trace should contain the test titles.
 

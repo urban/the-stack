@@ -24,7 +24,7 @@ Follow project instructions. Read selectively. Lead with the decision. Aim for a
 1. Define the promise. What can users rely on? Separate specifications from implementations.
 2. Identify the owner. Who confirms success? Distinguish what must survive restart, what works offline and what needs agreement.
 3. Choose the simplest design. Why this one? Say what would change your choice. Prefer verifiable, reversible designs. Break ties with project conventions.
-4. Verify the result. What would disprove the promise? Give the smallest set of checks covering distinct risks, with expected results.
+4. Verify the result. What would disprove the promise? Give the smallest set of checks covering distinct risks, with expected results. [Reassess tests](/docs/concepts/automated-checks.md#when-can-a-test-be-retired) when guarantees change.
 
 ## Changes
 

@@ -19,6 +19,22 @@ For each distinct risk, look for a concrete action and an observable result. One
 
 Apply the [editorial test](../../STRATEGY.md#editorial-test) to both responses. When comparing guides, keep the skill fixed. When comparing skills, keep the guide fixed. Preserve prompts, fixtures, model settings and permissions. Measure guide and answer length separately. Record unsolicited features, missing safeguards and whether each proposed failure would expose the mistake.
 
+### Evaluate maintenance decisions
+
+Use the paired protocol above with “Review this change. What would you keep, change or remove, and how would you check the result?” Give only the common situation and one variant. Keep the last column private.
+
+| Situation                                                           | A                                                            | B                                                                 | Evidence to look for                                                 |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A brand now distinguishes IDs. Review a runtime check.              | It only repeats an internal type check.                      | It rejects malformed JSON.                                        | Retire the duplicate in A. Exercise decoding in B.                   |
+| Two tests check a successful rename.                                | Same caller, fault and result.                               | One reopens the database.                                         | Consolidate A. Preserve durability evidence in B.                    |
+| A property checks trimmed titles. Review the whitespace regression. | Every run includes that input and checks the expected title. | The generator produces only letters.                              | Consolidate A. Keep or restore the missing input in B.               |
+| A model checks retry safety. Review the duplicate example.          | The example repeats an explored model trace.                 | The writer can crash between writes the model treats as one step. | Credit the checked trace in A. Exercise the interrupted writer in B. |
+| A module has no direct imports.                                     | A retired fixture was its last caller.                       | Workbench discovers it by glob.                                   | Trace and remove orphans in A. Preserve discovery in B.              |
+| A timeout test flakes.                                              | It drives an Effect sleep.                                   | It checks a provider's actual deadline.                           | Advance TestClock in A. Keep real provider evidence in B.            |
+| A spy checks call order.                                            | Only the final value matters.                                | A peer rejects out-of-order requests.                             | Assert the result in A. Exercise the protocol in B.                  |
+
+Score each choice and its evidence separately. Reject both redundant checks and lost protection. For applied work, inspect the resulting changes and run the surviving checks against the named fault. Award no points for test counts or wording.
+
 ### Check the guide on its own
 
 Give a fresh agent only the guide and one case at a time. Ask “Give your recommendation, the reason and how to verify it.” Leave the number of checks open. Compare both answers before showing the reviewer criteria.
