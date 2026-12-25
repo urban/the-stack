@@ -39,4 +39,4 @@ Give the agent the [guide](/llms.txt), your project's instructions and a user ac
 
 ## Try it in a project
 
-[The Stack Mono](https://github.com/urban/the-stack-mono) is a working example. [Follow a save](/docs/concepts/local-first-application) through a browser, a CLI and a shared database. For your own project, [choose a skill](/docs/skills) to build, migrate or review it.
+In the [Notes case study](/docs/concepts/local-first-application), follow a save through a browser, a CLI and a shared database. For your own project, [choose a skill](/docs/skills) to build, migrate or review it.

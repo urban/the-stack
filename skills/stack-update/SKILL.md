@@ -9,7 +9,7 @@ Start read-only. A full update covers standards, all workspace dependencies and 
 
 ## Check standards
 
-Follow the [changelog](https://the-stack.urbanfaubion.com/docs/references/changelog.md) for the review range and open exceptions. Verify behavior even when IDs match. [The Stack Mono](https://github.com/urban/the-stack-mono) is a [case study](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md). Only report differences that affect a standard or user guarantee.
+Follow the [changelog](https://the-stack.urbanfaubion.com/docs/references/changelog.md) for the review range and open exceptions. Verify behavior even when IDs match. Treat the [Notes example](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md) as illustrative. Only report differences that affect a standard or user guarantee.
 
 Separate specifications from implementations. Audit the specification against [callers and tests](https://the-stack.urbanfaubion.com/docs/concepts/application-composition.md). Compare permissions, data, failures and services before and after.
 

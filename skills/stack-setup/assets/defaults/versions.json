@@ -1,5 +1,4 @@
 {
-  "revision": "a2819bc9ff5d27d587c24c4c479e3249fa571c0d",
   "node": "26.13.0",
   "packageManager": "pnpm@12.29.0",
   "dependencies": {

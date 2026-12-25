@@ -44,4 +44,4 @@ A local transaction cannot confirm another service's side effects. Expose later 
 - Race claims and drop the winner's reply. Recover one winner. Reject old rights after reassignment.
 - Replay an older supported request after upgrade. Preserve pending work if versions are incompatible.
 
-[Mono's two local interfaces](/docs/concepts/local-first-application#review-a-lost-reply) show how a lost reply can matter on one machine.
+See [how Notes handles a lost reply](/docs/concepts/local-first-application#review-a-lost-reply) even when both interfaces run on one machine.

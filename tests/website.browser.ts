@@ -328,7 +328,7 @@ test("concepts and skills link directly to their documentation", async ({ page }
   await expect(page).toHaveURL("/docs/concepts/local-and-distributed");
   await page
     .getByRole("article")
-    .getByRole("link", { name: "Mono's two local interfaces" })
+    .getByRole("link", { name: "how Notes handles a lost reply" })
     .click();
   await expect(page).toHaveURL("/docs/concepts/local-first-application#review-a-lost-reply");
 });
@@ -375,7 +375,7 @@ test("shared header and article pagination keep their reading paths", async ({ p
   await expect(page).toHaveURL("/docs/introduction");
   await page.getByRole("article").getByRole("link", { name: "choose a skill" }).click();
   await expect(page).toHaveURL("/docs/skills");
-  await pagination.getByRole("link", { name: "Next page → Mono case study" }).click();
+  await pagination.getByRole("link", { name: "Next page → Notes case study" }).click();
   await expect(page).toHaveURL("/docs/concepts/local-first-application");
   await pagination.getByRole("link", { name: "← Previous page Using the skills" }).click();
   await expect(page).toHaveURL("/docs/skills");
@@ -502,7 +502,7 @@ test("Markdown can be viewed and copied with the keyboard", async ({ page, conte
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
   await link.click();
   await expect(page).toHaveURL("/docs/concepts/local-first-application.md");
-  await expect(page.locator("body")).toContainText("# Mono case study");
+  await expect(page.locator("body")).toContainText("# Notes case study");
 });
 
 test("Markdown copy failures offer a working manual alternative and can be retried", async ({

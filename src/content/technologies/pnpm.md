@@ -35,7 +35,7 @@ Put exact external installation pins in the default catalog of `pnpm-workspace.y
 
 ::Anchor{id="shared-notes-dependency-map"}
 
-See how [Mono divides responsibilities](/docs/concepts/local-first-application#choose-workspaces-from-requirements).
+See how [Notes divides responsibilities](/docs/concepts/local-first-application#choose-workspaces-from-requirements).
 
 ## Share one check
 

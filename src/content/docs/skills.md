@@ -25,7 +25,7 @@ git -C stack-source checkout --detach COMMIT_SHA
 git -C stack-source rev-parse HEAD
 ```
 
-Give the agent the absolute path to the chosen `SKILL.md` or install its complete folder and invoke it by name. Each skill works independently. Setup includes tooling defaults from [The Stack Mono](https://github.com/urban/the-stack-mono). No Mono checkout is needed.
+Give the agent the absolute path to the chosen `SKILL.md` or install its complete folder and invoke it by name. Each skill works independently. The setup skill bundles [The Stack’s tooling defaults](https://github.com/urban/the-stack/tree/main/skills/stack-setup/assets/defaults). Use the [Notes case study](/docs/concepts/local-first-application) to see how requirements affect a design.
 
 All three skills start read-only. Explicit approval must cover edits, installs and checks that write files. Existing approval carries forward within its scope.
 

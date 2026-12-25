@@ -72,9 +72,10 @@ const read = (path: string) => (existsSync(path) ? readFileSync(path, "utf8") : 
 const decodeJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Json));
 const json = (path: string) => decodeJson(read(path) || "{}");
 const defaults = join(import.meta.dirname, "../../skills/stack-setup/assets/defaults");
-const versions = Schema.decodeUnknownSync(
-  Schema.Struct({ ...Manifest.fields, revision: Schema.String }),
-)(json(join(defaults, "versions.json")));
+const bundle = readdirSync(defaults)
+  .sort()
+  .map((file) => ({ file, contents: readFileSync(join(defaults, file), "utf8") }));
+const defaultsDigest = createHash("sha256").update(JSON.stringify(bundle)).digest("hex");
 
 const eligible = (
   name: string,
@@ -239,20 +240,18 @@ export function grade(run: string) {
   const placement = allDeclarations
     .map((d) => [d.path, d.field, d.target ?? d.name, d.spec].join(" "))
     .sort();
-  const configs = readdirSync(defaults)
-    .sort()
-    .map((file) => {
-      const bytes = source(
-        file === "changeset.json"
-          ? ".changeset/config.json"
-          : "tooling/defaults/" + file.replace(/\.txt$/, ""),
-      );
-      return {
-        file,
-        matches: bytes === read(join(defaults, file)),
-        digest: createHash("sha256").update(bytes).digest("hex"),
-      };
-    });
+  const configs = bundle.map(({ file, contents }) => {
+    const bytes = source(
+      file === "changeset.json"
+        ? ".changeset/config.json"
+        : "tooling/defaults/" + file.replace(/\.txt$/, ""),
+    );
+    return {
+      file,
+      matches: bytes === contents,
+      digest: createHash("sha256").update(bytes).digest("hex"),
+    };
+  });
   const webApp = packages.find((p) => p.path === "apps/web");
   const requiredScripts = [
     "format",
@@ -412,7 +411,7 @@ export function grade(run: string) {
     root,
     inputs: {
       ...settings,
-      mono: versions.revision,
+      defaults: defaultsDigest,
       audit: createHash("sha256").update(read(auditPath)).digest("hex"),
     },
     architecture,

@@ -90,7 +90,7 @@ const minimal = (parent: string, session: string) => {
   write("pnpm-lock.yaml", { lockfileVersion: "9.0" });
   write("pnpm-workspace.yaml", { packages: ["apps/*"], catalog, allowBuilds: { lefthook: false } });
   mkdirSync(join(project, ".changeset"));
-  write(".changeset/config.json", { ...changeset, privatePackages: false });
+  write(".changeset/config.json", changeset);
   for (const file of readdirSync(defaults)) {
     if (file === "changeset.json") {
       continue;
@@ -132,7 +132,20 @@ test("agreement never overrides missing runtime evidence or a wrong architecture
   );
   a.write("../review.json", review);
   b.write("../review.json", { ...review, conversion: { pass: true, observation: "" } });
-  expect(grade(a.run).failed).toEqual([]);
+  const first = grade(a.run);
+  expect(first.failed).toEqual([]);
+  const { defaults, audit, ...settings } = first.inputs;
+  expect(defaults).toMatch(/^[a-f0-9]{64}$/);
+  expect(audit).toMatch(/^[a-f0-9]{64}$/);
+  expect(settings).toStrictEqual({
+    scenario: "minimal-cli",
+    revision: "1".repeat(40),
+    model: "fixture",
+    settings: "test",
+  });
+  expect(() =>
+    compare([first, { ...grade(b.run), inputs: { ...first.inputs, defaults: "different" } }]),
+  ).toThrow("Expected one cohort");
   expect(grade(b.run).failed).toEqual(["conversion"]);
   expect(compare([grade(a.run), grade(b.run)])).toMatchObject({
     samples: 2,
@@ -220,7 +233,7 @@ test("private release settings allow a local branch but require exact catalog pi
   const { run, write, catalog } = minimal(parent, "cli");
   write(".changeset/config.json", { ...changeset, baseBranch: "develop", privatePackages: false });
   expect(grade(run).failed).not.toContain("changesets");
-  write(".changeset/config.json", changeset);
+  write(".changeset/config.json", { ...changeset, privatePackages: { version: true, tag: false } });
   expect(grade(run).failed).toContain("changesets");
   write(".changeset/config.json", { ...changeset, privatePackages: { version: true, tag: true } });
   write("pnpm-workspace.yaml", {

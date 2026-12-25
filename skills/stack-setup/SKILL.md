@@ -9,7 +9,7 @@ Start read-only. Read project instructions and the [Agents guide](https://the-st
 
 ## Decide
 
-Which actions must work [offline](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed.md)? Who confirms success? Borrow reasoning from examples. Drop any feature you cannot trace to a requested outcome.
+Which actions must work [offline](https://the-stack.urbanfaubion.com/docs/concepts/local-and-distributed.md)? Who confirms success? For shared storage, the [Notes example](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md) shows when a CLI can write directly and when it needs a service. Drop any feature you cannot trace to a requested outcome.
 
 For shared writes, explain how the writer handles partial failure, competing edits and retries after a [lost reply](https://the-stack.urbanfaubion.com/docs/concepts/execution-policies.md).
 
@@ -37,7 +37,7 @@ Merge this section into the root `AGENTS.md`, preserving existing instructions.
 When writing Effect code, inspect `.agents/context/repos/effect/` for idiomatic usage, tests, module structure and API design. Treat `.agents/context/repos/effect/LLMS.md` as authoritative for Effect patterns. Verify API availability against the installed version.
 ```
 
-1. Follow [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md) for version selection, ownership and frozen installs. The [snapshot](assets/defaults/versions.json) records tested versions.
+1. Follow [pnpm](https://the-stack.urbanfaubion.com/docs/references/technologies/pnpm.md) for version selection, ownership and frozen installs. The Stack’s [version pins](assets/defaults/versions.json) are a compatibility reference. Select only the packages the project needs.
 2. Adapt [changeset.json](assets/defaults/changeset.json) into `.changeset/config.json` per [Changesets](https://the-stack.urbanfaubion.com/docs/references/technologies/changesets.md). Copy the other six [defaults](assets/defaults) unchanged into `tooling/defaults/`, stripping only the final `.txt` from `.ts.txt` names.
 3. Extend the tsconfig and re-export the formatter and [Oxlint defaults](assets/defaults/oxlint.ts.txt) from the root configs. The defaults allow unstable and experimental Effect APIs without warnings.
 4. Spread `testDefaults` into the Node options for [Vitest](https://the-stack.urbanfaubion.com/docs/references/technologies/vitest.md). Choose runtime types and test projects locally. In each package whose tests run Effect programs, declare `@effect/vitest` and `vitest` in `devDependencies`. Use `it.effect` from `@effect/vitest` and return the Effect so the runner manages its scope. Use `it.live` when the test needs real time and plain Vitest for pure assertions.
@@ -60,5 +60,3 @@ Add the applicable checks to the root `pnpm check` and CI. Record how to run the
 Deliver requested behavior. For a scaffold, verify runnable entry points and name deferred features. Consult [SQLite](https://the-stack.urbanfaubion.com/docs/references/technologies/sqlite.md) for local transactions, [Effect UI](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md) for interactions and [agent workflows](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows.md) for agent actions.
 
 Exercise real interfaces with disposable data. Interrupt shared work and check each participant’s view. Run `pnpm check`, review repairs and rerun after fixes. Stop test processes. Document startup and storage. Report evidence, gaps, hook status and risks.
-
-[The Stack Mono](https://github.com/urban/the-stack-mono) is an optional [case study](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md).

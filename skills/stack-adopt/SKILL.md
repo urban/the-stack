@@ -17,7 +17,7 @@ Use only the relevant guidance.
 - Check [drafts and late replies](https://the-stack.urbanfaubion.com/docs/concepts/effect-ui-integration.md) when interactions change. For [pending approvals](https://the-stack.urbanfaubion.com/docs/concepts/agent-workflows.md), verify what was authorized, who may deliver it and how to recover after restart.
 - Before recommending data conversion, follow [Change stored data safely](https://the-stack.urbanfaubion.com/docs/concepts/application-composition.md#change-stored-data-safely). Surface recovery requirements and separate migration approval.
 
-Keep working designs. [The Stack Mono](https://github.com/urban/the-stack-mono) is a [case study](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md). A different layout alone needs no migration.
+Keep working designs. Use the [Notes example](https://the-stack.urbanfaubion.com/docs/concepts/local-first-application.md) to reason about ownership. A different layout alone needs no migration.
 
 ## Check the evidence
 

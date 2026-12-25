@@ -36,4 +36,4 @@ Race opposing decisions. Revoke access after approval. Force a receipt failure a
 
 Even a declined proposal can leave private data behind. Check retention and access in every store. With multiple runners, test competing deliveries and recovery.
 
-See [Mono’s approval test](/docs/concepts/local-first-application#check-an-approved-rename) and [Adam Rankin on agent tools at Warp](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=1184s).
+See [an approved rename in Notes](/docs/concepts/local-first-application#check-an-approved-rename) and [Adam Rankin on agent tools at Warp](https://www.youtube.com/watch?v=Zk8ceP_1vUY&t=1184s).

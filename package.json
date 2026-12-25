@@ -18,6 +18,7 @@
     "standards:sync": "node src/record-standards.ts",
     "test": "pnpm run build && pnpm run test:static && pnpm run test:ui && playwright test",
     "test:browser": "pnpm run build && pnpm run test:ui && playwright test",
+    "test:defaults": "sh scripts/test-defaults.sh",
     "test:static": "vitest run --project static",
     "test:ui": "vitest run --project browser",
     "typecheck": "tsrs --noEmit --fast -p tsconfig.json"

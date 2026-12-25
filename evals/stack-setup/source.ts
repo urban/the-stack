@@ -170,7 +170,7 @@ const usesOperation = (file: File, core: string, name: string) =>
         if (node.type === "CallExpression" && matches(node.callee)) {
           return true;
         }
-        // Mono exports listNotes as an Effect value. It can also be a function.
+        // A zero-argument list operation can be an Effect value or a function.
         if (name === "listNotes") {
           if (node.type === "MemberExpression" && matches(node.object)) {
             return true;

@@ -51,6 +51,5 @@ ${sections.join("\n\n")}
 ## Source
 
 - [Repository](https://github.com/urban/the-stack) shows [how this site uses The Stack](/docs/references/technologies.md#how-this-site-uses-the-stack).
-- [The Stack Mono](https://github.com/urban/the-stack-mono) is one example.
 `;
 };
